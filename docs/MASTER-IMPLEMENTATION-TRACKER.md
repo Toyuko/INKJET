@@ -27,13 +27,13 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 |---|---|---|---|---|---|---|---|---|
 | Better Auth (email, verify, 2FA, Expo, bearer) | 04 | 01 | Testing | SMTP | auth tables | `/api/auth/*` | auth flows | SMTP credentials |
 | RBAC `loadActor` / `requireCan` | 04 | 01 | Testing | — | members/staff | all `/v1` | permission suite | Harden decline/accept paths |
-| Quote accept idempotency | 05–06 | 01/04 | Testing | — | quotes/orders | accept + Stripe idempotency key + atomic status | API security unit tests; concurrency with 09 | Merged PR pending |
-| Quote decline state + `requireCan` | 05 | 01/04 | Testing | — | quotes/vouchers | decline requires `accept_and_pay` + open status | permission tests with 09 | Merged PR pending |
-| Admin settings secret lock-down | 20 | 01/08 | Testing | — | settings | GET secrets → `requireAdmin` | staff-vs-admin with 08/09 | Merged PR pending |
-| Xero OAuth `state` CSRF fix | 05.6 | 01/04 | Testing | — | settings `xero_oauth_state` | callback verifies state | OAuth test with 04/09 | Merged PR pending |
-| Mailing-list re-opt-in fix | 13.4 | 01/06 | Testing | — | mailing_list | re-sub clears `confirmedAt` + re-sends DOI | Spam Act test with 06 | Merged PR pending |
-| Trusted-proxy IP for rate limits | 20 | 01 | Testing | Edge `TRUST_PROXY` | — | `clientIp()` ignores raw XFF by default | unit tests green | Set `TRUST_PROXY` at edge |
-| Printer claim before approval | 09 | 01/05 | Testing | migration `0001` | equipment + warranty `businessId` | claim keeps `businessId` null until approve | squat test with 05/09 | Apply migration on deploy |
+| Quote accept idempotency | 05–06 | 01/04 | Awaiting integration | — | quotes/orders | accept + Stripe idempotency key + atomic status | API security unit tests; concurrency with 09 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
+| Quote decline state + `requireCan` | 05 | 01/04 | Awaiting integration | — | quotes/vouchers | decline requires `accept_and_pay` + open status | permission tests with 09 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
+| Admin settings secret lock-down | 20 | 01/08 | Awaiting integration | — | settings | GET secrets → `requireAdmin` | staff-vs-admin with 08/09 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
+| Xero OAuth `state` CSRF fix | 05.6 | 01/04 | Awaiting integration | — | settings `xero_oauth_state` | callback verifies state | OAuth test with 04/09 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
+| Mailing-list re-opt-in fix | 13.4 | 01/06 | Awaiting integration | — | mailing_list | re-sub clears `confirmedAt` + re-sends DOI | Spam Act test with 06 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
+| Trusted-proxy IP for rate limits | 20 | 01 | Testing | Edge `TRUST_PROXY` | — | `clientIp()` ignores raw XFF by default | unit tests green | [PR #1](https://github.com/Toyuko/INKJET/pull/1); set `TRUST_PROXY` at edge |
+| Printer claim before approval | 09 | 01/05 | Awaiting integration | migration `0001` | equipment + warranty `businessId` | claim keeps `businessId` null until approve | squat test with 05/09 | [PR #1](https://github.com/Toyuko/INKJET/pull/1); apply migration on deploy |
 | Enforce staff/admin 2FA | 20 | 01 | Not started | Auth | two_factor | auth gates | auth tests | Available but not required |
 | Enforce or remove `staffAreas` | 15 | 01/08 | Not started | — | staff | admin middleware | area tests | Areas unused |
 | OpenAPI documentation | 18 | 01 | Not started | Routes stable | — | OpenAPI | contract tests | — |
@@ -164,7 +164,7 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 |---|---|
 | Completed | PROMPT 00 docs/sync + **PROMPT 01 Phase 1 bootstrap** (install, migrate, seed, typecheck, package tests, web build, `/health`) |
 | Testing (code written, runtime partially proven) | Majority of Stage 1A/3.0 feature surfaces |
-| Blocked (known defects) | Phase 2 security batch moved to **Testing** on `agent/01-backend-security` (await merge); staff 2FA / staffAreas still open |
+| Blocked (known defects) | Phase 2 security batch in [PR #1](https://github.com/Toyuko/INKJET/pull/1) (**Awaiting integration / Testing**); staff 2FA / staffAreas still open |
 | Not started | All v3.1 §14.7–14.13; orders admin; OpenAPI; CI; signing; API production `tsc` emit; desktop `cargo check` |
 
 ### Phase 1 validation log (4 Dec 2026)

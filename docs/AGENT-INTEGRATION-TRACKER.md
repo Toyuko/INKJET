@@ -13,7 +13,7 @@
 
 | Agent | Branch | Worktree path | Status |
 |---|---|---|---|
-| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | Security batch PR open |
+| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | Awaiting integration — [PR #1](https://github.com/Toyuko/INKJET/pull/1) |
 | 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | Ready |
 | 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | Ready |
 | 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | Ready — coordinate with 01 |
@@ -49,7 +49,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 
 | Agent | Current focus | Completed | Outstanding | Depends on | Conflicts / notes | Tests | PR |
 |---|---|---|---|---|---|---|---|
-| **01** | Security batch: quote accept/decline idempotency; admin settings `requireAdmin`; Xero OAuth `state`; mailing-list re-opt-in; trusted-proxy IP; printer claim squat; RBAC hardening | Phase 2 security defects fixed in code + API unit tests | Staff 2FA / staffAreas enforcement (later); runtime concurrency proof with 09 | — | Touches sales/growth/printers — coordinate 04/05/06/08 | `@ijp/api` typecheck + 5 security tests; shared 22 | (set after `gh pr create`) |
+| **01** | Security batch: quote accept/decline idempotency; admin settings `requireAdmin`; Xero OAuth `state`; mailing-list re-opt-in; trusted-proxy IP; printer claim squat; RBAC hardening | Phase 2 security defects fixed; trackers updated | Staff 2FA / staffAreas (later); runtime concurrency proof with 09 | — | Touches sales/growth/printers — coordinate 04/05/06/08 | `@ijp/api` typecheck + 5 security tests; shared 22 | [PR #1](https://github.com/Toyuko/INKJET/pull/1) — Awaiting integration / Testing |
 | **02** | Sign-up/ABN, shop browse, quote request, printer register UI; dead deep-link routes | — | Device/dev build; Stripe sheet later | 01 APIs; 05 console native; 06 content | Avoid `printer-net` unless with 05 | `pnpm --filter @ijp/mobile typecheck` | — |
 | **03** | Public site no prices; SEO; embed framing; account portal polish | — | Content; lighthouse | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + scrape checks with 09 | — |
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | — | Demo Xero credentials; Stripe test keys | 01 for accept/decline atomicity | Shared `sales.ts` / pricing — sync with 01 | financial + leak tests | — |
@@ -75,7 +75,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
-| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | PR review / merge | In progress — code complete |
+| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | Review/merge [PR #1](https://github.com/Toyuko/INKJET/pull/1) | Awaiting integration / Testing |
 | 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Queued |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | Can parallel |
