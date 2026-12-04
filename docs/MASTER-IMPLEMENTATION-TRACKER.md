@@ -1,4 +1,4 @@
-# Master implementation tracker
+﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
 **Updated:** 4 December 2026 (PROMPT 11 controlled merges into coordination branch)  
@@ -153,7 +153,7 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | Financial tests (GST, vouchers, commission, credits) | 05, 12, 14 | 09 | Not started | Demo Xero | — | sales | automated | Keys |
 | Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Testing | Merged #9 (+ #1) | — | — | static pack ON by default | Area Map still Phase 5; live HTTP skipped |
 | E2E mobile/web/desktop smoke | Stage 1 | 09 | Not started | Builds | — | — | e2e | Devices |
-| CI/CD + staging/prod + backups | 18, 20 | 09 | Blocked | PR #9 workflow | — | — | Actions | **GitHub billing lock** — jobs never start |
+| CI/CD + staging/prod + backups | 18, 20 | 09 | Testing | Merged #9 workflow | — | — | Actions | Coordination CI green; staging/prod deploy still open |
 | Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
 
 ---
@@ -165,7 +165,7 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | Completed | PROMPT 00 docs/sync + **PROMPT 01 Phase 1 bootstrap** (install, migrate, seed, typecheck, package tests, web build, `/health`) |
 | Merged (coordination) | **PRs #1–#9** via PROMPT 11 into `cursor/master-architecture-prompt-00` |
 | Testing (runtime proof remaining) | Security batch + Stage 1A surfaces — need staging/live HTTP when CI/billing unlocks |
-| Blocked | **GitHub Actions billing lock**; Xero DEMO / Stripe test credentials empty; Rust/`cargo` absent; API production `tsc` emit |
+| Blocked | Xero DEMO / Stripe test credentials empty; Rust/`cargo` absent; API production `tsc` emit |
 | Not started | All v3.1 §14.7–14.13 (Phase 5); orders admin UX; OpenAPI; signing; financial E2E; Stage 1 acceptance |
 
 ### PROMPT 11 merge execution log (4 Dec 2026)
@@ -177,7 +177,7 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | Conflicts resolved | `#1↔#4` sales/stripe/admin; `#3↔#6` account page; trackers kept coordinator-canonical |
 | Migration `0001` | Applied on local Docker PG (`warranty_registrations.business_id`) |
 | Local gate | `pnpm typecheck` 8/8; `pnpm test` pass (18 API + shared/protocol; 5 live HTTP skipped); web build OK |
-| GitHub Actions | **Still billing-locked** — CI not claimed green |
+| GitHub Actions | Run 47374790047 **success** after push (billing cleared) |
 | Agent 05 | TS/protocol merged; desktop **not complete** (no cargo/SPH/signing) |
 | Agent 07 v3.1 | Remains **Not started** / Phase 5 |
 
@@ -200,3 +200,6 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | `pnpm audit --prod` | 25 vulns (5 high) — drizzle-orm &lt;0.45.2, nodemailer, etc. → Agent 01/09 |
 
 Agents must update this file when starting/finishing work or hitting blockers.
+
+
+

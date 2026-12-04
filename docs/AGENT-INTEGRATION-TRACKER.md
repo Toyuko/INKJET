@@ -24,7 +24,7 @@
 | **07** Agent portal | [#7](https://github.com/Toyuko/INKJET/pull/7) | **Merged** | `027f223` | api/mobile/web typecheck; **no v3.1 schema** | **v3.1 Phase 5 only** |
 | **05** Printer / desktop | [#5](https://github.com/Toyuko/INKJET/pull/5) | **Merged (TS slice)** | `b56ddd0` | protocol 13/13; desktop typecheck; mobile fix | **Rust/`cargo`, Soft AP password (47), SPH lab (39), signing (48)** — desktop **not complete** |
 
-**GitHub CI:** Still blocked — *account locked due to a billing issue* (Toyuko). Do **not** claim CI passed. Local validation was the merge gate.
+**GitHub CI:** Billing lock cleared during PROMPT 11 push. Coordination CI run https://github.com/Toyuko/INKJET/actions/runs/47374790047 **success** (typecheck + test).
 
 **Conflict resolutions recorded:**
 - `#1↔#4` `sales.ts` / `stripe.ts` / `admin.ts` — kept #1 atomic accept/decline + OAuth state; kept #4 review path + readiness helpers.
@@ -89,7 +89,7 @@ PR #7 = v3.0 apply/dashboard/website-kit only. No incomplete schema introduced.
 
 ## Recommended next actions
 
-1. Clear Toyuko GitHub **billing** → re-run Actions on coordination branch.  
+1. ~~Clear Toyuko GitHub billing~~ — CI green on coordination (run 47374790047).  
 2. Install Rust toolchain → `cargo check` in `apps/desktop/src-tauri`.  
 3. Provide Xero DEMO + Stripe test credentials for commerce smoke.  
 4. Do **not** start Phase 5 v3.1 schema until contracts locked.  
@@ -102,3 +102,5 @@ PR #7 = v3.0 apply/dashboard/website-kit only. No incomplete schema introduced.
 - Target PRs at `cursor/master-architecture-prompt-00` (or `main` only after that lands).  
 - Agent 01 migrations must land before dependents.  
 - **No force-push. No branch deletion. No prod deploy from this prompt.**
+
+
