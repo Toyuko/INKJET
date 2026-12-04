@@ -1,0 +1,47 @@
+[
+ {
+  "slug": "anser-coders",
+  "name": "ANSER coders",
+  "sortOrder": 0
+ },
+ {
+  "slug": "heads-cartridges-and-ink",
+  "name": "Heads, cartridges and ink",
+  "sortOrder": 1
+ },
+ {
+  "slug": "spare-parts",
+  "name": "Spare parts",
+  "sortOrder": 2
+ },
+ {
+  "slug": "accessories-and-software",
+  "name": "Accessories and software",
+  "sortOrder": 3
+ },
+ {
+  "slug": "ijp-mti-end-of-line",
+  "name": "IJP-MTI end-of-line",
+  "sortOrder": 4
+ },
+ {
+  "slug": "pouch-and-bag-handling",
+  "name": "Pouch and bag handling",
+  "sortOrder": 5
+ },
+ {
+  "slug": "labels-and-laser",
+  "name": "Labels and laser",
+  "sortOrder": 6
+ },
+ {
+  "slug": "services",
+  "name": "Services",
+  "sortOrder": 7
+ },
+ {
+  "slug": "request-any-machine",
+  "name": "Request any machine",
+  "sortOrder": 8
+ }
+]

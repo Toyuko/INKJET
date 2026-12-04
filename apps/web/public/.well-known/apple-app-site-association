@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.au.com.inkjetprint.app"],
+        "components": [
+          { "/": "/q/*", "comment": "Printer QR stickers" },
+          { "/": "/join/*", "comment": "Team invites" },
+          { "/": "/r/*", "comment": "Referral links" },
+          { "/": "/s/*", "comment": "Shared brochures and products" },
+          { "/": "/p/*", "comment": "Product pages" },
+          { "/": "/nexlink", "comment": "NexLink tablet set-up" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": { "apps": ["TEAMID.au.com.inkjetprint.app"] }
+}

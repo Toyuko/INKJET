@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Expo and React Native need hoisted node_modules in a pnpm monorepo.
+nodeLinker: hoisted

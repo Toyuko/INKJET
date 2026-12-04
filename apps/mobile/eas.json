@@ -1,0 +1,14 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal", "env": { "EXPO_PUBLIC_API_URL": "https://staging-api.inkjetprint.com.au" } },
+    "preview": { "distribution": "internal", "channel": "preview", "env": { "EXPO_PUBLIC_API_URL": "https://staging-api.inkjetprint.com.au" } },
+    "production": { "autoIncrement": true, "channel": "production", "env": { "EXPO_PUBLIC_API_URL": "https://api.inkjetprint.com.au" } }
+  },
+  "submit": {
+    "production": {
+      "ios": { "appleTeamId": "SET_INKJETPRINT_TEAM_ID", "ascAppId": "SET_AFTER_APP_STORE_CONNECT_RECORD" },
+      "android": { "track": "internal", "serviceAccountKeyPath": "./google-play-service-account.json" }
+    }
+  }
+}

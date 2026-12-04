@@ -1,0 +1,32 @@
+{
+  "name": "inkjetprint-app",
+  "private": true,
+  "version": "3.0.0",
+  "description": "INKJETPRINT app: iOS and Android (Expo), website and admin (Next.js), desktop (Tauri), API (Hono + BullMQ), PostgreSQL 16 + Better Auth",
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:api": "pnpm --filter @ijp/api dev",
+    "dev:worker": "pnpm --filter @ijp/api worker",
+    "dev:web": "pnpm --filter @ijp/web dev",
+    "dev:mobile": "pnpm --filter @ijp/mobile start",
+    "dev:desktop": "pnpm --filter @ijp/desktop tauri dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:up": "docker compose up -d postgres valkey minio mailpit",
+    "db:generate": "pnpm --filter @ijp/db generate",
+    "db:migrate": "pnpm --filter @ijp/db migrate",
+    "db:seed": "pnpm --filter @ijp/db seed",
+    "assets:upload": "pnpm --filter @ijp/db upload-assets"
+  },
+  "devDependencies": {
+    "turbo": "^2.6.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6",
+    "@types/node": "^24.9.0"
+  }
+}

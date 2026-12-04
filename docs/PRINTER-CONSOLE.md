@@ -1,0 +1,53 @@
+# Printer Console, Site Gateway, NexLink and Xonnect (v3 sections 09.5–09.7)
+
+## Saved printers, by MAC
+
+Every business has one cloud-synced list of printers (`console_printers`, unique per business + MAC). Phone, tablet and desktop all show the same list. Each entry: name, MAC, connection type, optional fixed IP, site/line, link to the registered printer (equipment), last status.
+
+| Connection | How the app reaches it |
+|---|---|
+| Printer Wi-Fi (SPH Soft AP) | Join Wi-Fi `NEX-<MAC>` (no colons), printer is at **192.168.83.1**, Web Console `http://192.168.83.1` |
+| Site Wi-Fi / Ethernet | Saved IP if it answers on TCP 25001; otherwise find it by MAC — ARP table first, then the ANSER UDP scan (20h+0100h on UDP 25002, 33h fallback). Ethernet factory IP is 192.168.82.8. |
+
+`packages/shared/src/mac.ts` has `normaliseMac`, `ssidForMac`, `macFromSsid`, `extractMacFromText` (paste anything containing a MAC or the Wi-Fi name), `parseArpTable`, `webConsoleUrl`, `isPrivateIpv4`.
+
+**The SPH Soft AP Wi-Fi password isn't documented** in any ANSER file we have (decision 47). If one is set on a printer, the owner stores it in the app (encrypted with `DATA_KEY`, AES-GCM) and it's only sent to devices of that business.
+
+## Status (read-only, local network)
+
+`packages/protocol` builds and parses frames byte-exactly (tests in `packages/protocol/test`). `AnserClient.snapshot(host)` reads 32h status, 7Fh ink alarms, 45h printing status and 4Fh message numbers, and never throws — an unreachable printer comes back `reachable: false`. Ink % comes from DISC info (offset 2 of each 555-byte DISC block).
+
+Start/stop printing (46h) exists only on the phone/tablet, only for people with **Control printers** permission, authorised by the server first, and sent over the local network. The desktop app and Site Gateway never send it. Nothing in the cloud can.
+
+## Site Gateway (desktop)
+
+An always-on site PC runs the desktop app with **Site Gateway** turned on (owner or manager sets it up; the token is shown once and kept in Windows Credential Manager / macOS Keychain).
+
+- Every 30 s – 15 min (default 60 s) it fetches `GET /v1/gateway/config`, checks each watched printer, and posts `POST /v1/gateway/report`.
+- Site Wi-Fi/Ethernet printers: direct. Printer Wi-Fi printers: only if **Visit printer Wi-Fi** is on — the PC's Wi-Fi joins each `NEX-…` in turn and goes back. Best with the PC on the site network by cable.
+- Shift hours only (optional), start with Windows (autostart plugin, `--gateway`).
+- The API marks a gateway offline after `GATEWAY_OFFLINE_AFTER_SECONDS` (300) and notifies owners (N043), and again when it's back (N044).
+- Snapshots raise the team "Running low" request when ink goes low (if the business turned that on) and alarm notifications (N033).
+
+## NexLink (Android tablets)
+
+| Version | Package | CPU | Android |
+|---|---|---|---|
+| 02.000.00.017 (recommended) | `com.anser.nexlink_v2` | arm64-v8a | 13+ (API 33) |
+| 1.000 POC | `com.anser.nexlink` | armeabi-v7a | 11+ (API 30), older tablets only |
+
+`nexLinkFor()` decides on the device (SDK level + supported ABIs from the native module); the server repeats the check before signing a download link. iPhone/iPad: NexLink isn't offered — they use the Printer Console. The desktop app shows a QR to `/nexlink` for the tablet.
+
+## Xonnect (Windows PC)
+
+v02.006.00.054, 767 MB installer, installs to `C:\Xonnect\`, web page on TCP **25100** (`http://localhost:25100`). The desktop app reads the PC's specs automatically (no questions), runs `checkXonnectPc()` (RAM and disk from ANSER's tables, 64-bit Windows 10/11, CPU warning below 6 threads), the server runs it again, then the installer downloads with resume and the app opens Xonnect when it's running. Firewall: allow TCP 25100. Licence keys come from INKJETPRINT with the order and are never stored in the app.
+
+Compatible firmware: X1 02.003.00.026, A1 01.006.00.005, SPH 01.003.00.077, protocol 2.3.0.
+
+## Net Commander (U2 PRO-S)
+
+Windows only. The desktop app detects it via the uninstall registry keys and downloads `NetCommander_2.210315104500001.exe` for registered U2 owners. The installation key is never stored in the app.
+
+## Wi-Fi dongle naming
+
+The SPH Quick Start Guide V2 (July 2026) says **D-Link DWA-131**; our catalogue says **Edimax EW-7822ULC**. Robin to confirm which ships (decision 46) before the guide and product page go live.

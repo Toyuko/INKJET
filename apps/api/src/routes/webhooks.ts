@@ -1,0 +1,76 @@
+/** Xero and Stripe webhooks, and the Xero connect flow. Raw bodies are verified before anything is trusted. */
+import { Hono } from "hono";
+import { and, eq } from "drizzle-orm";
+import { db, t } from "../db";
+import { requireAdmin, type AppEnv } from "../lib/context";
+import { enqueue } from "../lib/queue";
+import { notify, businessManagers } from "../lib/notify";
+import { getInvoice, verifyXeroWebhook, xeroExchangeCode } from "../services/xero";
+import { savePaymentMethod, verifyStripeWebhook } from "../services/stripe";
+import { env } from "../env";
+
+export const webhookRoutes = new Hono<AppEnv>();
+
+/** Xero invoice events: payment status releases dispatch, commission and loyalty counts. */
+webhookRoutes.post("/webhooks/xero", async (c) => {
+  const raw = await c.req.text();
+  if (!verifyXeroWebhook(raw, c.req.header("x-xero-signature"))) return c.body(null, 401);
+  const body = JSON.parse(raw) as { events: { resourceId: string; eventCategory: string; eventType: string }[] };
+  for (const ev of body.events ?? []) {
+    if (ev.eventCategory !== "INVOICE") continue;
+    const [order] = await db.select().from(t.orders).where(eq(t.orders.xeroInvoiceId, ev.resourceId));
+    let inv: Awaited<ReturnType<typeof getInvoice>>;
+    try {
+      inv = await getInvoice(ev.resourceId);
+    } catch {
+      continue;
+    }
+    const [biz] = await db.select().from(t.businesses).where(eq(t.businesses.xeroContactId, inv.Contact.ContactID));
+    if (inv.Status === "PAID" && biz) {
+      if (order && order.status !== "paid") {
+        await db.update(t.orders).set({ status: "paid", paidAt: new Date() }).where(eq(t.orders.id, order.id));
+        await notify(await businessManagers(order.businessId), "N009", { INV: order.xeroInvoiceNumber ?? "" });
+        await enqueue("rewards", { kind: "commission_from_order", orderId: order.id });
+        await enqueue("rewards", { kind: "referral_check", businessId: order.businessId });
+      }
+      // Loyalty counts every paid cartridge invoice — app, Xero or phone order (plan 12.2). Idempotent per invoice.
+      const prods = await db.select({ id: t.products.id, code: t.products.xeroItemCode }).from(t.products);
+      const lines = inv.LineItems.map((l) => ({ productId: prods.find((p) => p.code && p.code === l.ItemCode)?.id ?? "", qty: l.Quantity })).filter((l) => l.productId);
+      if (lines.length && biz.type === "customer") await enqueue("rewards", { kind: "loyalty_from_invoice", xeroInvoiceId: inv.InvoiceID, businessId: biz.id, lines, credit: false }, { jobId: `loyalty-${inv.InvoiceID}` });
+    }
+  }
+  return c.body(null, 200);
+});
+
+webhookRoutes.post("/webhooks/stripe", async (c) => {
+  const raw = await c.req.text();
+  let ev;
+  try {
+    ev = verifyStripeWebhook(raw, c.req.header("stripe-signature"));
+  } catch {
+    return c.body(null, 400);
+  }
+  if (ev.type === "setup_intent.succeeded") {
+    const si = ev.data.object as { payment_method: string | null; metadata: { businessId?: string } };
+    if (si.payment_method && si.metadata.businessId) await savePaymentMethod(si.metadata.businessId, si.payment_method, null);
+  }
+  if (ev.type === "payment_intent.succeeded" || ev.type === "payment_intent.payment_failed") {
+    const pi = ev.data.object as { id: string; metadata: { orderId?: string } };
+    if (pi.metadata.orderId) {
+      const ok = ev.type === "payment_intent.succeeded";
+      const [o] = await db.update(t.orders).set({ status: ok ? "paid" : "payment_failed", paidAt: ok ? new Date() : null }).where(and(eq(t.orders.id, pi.metadata.orderId), eq(t.orders.stripePaymentIntentId, pi.id))).returning();
+      if (o && ok) await enqueue("xero", { kind: "record_payment", orderId: o.id });
+      if (o && !ok) await notify(await businessManagers(o.businessId), "N010", { INV: o.xeroInvoiceNumber ?? "" });
+    }
+  }
+  return c.json({ received: true });
+});
+
+webhookRoutes.get("/integrations/xero/callback", async (c) => {
+  const a = c.get("actor");
+  requireAdmin(a);
+  const code = c.req.query("code");
+  if (!code) return c.text("Missing code", 400);
+  await xeroExchangeCode(code);
+  return c.redirect(`${env.WEB_URL}/admin/integrations?xero=connected`);
+});

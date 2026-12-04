@@ -1,0 +1,16 @@
+{
+  "name": "@ijp/protocol",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ANSER NexGen Communication Protocol V2.3.1 — frames, CRC16 and the commands the Printer Console uses",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": { "@ijp/shared": "workspace:*" },
+  "devDependencies": { "tsx": "^4.20.6", "typescript": "^5.9.3" }
+}

@@ -1,0 +1,44 @@
+import { z } from "zod";
+
+const Env = z.object({
+  NODE_ENV: z.string().default("development"),
+  APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
+  PORT: z.coerce.number().default(8787),
+  API_URL: z.string().default("http://localhost:8787"),
+  WEB_URL: z.string().default("http://localhost:3000"),
+  APP_SCHEME: z.string().default("inkjetprint"),
+  DATABASE_URL: z.string(),
+  REDIS_URL: z.string().default("redis://localhost:6379"),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.string().default("http://localhost:8787"),
+  TRUSTED_ORIGINS: z.string().default(""),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default("ap-southeast-2"),
+  S3_BUCKET: z.string().default("ijp-files"),
+  S3_ACCESS_KEY_ID: z.string().default(""),
+  S3_SECRET_ACCESS_KEY: z.string().default(""),
+  SIGNED_URL_SECONDS: z.coerce.number().default(600),
+  SMTP_URL: z.string().default("smtp://localhost:1025"),
+  EMAIL_FROM: z.string().default("INKJETPRINT <sales@inkjetprint.com.au>"),
+  STAFF_ALERT_EMAIL: z.string().default("robin@inkjetprint.com.au"),
+  XERO_CLIENT_ID: z.string().default(""),
+  XERO_CLIENT_SECRET: z.string().default(""),
+  XERO_REDIRECT_URI: z.string().default("http://localhost:8787/integrations/xero/callback"),
+  XERO_TENANT_ID: z.string().default(""),
+  XERO_WEBHOOK_KEY: z.string().default(""),
+  XERO_TRACKING_CATEGORY: z.string().default("Channel"),
+  XERO_TRACKING_OPTION: z.string().default("App"),
+  STRIPE_SECRET_KEY: z.string().default(""),
+  STRIPE_WEBHOOK_SECRET: z.string().default(""),
+  ABR_GUID: z.string().default(""),
+  YOUTUBE_API_KEY: z.string().default(""),
+  YOUTUBE_CHANNEL_ID: z.string().default(""),
+  EXPO_ACCESS_TOKEN: z.string().default(""),
+  /** 32-byte key (base64) for encrypting printer Wi-Fi passwords at rest. */
+  DATA_KEY: z.string().default(""),
+  GATEWAY_REPORT_SECONDS: z.coerce.number().default(60),
+  GATEWAY_OFFLINE_AFTER_SECONDS: z.coerce.number().default(300),
+});
+
+export const env = Env.parse(process.env);
+export const isProd = env.APP_ENV === "production";

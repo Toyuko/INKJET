@@ -1,0 +1,37 @@
+[package]
+name = "inkjetprint-desktop"
+version = "3.0.0"
+description = "INKJETPRINT desktop app — Printer Console, Site Gateway, Xonnect and Net Commander"
+authors = ["INKJETPRINT Pty Ltd"]
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "inkjetprint_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+tokio = { version = "1", features = ["time", "fs", "io-util"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+futures-util = "0.3"
+sysinfo = "0.33"
+keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+sha2 = "0.10"
+hex = "0.4"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

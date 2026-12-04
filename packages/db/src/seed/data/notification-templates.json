@@ -1,0 +1,371 @@
+[
+ {
+  "code": "N001",
+  "event": "Account approved",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "You're in",
+  "text": "Your INKJETPRINT account is approved. Register your printer to activate your 7-year warranty.",
+  "stage": "1A"
+ },
+ {
+  "code": "N002",
+  "event": "Agent approved",
+  "audience": "Agent",
+  "channels": "Push, email",
+  "title": "Welcome to the INKJETPRINT agent network",
+  "text": "Your agent account is approved. Your link and the agent library are ready.",
+  "stage": "1A"
+ },
+ {
+  "code": "N003",
+  "event": "Quote request received",
+  "audience": "Requester",
+  "channels": "Push, email",
+  "title": "We've got your request",
+  "text": "We'll send your quote today. Ref {request_no}.",
+  "stage": "1A"
+ },
+ {
+  "code": "N004",
+  "event": "Draft quote waiting",
+  "audience": "Staff",
+  "channels": "Push, email",
+  "title": "Quote to check",
+  "text": "{business}: {items} — waiting in the quote queue.",
+  "stage": "1A"
+ },
+ {
+  "code": "N005",
+  "event": "Quote ready",
+  "audience": "Purchaser",
+  "channels": "Push, email",
+  "title": "Your quote is ready",
+  "text": "Quote {QU} for {business} is ready to view and accept.",
+  "stage": "1A"
+ },
+ {
+  "code": "N006",
+  "event": "Get my price result",
+  "audience": "Purchaser",
+  "channels": "In-app",
+  "title": "Your price",
+  "text": "Here's your quote for {product}. Valid 30 days.",
+  "stage": "1B"
+ },
+ {
+  "code": "N007",
+  "event": "Quote reminder",
+  "audience": "Purchaser",
+  "channels": "Push, email",
+  "title": "Your quote is still open",
+  "text": "Quote {QU} expires on {date}. Accept or ask us a question.",
+  "stage": "1B"
+ },
+ {
+  "code": "N008",
+  "event": "Quote accepted",
+  "audience": "Staff, agent",
+  "channels": "Push, email",
+  "title": "Quote accepted",
+  "text": "{business} accepted {QU}. PO {po}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N009",
+  "event": "Payment received",
+  "audience": "Purchaser",
+  "channels": "Push, email",
+  "title": "Payment received",
+  "text": "Thanks — invoice {INV} is paid. We'll let you know when it ships.",
+  "stage": "1B"
+ },
+ {
+  "code": "N010",
+  "event": "Payment failed",
+  "audience": "Purchaser, staff",
+  "channels": "Push, email",
+  "title": "Payment didn't go through",
+  "text": "We couldn't charge the saved card for {INV}. Tap to pay another way.",
+  "stage": "1B"
+ },
+ {
+  "code": "N011",
+  "event": "Order dispatched",
+  "audience": "Purchaser, requester",
+  "channels": "Push, email",
+  "title": "On its way",
+  "text": "{items} shipped with {carrier}. Track: {link}",
+  "stage": "1B"
+ },
+ {
+  "code": "N012",
+  "event": "Team request posted",
+  "audience": "Manager, purchaser, group",
+  "channels": "Push",
+  "title": "{name} needs ink",
+  "text": "{printer} on {line}: {qty} × {cartridge}. Tap to approve.",
+  "stage": "1B"
+ },
+ {
+  "code": "N013",
+  "event": "Team request approved",
+  "audience": "Requester, group",
+  "channels": "Push",
+  "title": "Approved",
+  "text": "{manager} approved your request. Status: ordered.",
+  "stage": "1B"
+ },
+ {
+  "code": "N014",
+  "event": "New chat message",
+  "audience": "Thread members",
+  "channels": "Push",
+  "title": "{name}",
+  "text": "{preview}",
+  "stage": "1B"
+ },
+ {
+  "code": "N015",
+  "event": "Printer registered",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "Warranty activated",
+  "text": "{model} {serial} is registered. Your warranty certificate is ready.",
+  "stage": "1A"
+ },
+ {
+  "code": "N016",
+  "event": "Read the care guide",
+  "audience": "Operators on that line",
+  "channels": "Push",
+  "title": "Before you change a cartridge",
+  "text": "Please read the Cartridge Care Guide for {printer}. Two minutes, saves cartridges.",
+  "stage": "1A"
+ },
+ {
+  "code": "N017",
+  "event": "Ticket update",
+  "audience": "Customer, assigned staff",
+  "channels": "Push, email",
+  "title": "Update on your support request",
+  "text": "{ticket}: {status}. Tap to reply.",
+  "stage": "1B"
+ },
+ {
+  "code": "N018",
+  "event": "Cartridge return approved",
+  "audience": "Customer",
+  "channels": "Push, email",
+  "title": "Return approved",
+  "text": "Address it to Attn: INKJETPRINT – Cartridge Returns, cap it, and mark company, sender and cartridge serial.",
+  "stage": "1B"
+ },
+ {
+  "code": "N019",
+  "event": "Trial dispatched",
+  "audience": "Customer, agent",
+  "channels": "Push, email",
+  "title": "Your trial printer is on its way",
+  "text": "Tracking: {link}. Set-up video inside.",
+  "stage": "1A"
+ },
+ {
+  "code": "N020",
+  "event": "Trial check-in day 3 / 14",
+  "audience": "Customer",
+  "channels": "Push, email",
+  "title": "How's the trial going?",
+  "text": "Any questions? Reply here or call 0402 028 140.",
+  "stage": "1A"
+ },
+ {
+  "code": "N021",
+  "event": "Trial day 19",
+  "audience": "Customer, agent",
+  "channels": "Push, email",
+  "title": "Keep it?",
+  "text": "Your trial ends on {date}. Tap to buy this unit.",
+  "stage": "1A"
+ },
+ {
+  "code": "N022",
+  "event": "Sample print ready",
+  "audience": "Customer, agent",
+  "channels": "Push, email",
+  "title": "Your sample prints are ready",
+  "text": "See the photos and video of your product coded.",
+  "stage": "1A"
+ },
+ {
+  "code": "N023",
+  "event": "Video approved",
+  "audience": "Uploader, owner",
+  "channels": "Push",
+  "title": "Video approved — pick your reward",
+  "text": "Choose 15% off your next ink order, 30% off one cartridge, or 25% off a new printer.",
+  "stage": "1B"
+ },
+ {
+  "code": "N024",
+  "event": "Loyalty close",
+  "audience": "Owner, purchaser",
+  "channels": "Push",
+  "title": "Almost there",
+  "text": "{n} more cartridges unlocks 30% off a printer.",
+  "stage": "1B"
+ },
+ {
+  "code": "N025",
+  "event": "Loyalty voucher issued",
+  "audience": "Owner, purchaser",
+  "channels": "Push, email",
+  "title": "30% off a printer unlocked",
+  "text": "You've earned a printer voucher. Valid until {date}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N026",
+  "event": "Voucher expiring",
+  "audience": "Owner",
+  "channels": "Push",
+  "title": "Voucher expiring",
+  "text": "Your {voucher} expires on {date}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N027",
+  "event": "Referral credit",
+  "audience": "Referrer",
+  "channels": "Push, email",
+  "title": "Thanks for the referral",
+  "text": "{business} bought their first printer. ${amount} credit is in your account.",
+  "stage": "1B"
+ },
+ {
+  "code": "N028",
+  "event": "Trade-in offer ready",
+  "audience": "Customer",
+  "channels": "Push, email",
+  "title": "Your trade-in offer",
+  "text": "It's on your quote {QU}, subject to inspection.",
+  "stage": "1B"
+ },
+ {
+  "code": "N029",
+  "event": "Lead accepted / conflict",
+  "audience": "Agent, admin",
+  "channels": "Push, email",
+  "title": "Lead update",
+  "text": "{business}: {outcome}.",
+  "stage": "1A"
+ },
+ {
+  "code": "N030",
+  "event": "Commission payable / paid",
+  "audience": "Agent",
+  "channels": "Push, email",
+  "title": "Commission update",
+  "text": "{amount} for {deal} is {state}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N031",
+  "event": "Agent news",
+  "audience": "Agents",
+  "channels": "Push",
+  "title": "{title}",
+  "text": "{summary}",
+  "stage": "1A"
+ },
+ {
+  "code": "N032",
+  "event": "New firmware",
+  "audience": "Owners of that model, agents",
+  "channels": "Push",
+  "title": "New firmware for your {model}",
+  "text": "Version {v} is available. Read the update guide first.",
+  "stage": "1A"
+ },
+ {
+  "code": "N033",
+  "event": "Printer ink alarm",
+  "audience": "Manager, purchaser (team)",
+  "channels": "Push, in-app",
+  "title": "{printer}: {alarm}",
+  "text": "Seen at {time} on {line}. Tap to reorder.",
+  "stage": "1B"
+ },
+ {
+  "code": "N034",
+  "event": "Printer command",
+  "audience": "Owner (log)",
+  "channels": "In-app",
+  "title": "{user} {action} {printer}",
+  "text": "{time} · {message} · {result}",
+  "stage": "1B"
+ },
+ {
+  "code": "N035",
+  "event": "Printer not reachable (gateway)",
+  "audience": "Manager",
+  "channels": "Push",
+  "title": "{printer} isn't responding",
+  "text": "Last seen {time}. Check the Wi-Fi dongle and power.",
+  "stage": "2"
+ },
+ {
+  "code": "N036",
+  "event": "Deal (campaign)",
+  "audience": "Opted-in segment",
+  "channels": "Push, email",
+  "title": "{title}",
+  "text": "{text} Ends {date}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N037",
+  "event": "Reorder nudge",
+  "audience": "Purchaser (opted in)",
+  "channels": "Push",
+  "title": "Running low?",
+  "text": "Reorder for {printer} in two taps.",
+  "stage": "1B"
+ },
+ {
+  "code": "N038",
+  "event": "Warranty ending",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "Your warranty ends in 90 days",
+  "text": "Ask about an upgrade or trade-in for {model} {serial}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N039",
+  "event": "Hot lead",
+  "audience": "Sales staff",
+  "channels": "Push",
+  "title": "Hot lead",
+  "text": "{business} opened {n} files this week.",
+  "stage": "1B"
+ },
+ {
+  "code": "N040",
+  "event": "Rate us on Google",
+  "audience": "Customer",
+  "channels": "In-app card",
+  "title": "How are we doing?",
+  "text": "If you have a minute, rate us on Google.",
+  "stage": "1A"
+ },
+ {
+  "code": "N041",
+  "event": "Low feedback score",
+  "audience": "Robin",
+  "channels": "Push, email",
+  "title": "Low score",
+  "text": "{business} scored {score}: {comment}",
+  "stage": "2"
+ }
+]

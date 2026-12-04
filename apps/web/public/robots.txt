@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /account
+Disallow: /join
+Disallow: /q
+Disallow: /s
+Disallow: /r
+Allow: /

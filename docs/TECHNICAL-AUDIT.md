@@ -1,0 +1,181 @@
+# Technical audit — INKJETPRINT platform
+
+**Date:** 4 December 2026  
+**Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
+**Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
+**Auditor role:** PROMPT 00 — Master Architect / Technical Lead  
+
+**Verdict:** The monorepo is a substantial Stage 1 foundation, not a greenfield project. Do not rebuild. First job is bootstrap (install, migrate, typecheck), then harden commerce/auth security, then implement v3.1 agent features (§14.7–14.13) on top of existing agent tables.
+
+---
+
+## 1. Repository state
+
+| Location | State |
+|---|---|
+| GitHub workspace (`INKJET APP`) | Now contains the synced monorepo (was empty except `.gitattributes`) |
+| Drive source | `08 Codebase/inkjetprint-app` — authoritative v3.0 handover |
+| Clickable demo | `09 Clickable Demo/INKJETPRINT App v3.0 - Clickable Demo.html` (UX reference only) |
+
+Stack matches v3.1 §18: Expo SDK 58, Next.js 16, Tauri 2.12, Node 26 + Hono + BullMQ, PostgreSQL 16 + Drizzle, Better Auth, Valkey/Redis, `@ijp/protocol` NexGen V2.3.1.
+
+Approximate scale: ~100 TSX, ~87 TS, 8 Rust, native Kotlin/Swift printer-net module.
+
+---
+
+## 2. Existing functionality (preserve)
+
+### Packages
+
+| Package | Status | Notes |
+|---|---|---|
+| `@ijp/shared` | Written + unit tests | Roles/permissions, pricing order, rewards/loyalty, commission, warranty (7y / 12‑month extension), MAC/IP, NexLink/Xonnect checks, brand phrase bans |
+| `@ijp/protocol` | Written + byte-exact tests | ANSER NexGen V2.3.1 frames, CRC-16/MODBUS, `AnserClient` — needs real SPH validation (decision 39) |
+| `@ijp/db` | Schema + seed written | Auth, core, catalogue, sales, equipment, engage (~70 tables). **No migration files yet** |
+| `@ijp/api-client` | Written | Typed client for mobile/web/desktop + gateway client |
+
+### API (`apps/api`)
+
+- Better Auth: email/password, verification, 2FA, Expo, bearer
+- Routes: public, account, sales (prices/quotes/RFQs/trials/trade-ins), printers, console, gateway, software, library, team, agents, growth, admin, Xero/Stripe webhooks
+- Services: pricing, xero, stripe, email, push, documents, youtube, abn, console
+- Workers: Xero, email, push, documents (warranty PDF), rewards/loyalty/commission/referral, scheduler (gateway watch, quote follow-ups, campaigns, reminders)
+
+### Clients
+
+- **Mobile:** five tabs + deep routes (shop, printers, console, support, agent, rewards, team, quotes, video)
+- **Web:** public pages, `/embed/[code]`, customer `/account`, full `/admin` set
+- **Desktop:** Tauri UI + Rust net/wifi/sys/download/keychain/gateway
+
+### Ground rules already encoded
+
+1. Prices only via `POST /v1/prices` after permission checks  
+2. No card/bank numbers in PostgreSQL  
+3. No Xonnect/Net Commander licence keys stored  
+4. No cartridge warranty period wording (`FORBIDDEN_CARTRIDGE_PHRASES`)  
+5. Cloud cannot start/stop printers  
+6. Team chats never visible to staff  
+
+---
+
+## 3. Unfinished functionality
+
+Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **without network access to npm/crates**. Nothing installed or run end-to-end.
+
+| Area | Gap |
+|---|---|
+| Tooling | `pnpm install`, `expo install --fix`, `cargo check`, `pnpm typecheck` not proven |
+| Database | `db:generate` / migrate / seed never run |
+| Integrations | Xero demo, Stripe test, SMTP, ABR GUID, YouTube API, EAS push all need real credentials |
+| Mobile native | `printer-net` needs development build + device testing; iOS multicast entitlement pending |
+| Desktop release | Code signing, notarisation, auto-updater (decision 48) not started |
+| Stripe UI | PaymentSheet wiring unfinished on mobile |
+| Orders UX | Orders created on quote accept; no customer order list API/page; no admin orders/dispatch/tracking screens (§15) |
+
+---
+
+## 4. Broken / high-risk (must harden before pilot)
+
+Confirmed in deep monorepo code audit (4 Dec 2026) — treat as **Blocked** until fixed and tested:
+
+| Risk | Owner | Severity | Notes |
+|---|---|---|---|
+| Quote accept race / no Stripe idempotency key | 01 / 04 | High | Concurrent accept can create two orders and two off-session charges |
+| Quote decline: no status check, weak auth, voucher reuse | 01 / 04 | High | Any business member can decline accepted/paid quotes; vouchers released |
+| `GET /v1/admin/settings/:key` without `requireAdmin` | 01 / 08 | High | Any staff can read `xero_tokens` (refresh/access) from settings |
+| Xero OAuth callback: no `state` verification | 01 / 04 | High | CSRF can connect attacker’s Xero org to a logged-in admin |
+| Mailing-list re-subscribe skips double opt-in | 01 / 06 | High | Confirmed+unsubscribed email reactivated with no confirm click (Spam Act) |
+| Preloaded printer claim before approval | 01 / 05 | High | `businessId` written before staff approval → serial squatting |
+| Rate limits trust client `X-Forwarded-For` | 01 | Medium | ABN / mailing-list / enquiry limits bypassable without trusted proxy strip |
+| No DB migrations | 01 | High | Schema exists only as TypeScript; runtime sequences outside Drizzle |
+| Price-leak / permission tests not executed | 09 | High | 35 package unit tests only; **zero** API/web/mobile/desktop tests |
+| 2FA available but never enforced for staff/admin | 01 | Medium | Comment promises 2FA; `twoFactorEnabled` never required |
+| `staffAreas` recorded but not enforced on admin routes | 01 / 08 | Medium | Any staff hits full admin API |
+| Console authorize ticket advisory only | 05 | Medium | Ticket not stored/verified; well-behaved client assumed |
+| Dead mobile deep links (`chat`, `s/`, `r/`, `reset`, `software`) | 02 | Medium | Push/share emit routes that do not exist |
+| Public ABR failure modes | 01 | Low | Missing GUID → 500 |
+
+---
+
+## 5. Duplicated / conflicting implementations — avoid
+
+| Risk | Rule |
+|---|---|
+| Second pricing engine | Only `packages/shared/src/pricing.ts` + `apps/api/src/services/pricing.ts` |
+| Second auth system | Only Better Auth in `apps/api/src/auth.ts` |
+| Marketing vs agent campaigns | Existing `campaigns` = staff push/email. v3.1 agent advertising = **new** table (e.g. `agent_campaigns`) |
+| Allocation vs `linkedAgentId` | `businesses.linkedAgentId` is a precursor — extend into full Allocation workflow; do not invent a parallel link |
+| Commission vs payouts | Extend `commission_entries` with v3.1 source types; add `payout_requests` rather than a second commission system |
+
+---
+
+## 6. Security themes
+
+Every protected endpoint must verify: authentication → business membership → role → capability → resource ownership → approval status.
+
+Critical privacy rules (v3.1):
+
+- Public/catalogue/share/embed never return prices  
+- Area Map and area-check logs: INKJETPRINT only (decision 70)  
+- Agents never see other agents’ pins/campaigns/allocations  
+- Agent consumables credit views: date, invoice no., category, qty, credit — **not** sell price or invoice total (decision 61)  
+- Signed download URLs; upload keys owned by uploader  
+- Printer commands local-network only  
+
+---
+
+## 7. Missing database models and APIs (v3.1)
+
+### Exists (extend, do not replace)
+
+`agent_profiles`, `leads`, `referral_links`, `commission_entries`, `agent_news`, marketing `campaigns`
+
+### Missing (v3.1 §14.7–14.13 / §19)
+
+| Record | Purpose |
+|---|---|
+| `allocations` | Allocated companies, rate, products covered, status, evidence, disclosure |
+| `consumables_discount_requests` | Agent request → admin approval → contract price rows |
+| `payout_requests` | Agent payout or apply balance to own order |
+| `area_pins` | Postcode/suburb only — no customer PII |
+| `agent_campaigns` (+ postcodes) | Advertising campaign workflow + protection |
+| `area_checks` | Pre-quote postcode/ABN match log |
+| `postal_areas` | ABS postcode reference (centre/boundary) |
+| Commission entry extensions | `source`, allocation link, category/qty visibility fields |
+
+APIs required: allocation CRUD/approve, discount request/approve, earnings/payout, pin create/list, agent campaign submit/approve, `POST /v1/area-check` (staff) + automatic check inside quote pipeline, Area Map read/export (admin).
+
+---
+
+## 8. Clickable demonstration
+
+`09 Clickable Demo` is a static HTML walkthrough of phone, desktop, admin and agent screens with fictional sample data and **no real prices**. Use for UX orientation only — not as evidence of backend readiness.
+
+---
+
+## 9. Gap matrix (summary)
+
+| Domain | Code written | Runtime proven | v3.1 complete |
+|---|---|---|---|
+| Auth / RBAC | Yes | No | Partial (needs hardening) |
+| Catalogue (no prices) | Yes | No | Yes (Stage 1A) |
+| Pricing / quotes / Xero | Yes | No | Partial (needs demo test + area check hook) |
+| Stripe | Yes | No | Partial |
+| Printers / warranty / console | Yes | No | Partial (device + SPH) |
+| Site Gateway / desktop | Yes | No | Partial (signing later) |
+| Support / rewards / notifications | Yes | No | Partial |
+| Agent core (apply/leads/commission) | Yes | No | Partial |
+| Allocations / pins / agent campaigns / Area Map | **No** | — | **No** |
+| QA / CI / deployment | Minimal | No | No |
+
+---
+
+## 10. Recommended next actions
+
+1. Keep this audit and the coordination docs as the single source for parallel agents.  
+2. Bootstrap the monorepo (install → migrate → seed → typecheck → test).  
+3. Agents 01/04/09: fix high-risk API issues before pilot traffic.  
+4. Agents 01/07/08: implement v3.1 agent block as Stage 1B after contracts land.  
+5. Do not expand into Stage 2/3 features.
+
+See also: `PROJECT-ARCHITECTURE.md`, `DEVELOPMENT-OWNERSHIP.md`, `MASTER-IMPLEMENTATION-TRACKER.md`, `IMPLEMENTATION-ROADMAP.md`, `OUTSTANDING-DECISIONS.md`.

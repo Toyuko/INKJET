@@ -1,0 +1,23 @@
+// Local Expo module: printer Wi-Fi join, UDP broadcast, TCP request and NexLink detection.
+// If your Expo version's module template differs, run `npx create-expo-module@latest --local printer-net`
+// and copy src/main/java/... into the new skeleton.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'au.com.inkjetprint.printernet'
+version = '1.0.0'
+
+android {
+  namespace "au.com.inkjetprint.printernet"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  lintOptions { abortOnError false }
+}
+
+dependencies {
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+}

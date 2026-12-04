@@ -1,0 +1,674 @@
+[
+ {
+  "partNumber": "7003013008",
+  "name": "LED Power Button Kit",
+  "anserName": "LED Power Botton Kit",
+  "section": "A – X1 controller",
+  "description": "Power button with LED, nut and wiring harness",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013008-led-power-button-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013008 LED Power Button Kit.png"
+ },
+ {
+  "partNumber": "7003013009",
+  "name": "4-Pin Power Port Kit",
+  "anserName": "4-Pins Power Port Kit",
+  "section": "A – X1 controller",
+  "description": "DC power input port with harness and nut",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013009-4-pin-power-port-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013009 4-Pin Power Port Kit.png"
+ },
+ {
+  "partNumber": "7003013010",
+  "name": "M8 4-Pin Port Kit",
+  "anserName": "M8-4 Pins Port Kit",
+  "section": "A – X1 controller",
+  "description": "Encoder and sensor ports with harness and nuts",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013010-m8-4-pin-port-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013010 M8 4-Pin Port Kit.png"
+ },
+ {
+  "partNumber": "7003013011",
+  "name": "M16 14-Pin Port Kit",
+  "anserName": "M16-14 Pins Port Kit",
+  "section": "A – X1 controller",
+  "description": "Printhead cable ports with harness and nuts",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013011-m16-14-pin-port-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013011 M16 14-Pin Port Kit (head port).png"
+ },
+ {
+  "partNumber": "7003013012",
+  "name": "M8 6-Pin Port Kit",
+  "anserName": "M8-6 Pins Port Kit",
+  "section": "A – X1 controller",
+  "description": "Alarm beacon port with harness and nut",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013012-m8-6-pin-port-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013012 M8 6-Pin Port Kit.png"
+ },
+ {
+  "partNumber": "7003013013",
+  "name": "M8 8-Pin Port Kit",
+  "anserName": "M8-8 Pins Port Kit",
+  "section": "A – X1 controller",
+  "description": "Serial communication port (RS-232 / RS-485) with harness and nut",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013013-m8-8-pin-port-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013013 M8 8-Pin Port Kit.png"
+ },
+ {
+  "partNumber": "7003011004",
+  "name": "RJ-45 Port Kit – IP67",
+  "anserName": "RJ-45 Port Kit- IP67",
+  "section": "A – X1 controller",
+  "description": "Sealed Ethernet port with gland nut",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003011004-rj-45-port-kit-ip67.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003011004 RJ-45 Port Kit - IP67.png"
+ },
+ {
+  "partNumber": "7003011005",
+  "name": "USB Port Kit – IP67",
+  "anserName": "USB Port Kit - IP67",
+  "section": "A – X1 controller",
+  "description": "Sealed USB ports with gland nuts",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003011005-usb-port-kit-ip67.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003011005 USB Port Kit - IP67.png"
+ },
+ {
+  "partNumber": "7003013018",
+  "name": "Main Board – X1 Controller",
+  "anserName": "Main Board - X1 Controller",
+  "section": "A – X1 controller",
+  "description": "Replacement controller main board",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013018-main-board-x1-controller.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013018 Main Board - X1 Controller.png"
+ },
+ {
+  "partNumber": "7003013021",
+  "name": "X1 7-inch LCD Module Kit",
+  "anserName": "X1 - 7\" LCM Kit(Adhensive)",
+  "section": "A – X1 controller",
+  "description": "Replacement 7-inch display module, adhesive mounted",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013021-x1-7-inch-lcd-module-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013021 X1 7in LCD Module Kit (adhesive).png"
+ },
+ {
+  "partNumber": "7004004165",
+  "name": "Type H – Snap Press Kit",
+  "anserName": "Type H - Snap Press Kit",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Cartridge latch (snap press) with spring",
+  "fits": [
+   "Type H printhead"
+  ],
+  "alsoCheck": "Check for SPH / other NexGen (similar latches and components) — INKJETPRINT confirms part no.",
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7004004165-type-h-snap-press-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7004004165 Type-H Snap Press (cartridge latch) Kit.png"
+ },
+ {
+  "partNumber": "7004004164",
+  "name": "HI-Pro – Snap Press Kit",
+  "anserName": "HI-Pro - Snap Press Kit",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Cartridge latch (snap press) with spring",
+  "fits": [
+   "HI-Pro printhead"
+  ],
+  "alsoCheck": "Check for SPH / other NexGen (similar latches and components) — INKJETPRINT confirms part no.",
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7004004164-hi-pro-snap-press-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7004004164 HI-Pro Snap Press (cartridge latch) Kit.png"
+ },
+ {
+  "partNumber": "7003013016",
+  "name": "IO Board Kit – HI-Pro",
+  "anserName": "IO Board Kit - HI-PRO",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Printhead I/O board with M16 cable port and flat cables",
+  "fits": [
+   "HI-Pro printhead"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013016-io-board-kit-hi-pro.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013016 I-O Board Kit - HI-Pro.png"
+ },
+ {
+  "partNumber": "7003013017",
+  "name": "IO Board Kit – Type H",
+  "anserName": "IO Board Kit - Type H",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Printhead I/O board with M16 cable port and flat cables",
+  "fits": [
+   "Type H printhead"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013017-io-board-kit-type-h.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013017 I-O Board Kit - Type-H.png"
+ },
+ {
+  "partNumber": "7003013019",
+  "name": "PEN Driver Board Kit – HI-Pro",
+  "anserName": "PEN Driver Board Kit- HI-Pro",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Printhead driver board with flat cables",
+  "fits": [
+   "HI-Pro printhead"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013019-pen-driver-board-kit-hi-pro.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013019 PEN Driver Board Kit - HI-Pro.png"
+ },
+ {
+  "partNumber": "7003013020",
+  "name": "PEN Driver Board Kit – Type H",
+  "anserName": "PEN Driver Board Kit - Type H",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Printhead driver board with flat cables and bracket",
+  "fits": [
+   "Type H printhead"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013020-pen-driver-board-kit-type-h.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013020 PEN Driver Board Kit - Type-H.png"
+ },
+ {
+  "partNumber": "7003013014",
+  "name": "DISC Module Kit",
+  "anserName": "DISC Module Kit",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Cartridge contact module with flex cable and screws",
+  "fits": [
+   "X1 printheads – send a photo to confirm"
+  ],
+  "alsoCheck": "Check for SPH / other NexGen (similar latches and components) — INKJETPRINT confirms part no.",
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013014-disc-module-kit.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013014 DISC Module Kit.png"
+ },
+ {
+  "partNumber": "7003013015",
+  "name": "ISC Module Kit – 90° FFC",
+  "anserName": "ISC Module Kit - 90 Degree FFC",
+  "section": "B – Type H and HI-Pro printheads",
+  "description": "Cartridge contact module with 90° flat flex cable and screws",
+  "fits": [
+   "X1 printheads – send a photo to confirm"
+  ],
+  "alsoCheck": "Check for SPH / other NexGen (similar latches and components) — INKJETPRINT confirms part no.",
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-7003013015-isc-module-kit-90deg-ffc.jpg",
+  "thumbKey": "03 Brand, Images and Gallery/11 Spare Parts Thumbnails - ANSER X1 family/7003013015 DISC Module Kit - 90° FFC.png"
+ },
+ {
+  "partNumber": "6004028006",
+  "name": "Controller Bracket Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "Rods 30 / 38 cm, clamp, base, hex keys and screws",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028006-controller-bracket-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028007",
+  "name": "Printhead Bracket Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "23 cm printhead retainer, rods, 2 clamps, base, hex keys and screws",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028007-printhead-bracket-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028008",
+  "name": "Anti-shock Mechanism Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "Spring-loaded printhead mount that rides over bumps (guide plate not included)",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028008-anti-shock-mechanism-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028009",
+  "name": "Quick Knob Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "2 quick knobs and an adjustable handle for tool-free bracket changes",
+  "fits": [
+   "X1 brackets"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028009-quick-knob-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028010",
+  "name": "X1 Bulk Ink System Bracket Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "Ink pouch box, mounting bracket, 3 rods, 2 clamps, tools and screws",
+  "fits": [
+   "X1 XL bulk ink"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028010-x1-bulk-ink-system-bracket-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028011",
+  "name": "X1 Bulk Ink Pouch Box Kit",
+  "anserName": "",
+  "section": "C – Brackets and bulk ink hardware",
+  "description": "Ink pouch box with screw – box only",
+  "fits": [
+   "X1 XL bulk ink"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028011-x1-bulk-ink-pouch-box-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020822",
+  "name": "0.5-inch Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "With screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020822-0-5-inch-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020823",
+  "name": "1-inch Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "With screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020823-1-inch-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020824",
+  "name": "0.5-inch Parallel Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "For two heads side by side, with screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020824-0-5-inch-parallel-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020825",
+  "name": "1-inch Parallel Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "For two heads side by side, with screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020825-1-inch-parallel-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020826",
+  "name": "0.5-inch Stitch Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "For stitched heads (taller codes), with screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020826-0-5-inch-stitch-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8202020827",
+  "name": "1-inch Stitch Guide Plate",
+  "anserName": "",
+  "section": "D – Protect the product and the nozzles",
+  "description": "For stitched heads (taller codes), with screw kit",
+  "fits": [
+   "X1 printheads"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8202020827-1-inch-stitch-guide-plate.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028002",
+  "name": "300 DPI Encoder Kit",
+  "anserName": "",
+  "section": "E – Line speed, product detection and alerts",
+  "description": "2,500 PPR, 5–30 VDC, 67.2 mm wheel, 2 m DB9 cable, M8 4-pin to DB9 adaptor, bracket",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028002-300-dpi-encoder-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028003",
+  "name": "400 DPI Encoder Kit",
+  "anserName": "",
+  "section": "E – Line speed, product detection and alerts",
+  "description": "2,500 PPR, 5–30 VDC, 49.7 mm wheel, 2 m DB9 cable, M8 4-pin to DB9 adaptor, bracket",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028003-400-dpi-encoder-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028004",
+  "name": "1,200 DPI Encoder Kit",
+  "anserName": "",
+  "section": "E – Line speed, product detection and alerts",
+  "description": "10,000 PPR, 200 mm wheel on a spring-loaded arm, 5 m M8 4-pin to M12 8-pin cable",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028004-1-200-dpi-encoder-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028005",
+  "name": "IR Reflective Sensor Kit",
+  "anserName": "",
+  "section": "E – Line speed, product detection and alerts",
+  "description": "NPN reflective sensor, up to 300 mm, M8 4-pin 35 cm cable, bracket",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028005-ir-reflective-sensor-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6004028001",
+  "name": "IP65 Alarm Kit",
+  "anserName": "",
+  "section": "E – Line speed, product detection and alerts",
+  "description": "Red / yellow / green beacon with 8-tone buzzer, 24 VDC, wall bracket, 2 m M8 6-pin cable",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6004028001-ip65-alarm-kit.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060273",
+  "name": "M8 4-Pin Cable, 2 m",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Encoder or sensor cable",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060273-m8-4-pin-cable-2-m.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060281",
+  "name": "M8 4-Pin Open Wire Cable, 2 m",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Encoder or sensor, open wire end",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060281-m8-4-pin-open-wire-cable-2-m.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060282",
+  "name": "M8 6-Pin Open Wire Cable, 2 m",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Alarm and I/O, open wire end",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060282-m8-6-pin-open-wire-cable-2-m.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060280",
+  "name": "M8 8-Pin Open Wire Cable, 1.5 m",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Serial communication RS-232 / RS-485",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060280-m8-8-pin-open-wire-cable-1-5-m.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060279",
+  "name": "M8 4-Pin to DB9 Cable, 30 cm",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Connects U2-series encoders and sensors to the X1",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060279-m8-4-pin-to-db9-cable-30-cm.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "2 m 8302060272 / 5 m 8302060286 / 10 m 8302060287 / 15 m 8302060288",
+  "name": "M16 14-Pin Printhead Cable",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "2 m 8302060272 · 5 m 830206028610 m 8302060287 · 15 m 8302060288",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060272-m16-14-pin-printhead-cable.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302100313",
+  "name": "M8 4-Pin Splitter 1M / 2F",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Combines the sensor and encoder into one printhead input",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302100313-m8-4-pin-splitter-1m-2f.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302100314",
+  "name": "M8 4-Pin Splitter 1F / 2M",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Lets two controllers share one encoder and sensor",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302100314-m8-4-pin-splitter-1f-2m.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8301010162",
+  "name": "90 W Power Adapter",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "110–240 V in, 24 VDC 3.75 A out, 1.5 m lead, M12 4-pin waterproof plug",
+  "fits": [
+   "X1 controller"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8301010162-90-w-power-adapter.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "8302060249",
+  "name": "AC Power Cable (AU)",
+  "anserName": "",
+  "section": "F – Replacement leads and adaptors",
+  "description": "Australian plug, 1.8 m",
+  "fits": [
+   "X1 power adapter"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-8302060249-ac-power-cable-au.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6003028004",
+  "name": "X1 Controller Set (AU)",
+  "anserName": "",
+  "section": "G – Complete sets and replacement heads",
+  "description": "X1 controller, 24 V adapter and AU power cord, controller bracket kit, IR sensor with cable and bracket, tools and screws",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6003028004-x1-controller-set-au.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6003029001",
+  "name": "Type H Printhead Set",
+  "anserName": "",
+  "section": "G – Complete sets and replacement heads",
+  "description": "Type H printhead (HP and ANSER cartridges), 1-inch and 0.5-inch front plates, 2 m M16 cable, printhead bracket kit",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6003029001-type-h-printhead-set.jpg",
+  "thumbKey": null
+ },
+ {
+  "partNumber": "6003029002",
+  "name": "Type H Printhead Kit",
+  "anserName": "",
+  "section": "G – Complete sets and replacement heads",
+  "description": "Type H printhead, 1-inch and 0.5-inch front plates, 2 m M16 cable and ground wire – no bracket",
+  "fits": [
+   "X1 platform"
+  ],
+  "alsoCheck": null,
+  "ordering": "Reviewed quote (decision 31)",
+  "imageKey": "03 Brand, Images and Gallery/12 Spare Parts and Accessories Images - X1, Type H, HI-Pro and SPH (48)/ANSER-part-6003029002-type-h-printhead-kit.jpg",
+  "thumbKey": null
+ }
+]

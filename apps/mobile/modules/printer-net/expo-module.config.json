@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["PrinterNetModule"] },
+  "android": { "modules": ["au.com.inkjetprint.printernet.PrinterNetModule"] }
+}
