@@ -15,7 +15,7 @@ import { getSetting } from "../lib/util";
 import { putObject, warrantyCertificate } from "../services/documents";
 import { sendEmail } from "../services/email";
 import { sendPush } from "../services/push";
-import { attachToXero, createXeroQuote, ensureContact, invoiceFromQuote, quotePdf, recordPayment, setQuoteStatus, syncItems } from "../services/xero";
+import { attachToXero, createXeroQuote, ensureContact, invoiceFromQuote, quotePdf, recordPayment, setQuoteStatus, syncItems, xeroDemoReadiness } from "../services/xero";
 import { refreshYouTube } from "../services/youtube";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { s3 } from "../lib/storage";
@@ -33,14 +33,29 @@ new Worker<Jobs["xero"]>("xero", async (job) => {
   switch (d.kind) {
     case "create_quote": {
       const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      if (!q?.lines) return; // needs staff pricing first
+      // Review without priced lines stays in the staff queue — never auto-SENT.
+      if (!q?.lines) return;
+      const ready = await xeroDemoReadiness();
+      if (!ready.readyForQuotes) {
+        console.warn(`[xero] create_quote deferred for ${d.quoteId} (${q.route}): ${ready.blockers.join("; ")}`);
+        // Auto quotes must eventually reach Xero SENT — fail the job so BullMQ retries once DEMO is connected.
+        // Review quotes stay in the staff queue without burning retries.
+        if (q.route === "auto") throw new Error(`Xero DEMO not ready: ${ready.blockers[0]}`);
+        return;
+      }
+      // review → Xero DRAFT only; auto → SENT then PDF/notify via send_quote
       await createXeroQuote(q.id, q.route === "review");
       if (q.route === "auto") await queue("xero").add("send_quote", { kind: "send_quote", quoteId: q.id });
       return;
     }
     case "send_quote": {
       const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      if (!q) return;
+      if (!q?.lines) return; // staff must price review quotes before send
+      const ready = await xeroDemoReadiness();
+      if (!ready.readyForQuotes) {
+        console.warn(`[xero] send_quote deferred for ${d.quoteId}: ${ready.blockers.join("; ")}`);
+        throw new Error(`Xero DEMO not ready: ${ready.blockers[0]}`);
+      }
       if (!q.xeroQuoteId) await createXeroQuote(q.id, false);
       else await setQuoteStatus(q.xeroQuoteId, "SENT");
       const [fresh] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));

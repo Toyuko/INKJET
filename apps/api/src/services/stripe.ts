@@ -1,7 +1,8 @@
 /**
  * Stripe: saved cards (SetupIntent + off-session PaymentIntent) and BECS direct debit. Plan 06.
- * The app stores only Stripe IDs, brand, last 4 and expiry — never card numbers.
- * No surcharge on eftpos, Mastercard or Visa (RBA ban from 1 October 2026).
+ * The app stores only Stripe IDs, brand, last 4 and expiry — never card numbers / PAN / CVC.
+ * Use Stripe **test mode** (`sk_test_…`) until Stage 1B sign-off. No surcharge on eftpos,
+ * Mastercard or Visa (RBA ban from 1 October 2026).
  */
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
@@ -10,8 +11,34 @@ import { env } from "../env";
 
 export const stripe = env.STRIPE_SECRET_KEY ? new Stripe(env.STRIPE_SECRET_KEY) : null;
 
+export function stripeConfigured(): boolean {
+  return Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
+}
+
+/** Test-mode keys start with sk_test_ / pk_test_. Empty config also counts as non-live. */
+export function isStripeTestMode(): boolean {
+  const key = env.STRIPE_SECRET_KEY;
+  if (!key) return true;
+  return key.startsWith("sk_test_");
+}
+
+export function stripeReadiness(): { configured: boolean; testMode: boolean; readyForCharges: boolean; blockers: string[] } {
+  const blockers: string[] = [];
+  if (!env.STRIPE_SECRET_KEY) blockers.push("STRIPE_SECRET_KEY empty");
+  if (!env.STRIPE_WEBHOOK_SECRET) blockers.push("STRIPE_WEBHOOK_SECRET empty");
+  if (env.STRIPE_SECRET_KEY && !isStripeTestMode() && env.APP_ENV !== "production") {
+    blockers.push("Live Stripe key in non-production APP_ENV — use sk_test_ until 1B sign-off");
+  }
+  return {
+    configured: Boolean(env.STRIPE_SECRET_KEY),
+    testMode: isStripeTestMode(),
+    readyForCharges: blockers.length === 0,
+    blockers,
+  };
+}
+
 function need(): Stripe {
-  if (!stripe) throw new Error("Stripe is not configured (STRIPE_SECRET_KEY).");
+  if (!stripe) throw new Error("Stripe is not configured (STRIPE_SECRET_KEY). Use a sk_test_ key for local/demo.");
   return stripe;
 }
 
@@ -30,11 +57,17 @@ export async function createSetupIntent(businessId: string, kind: "card" | "au_b
   const si = await need().setupIntents.create({ customer, payment_method_types: [kind], usage: "off_session", metadata: { businessId } });
   // Must match the API version of @stripe/stripe-react-native in the mobile app (Toy to confirm on install).
   const ek = await need().ephemeralKeys.create({ customer }, { apiVersion: process.env.STRIPE_EPHEMERAL_API_VERSION ?? "2025-10-29.clover" });
-  return { setupIntentClientSecret: si.client_secret, customerId: customer, ephemeralKey: ek.secret };
+  return { setupIntentClientSecret: si.client_secret, customerId: customer, ephemeralKey: ek.secret, testMode: isStripeTestMode() };
 }
 
+/**
+ * Persist display metadata only. Never accept or store raw card numbers, CVC, or full BECS account numbers.
+ * Stripe PaymentMethod IDs (pm_…) are the sole secret reference.
+ */
 export async function savePaymentMethod(businessId: string, paymentMethodId: string, userId: string | null) {
+  if (!paymentMethodId.startsWith("pm_")) throw new Error("Only Stripe PaymentMethod IDs (pm_…) may be saved.");
   const pm = await need().paymentMethods.retrieve(paymentMethodId);
+  // Defence in depth: Stripe objects can include expanded number fields in some API shapes — never write them.
   await db
     .insert(t.paymentMethods)
     .values({
@@ -50,6 +83,11 @@ export async function savePaymentMethod(businessId: string, paymentMethodId: str
     .onConflictDoNothing();
 }
 
+export interface ChargeSavedOpts {
+  /** Agent 01 accept path should pass `quote-accept:${quoteId}` (or similar) for Stripe idempotency. */
+  idempotencyKey?: string;
+}
+
 /** Charge a saved method when the customer accepts a quote (their consent is the Accept tap). */
 export async function chargeSaved(
   businessId: string,
@@ -57,9 +95,10 @@ export async function chargeSaved(
   amountCents: number,
   description: string,
   metadata: Record<string, string>,
-  opts?: { idempotencyKey?: string },
+  opts?: ChargeSavedOpts,
 ) {
   const customer = await ensureStripeCustomer(businessId);
+  const requestOpts = opts?.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined;
   return need().paymentIntents.create(
     {
       amount: amountCents,
@@ -71,7 +110,7 @@ export async function chargeSaved(
       description,
       metadata,
     },
-    opts?.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined,
+    requestOpts,
   );
 }
 

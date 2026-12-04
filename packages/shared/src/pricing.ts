@@ -336,14 +336,21 @@ export function quoteRoute(i: RouteInput): { route: "auto" | "review"; reasons: 
   const reasons: string[] = [];
   if (!i.accountApproved) reasons.push("Account not approved yet");
   if (i.isFirstQuote) reasons.push("First quote for this account");
+  // Auto path is deliberately narrow: under limit, approved account, no special freight/vouchers/trade-ins.
   if (i.subtotalCents > i.autoLimitCents) reasons.push("Over the automatic quote limit");
   if (i.lineKinds.some((k) => !["consumable", "accessory", "printer"].includes(k))) reasons.push("Includes machines, parts, services or projects");
   if (i.anyDangerousGoods) reasons.push("Dangerous goods freight");
   if (i.voucherCount > 1) reasons.push("More than one voucher");
   if (i.hasTradeIn) reasons.push("Trade-in");
   if (i.isExport) reasons.push("NZ or export");
-  if (["rfq", "trial", "sample", "trade_in", "po_upload"].includes(i.source)) reasons.push("Always reviewed for this request type");
+  if (["rfq", "trial", "sample", "trade_in", "po_upload", "team_request"].includes(i.source)) reasons.push("Always reviewed for this request type");
   if (i.flagged) reasons.push("Flagged for review");
+  return { route: reasons.length ? "review" : "auto", reasons };
+}
+
+/** True only when the pure router and every extra staff reason are empty — used by the API pricing service. */
+export function resolveQuoteRoute(router: { route: "auto" | "review"; reasons: string[] }, extraReasons: string[]): { route: "auto" | "review"; reasons: string[] } {
+  const reasons = [...new Set([...router.reasons, ...extraReasons])];
   return { route: reasons.length ? "review" : "auto", reasons };
 }
 

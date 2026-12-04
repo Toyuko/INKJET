@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { DEFAULT_REWARD_SETTINGS, quarterKey, type QuoteSummary, type RewardSettings } from "@ijp/shared";
+import { can, DEFAULT_REWARD_SETTINGS, quarterKey, redactMoneyFields, type QuoteSummary, type RewardSettings } from "@ijp/shared";
 import { db, t } from "../db";
 import { requireApproved, requireBusiness, requireCan, requireUser, type AppEnv, type Caller } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
@@ -12,7 +12,7 @@ import { isQuoteOpenStatus } from "../lib/security";
 import { ownsUploadKey, presignUpload, signedGet } from "../lib/storage";
 import { audit, bad, getSetting, nextNumber, notFound } from "../lib/util";
 import { priceQuote, priceViews } from "../services/pricing";
-import { chargeSaved, createSetupIntent, savePaymentMethod } from "../services/stripe";
+import { chargeSaved, createSetupIntent, savePaymentMethod, stripeReadiness } from "../services/stripe";
 
 export const salesRoutes = new Hono<AppEnv>();
 
@@ -38,6 +38,11 @@ function summary(q: typeof t.quotes.$inferSelect, names: Record<string, string>,
     totalCents: showMoney ? q.totalCents : null, createdAt: q.createdAt.toISOString(), expiresAt: q.expiresAt?.toISOString() ?? null,
     itemsLabel: first ? `${first.qty} × ${names[first.productId] ?? "item"}${more > 0 ? ` + ${more} more` : ""}` : "RFQ",
   };
+}
+
+/** Commerce-path money gate — owners/purchasers with permission, agents, distributors, staff. */
+function maySeeQuoteMoney(a: Caller): boolean {
+  return can(a, "see_prices");
 }
 
 const QuoteInput = z.object({
@@ -88,8 +93,15 @@ export async function createQuoteFor(a: Caller, b: QuoteInputT) {
     await notify(await staffUserIds("quotes"), "N004", { business: a.businessName, items: `${b.items.length} item(s)` }, { link: `/admin/quotes/${q!.id}` });
   }
   await audit(a.userId, "quote_request", "quote", q!.id, null, { route: priced.route, reasons: priced.reasons });
-  const canSee = a.role === "owner" || a.settings.pricePermission;
-  return { id: q!.id, requestNo, route: priced.route, reasons: priced.route === "review" ? ["We'll check and send your quote today."] : [], totalCents: canSee ? priced.built?.totalCents ?? null : null };
+  // Auto quotes still limited by quoteRoute; customer copy never reveals staff reasons.
+  const customerReasons = priced.route === "review" ? ["We'll check and send your quote today."] : [];
+  return {
+    id: q!.id,
+    requestNo,
+    route: priced.route,
+    reasons: customerReasons,
+    totalCents: maySeeQuoteMoney(a) ? priced.built?.totalCents ?? null : null,
+  };
 }
 
 salesRoutes.post("/quotes", zValidator("json", QuoteInput), async (c) => c.json(await createQuoteFor(c.get("actor"), c.req.valid("json")), 201));
@@ -108,12 +120,13 @@ salesRoutes.post("/quotes/get-my-price", zValidator("json", z.object({ productId
 salesRoutes.get("/quotes", async (c) => {
   const a = c.get("actor");
   requireBusiness(a);
-  if (!(a.role === "owner" || a.settings.pricePermission || a.role === "agent")) return c.json([]);
+  if (!maySeeQuoteMoney(a) && a.role !== "agent") return c.json([]);
   const where = a.role === "agent" ? eq(t.quotes.agentBusinessId, a.businessId) : eq(t.quotes.businessId, a.businessId);
   const rows = await db.select().from(t.quotes).where(where).orderBy(desc(t.quotes.createdAt)).limit(200);
   const ids = [...new Set(rows.flatMap((q) => q.requestedItems.map((i) => i.productId)))];
   const names = ids.length ? Object.fromEntries((await db.select({ id: t.products.id, name: t.products.name }).from(t.products).where(inArray(t.products.id, ids))).map((p) => [p.id, p.name])) : {};
-  return c.json(rows.map((q) => summary(q, names, true)));
+  const showMoney = maySeeQuoteMoney(a);
+  return c.json(rows.map((q) => summary(q, names, showMoney)));
 });
 
 salesRoutes.get("/quotes/:id", async (c) => {
@@ -122,9 +135,14 @@ salesRoutes.get("/quotes/:id", async (c) => {
   const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, c.req.param("id")));
   const mine = q && (q.businessId === a.businessId || q.agentBusinessId === a.businessId);
   if (!q || !mine) notFound();
-  if (!(a.role === "owner" || a.settings.pricePermission || q.agentBusinessId === a.businessId)) bad("Ask your manager for this quote.");
+  if (!maySeeQuoteMoney(a) && q.agentBusinessId !== a.businessId) bad("Ask your manager for this quote.");
   if (!q.viewedAt && q.businessId === a.businessId) await db.update(t.quotes).set({ viewedAt: new Date(), status: q.status === "sent" ? "viewed" : q.status }).where(eq(t.quotes.id, q.id));
-  return c.json({ ...q, pdfUrl: q.pdfKey ? await signedGet(q.pdfKey, { downloadName: `${q.xeroQuoteNumber ?? q.requestNo}.pdf` }) : null });
+  const pdfUrl = q.pdfKey ? await signedGet(q.pdfKey, { downloadName: `${q.xeroQuoteNumber ?? q.requestNo}.pdf` }) : null;
+  if (!maySeeQuoteMoney(a)) {
+    // Agents without see_prices should not occur (roles grant it); still redact as defence in depth.
+    return c.json({ ...redactMoneyFields(q), pdfUrl: null, lines: null });
+  }
+  return c.json({ ...q, pdfUrl });
 });
 
 /** Accept: name, position, PO number and/or PO file, then pay (saved card, BECS, Xero link or account terms). */
@@ -293,6 +311,8 @@ salesRoutes.post("/payments/setup-intent", zValidator("json", z.object({ kind: z
   const a = c.get("actor");
   requireApproved(a);
   requireCan(a, "manage_saved_cards");
+  const ready = stripeReadiness();
+  if (!ready.configured) bad("Card payments aren't set up yet. Pay by invoice link or call us on 0402 028 140.");
   return c.json(await createSetupIntent(a.businessId, c.req.valid("json").kind));
 });
 

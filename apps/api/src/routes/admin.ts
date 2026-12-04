@@ -16,7 +16,8 @@ import { presignUpload, signedGet } from "../lib/storage";
 import { isAdminSecretSetting } from "../lib/security";
 import { audit, bad, getSetting, notFound, token } from "../lib/util";
 import { putObject, qrSheet } from "../services/documents";
-import { xeroConnectUrl } from "../services/xero";
+import { stripeReadiness } from "../services/stripe";
+import { xeroConnectUrl, xeroDemoReadiness } from "../services/xero";
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -514,15 +515,25 @@ adminRoutes.get("/audit", async (c) => {
 adminRoutes.get("/integrations", async (c) => {
   const a = c.get("actor");
   requireAdmin(a);
-  const xero = await getSetting<{ expires_at: number } | null>("xero_tokens", null);
+  const xero = await xeroDemoReadiness();
+  const stripe = stripeReadiness();
+  // Persist OAuth state so the callback can verify CSRF (Agent 01 security batch).
   const state = token(24);
   await db
     .insert(t.settings)
     .values({ key: "xero_oauth_state", value: { state, expiresAt: Date.now() + 10 * 60_000 }, updatedByUserId: a.userId })
     .onConflictDoUpdate({ target: t.settings.key, set: { value: { state, expiresAt: Date.now() + 10 * 60_000 }, updatedByUserId: a.userId, updatedAt: new Date() } });
   return c.json({
-    xero: { connected: Boolean(xero), connectUrl: xeroConnectUrl(state) },
-    stripe: { configured: Boolean(env.STRIPE_SECRET_KEY) },
+    xero: {
+      connected: xero.tokensPresent,
+      connectUrl: xeroConnectUrl(state),
+      demo: xero,
+    },
+    stripe: {
+      configured: stripe.configured,
+      testMode: stripe.testMode,
+      readiness: stripe,
+    },
     abn: { configured: Boolean(env.ABR_GUID) },
     youtube: { configured: Boolean(env.YOUTUBE_API_KEY && env.YOUTUBE_CHANNEL_ID) },
     push: { configured: Boolean(env.EXPO_ACCESS_TOKEN) },
