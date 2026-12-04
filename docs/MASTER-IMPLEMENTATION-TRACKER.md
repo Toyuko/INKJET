@@ -1,10 +1,11 @@
 # Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 01 Phase 1 bootstrap)  
-**Spec:** v3.1
+**Updated:** 4 December 2026 (parallel agent coordination ready)  
+**Spec:** v3.1  
+**Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`
 
-Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Remaining high-risk API defects stay **Blocked**. v3.1 agent features → **Not started**.
+Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Remaining high-risk API defects stay **Blocked**. v3.1 agent features → **Not started**. Parallel Agents 01–09 have dedicated worktrees/branches; do not start coding until launch approval.
 
 ---
 

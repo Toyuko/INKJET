@@ -4,7 +4,7 @@
 
 The monorepo is the v3.0 handover build (substantial Stage 1 code, not yet installed/run end-to-end), plus coordination docs for parallel development. v3.1 agent features (§14.7–14.13) are **not** in the code yet — extend existing agent tables; do not rebuild.
 
-**Read first (PROMPT 00):**
+**Read first (PROMPT 00 / parallel agents):**
 
 1. `docs/TECHNICAL-AUDIT.md` — what exists, what’s unfinished, what’s missing in v3.1  
 2. `docs/PROJECT-ARCHITECTURE.md` — system boundaries  
@@ -12,6 +12,7 @@ The monorepo is the v3.0 handover build (substantial Stage 1 code, not yet insta
 4. `docs/API-INTEGRATION-STANDARDS.md` + `docs/SHARED-DATA-CONTRACTS.md`  
 5. `docs/MASTER-IMPLEMENTATION-TRACKER.md` + `docs/IMPLEMENTATION-ROADMAP.md`  
 6. `docs/OUTSTANDING-DECISIONS.md` — do not silently assume  
+7. `docs/AGENT-INTEGRATION-TRACKER.md` — live branches, worktrees, Phase 2 focus, PRs, blockers  
 
 `docs/BUILD-STATUS.md` remains the v3.0 module handover (done / stubbed / later). Update the tracker when status changes.
 
