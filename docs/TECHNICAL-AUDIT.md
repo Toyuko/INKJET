@@ -70,7 +70,7 @@ Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **witho
 | Integrations | Xero DEMO / Stripe test **BLOCKED** (missing env); SMTP, ABR, YouTube, EAS push still need credentials |
 | Mobile native | EAS docs ready; Apple/Google/EAS tokens missing; device testing **not claimed** |
 | Desktop release | Docs `DESKTOP-BUILD-SETUP.md`; signing/notarisation (48) not started; MSVC required first |
-| Hosting | Vercel config prepared; AWS Sydney staging architecture documented — **no paid AWS resources created** |
+| Hosting | Vercel preview live at **https://inkjetprint.vercel.app** (+ branch preview URL); AWS Sydney pack in `infra/aws-staging/` — **no paid AWS resources created** |
 | Stripe UI | PaymentSheet wiring unfinished on mobile |
 | Orders UX | Orders created on quote accept; no customer order list API/page; no admin orders/dispatch/tracking screens (§15) |
 | Dependency audit | `pnpm audit --prod`: 5 high (drizzle-orm SQL identifier GHSA; nodemailer). better-auth peer wants drizzle-orm `^0.45.2` — Agent 01 to upgrade carefully |

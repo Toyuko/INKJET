@@ -60,8 +60,8 @@ Parallel after Phase 1; integrated 4 Dec 2026 into `cursor/master-architecture-p
 | Desktop MSVC / Tauri | Docs `DESKTOP-BUILD-SETUP.md`; **BLOCKED** on Visual Studio Build Tools |
 | Xero DEMO | Docs `XERO-SETUP.md`; **BLOCKED** — credentials missing |
 | Stripe test | Docs `STRIPE-SETUP.md`; **BLOCKED** — test keys missing |
-| Vercel web | `apps/web/vercel.json` + `VERCEL-DEPLOYMENT.md` — preview/staging ready to configure; **no prod** |
-| AWS Sydney staging | Plan `AWS-STAGING-ARCHITECTURE.md` — **awaiting spend approval** |
+| Vercel web | **Live** preview + friendly alias **https://inkjetprint.vercel.app** (PROMPT 15); branch URL kept; **no prod** |
+| AWS Sydney staging | Plan + `infra/aws-staging/` Docker/ECS templates — **awaiting spend approval** (no paid resources) |
 | Expo EAS | Docs `EXPO-EAS-SETUP.md`; Apple/Google/EAS credentials missing |
 | Live E2E | Extended probes — **14 pass / 5 blocked** |
 

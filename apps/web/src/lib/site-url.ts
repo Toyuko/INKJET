@@ -1,8 +1,7 @@
 /** Resolve a clean absolute origin for metadataBase / canonical URLs. */
 import { BRAND } from "@ijp/shared";
 
-export function cleanWebUrl(raw?: string | null): string {
-  const fallback = BRAND.appUrl;
+export function cleanWebUrl(raw?: string | null, fallback = BRAND.appUrl): string {
   const candidate = (raw ?? "").trim() || fallback;
   try {
     const u = new URL(candidate);
@@ -17,4 +16,20 @@ export function cleanWebUrl(raw?: string | null): string {
   }
 }
 
-export const SITE_URL = cleanWebUrl(process.env.WEB_URL);
+/**
+ * Preview builds must not advertise https://app.inkjetprint.com.au as canonical.
+ * Prefer WEB_URL (e.g. https://inkjetprint.vercel.app), then VERCEL_URL, then brand prod URL.
+ */
+export function resolveSiteUrl(): string {
+  const fromEnv = process.env.WEB_URL?.trim();
+  if (fromEnv) return cleanWebUrl(fromEnv);
+
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+    const host = process.env.VERCEL_URL?.trim();
+    if (host) return cleanWebUrl(`https://${host}`, `https://${host}`);
+  }
+
+  return cleanWebUrl(BRAND.appUrl);
+}
+
+export const SITE_URL = resolveSiteUrl();

@@ -1,0 +1,35 @@
+# INKJETPRINT API image (staging). Build from monorepo root:
+#   docker build -f infra/aws-staging/Dockerfile.api -t ijp-api:staging .
+# Do not push or run paid AWS resources without approval.
+
+FROM node:26-bookworm-slim AS deps
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.18.0 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/api/package.json apps/api/
+COPY packages/db/package.json packages/db/
+COPY packages/shared/package.json packages/shared/
+RUN pnpm install --frozen-lockfile --filter @ijp/api...
+
+FROM deps AS build
+COPY packages/shared packages/shared
+COPY packages/db packages/db
+COPY apps/api apps/api
+# Prefer runtime via tsx until API production tsc emit is fixed (NodeNext + .ts workspace exports).
+RUN pnpm --filter @ijp/shared typecheck && pnpm --filter @ijp/db typecheck
+
+FROM node:26-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV APP_ENV=staging
+ENV PORT=8787
+RUN corepack enable && corepack prepare pnpm@10.18.0 --activate \
+  && apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+COPY --from=deps /app /app
+COPY packages/shared packages/shared
+COPY packages/db packages/db
+COPY apps/api apps/api
+EXPOSE 8787
+USER node
+CMD ["pnpm", "--filter", "@ijp/api", "exec", "tsx", "src/index.ts"]

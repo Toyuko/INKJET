@@ -1,7 +1,7 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 13 Phase 3 infra readiness)  
+**Updated:** 4 December 2026 (PROMPT 15 Vercel friendly alias + AWS staging pack)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
 **E2E report:** `docs/END-TO-END-TEST-REPORT.md`
@@ -157,6 +157,8 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | CI/CD + staging/prod + backups | 18, 20 | 09 | In progress | Docs AWS/Vercel | — | — | Actions + plans | CI green; **AWS resources not created**; Vercel config prepared (`apps/web/vercel.json`) |
 | Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
 | Phase 3 infra readiness (PROMPT 13) | 18 | 09 | Testing | Docs pack | — | — | e2e extended | Creds + MSVC + AWS approval required |
+| Vercel friendly preview (PROMPT 15) | 18 | 09 | Testing | `inkjetprint.vercel.app` | — | — | HTTP 200 + noindex | `API_URL` still unset (no staging API) |
+| AWS staging infra pack | 18 | 09 | In progress | `infra/aws-staging/` | — | — | scripts only | **Await spend approval** — no paid resources |
 
 ---
 

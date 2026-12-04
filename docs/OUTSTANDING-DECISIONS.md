@@ -107,7 +107,7 @@ Status: **Open** · **Accepted** · **Changed** · **Done**
 | I1 | AWS staging account | Dedicated AWS account/OU for INKJETPRINT (not shared data with other products) | Open | Plan in `AWS-STAGING-ARCHITECTURE.md`; **no spend until approved** |
 | I2 | Staging API hostname | `staging-api.inkjetprint.com.au` + ACM in `ap-southeast-2` | Open | Tied to decision 2 |
 | I3 | Staging SMTP | Amazon SES Sydney vs existing Mailgun/SMTP | Open | Needed before staging invite emails |
-| I4 | Vercel project link | Link `apps/web` to existing GitHub repo; preview on PRs; staging alias; **no prod domain yet** | Open | `VERCEL-DEPLOYMENT.md` |
+| I4 | Vercel project link | Link `apps/web` to existing GitHub repo; preview on PRs; staging alias; **no prod domain yet** | Accepted | Project `web` linked; friendly alias **https://inkjetprint.vercel.app** (preview); prod branch `main` |
 | I5 | NAT vs VPC endpoints | Prefer VPC endpoints / public ALB pattern to avoid NAT cost spike | Open | Cost driver |
 | I6 | EAS Apple Team ID / Play service account | Robin / IJP Pty Ltd credentials | Open | Placeholders in `eas.json` |
 

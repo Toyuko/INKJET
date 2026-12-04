@@ -1,8 +1,9 @@
 # AWS staging architecture (Sydney)
 
-**Status:** **Plan only**. Do **not** create paid AWS resources without explicit approval.  
+**Status:** **Plan + infra pack ready** (`infra/aws-staging/`). Do **not** create paid AWS resources without explicit approval.  
 **Region:** `ap-southeast-2` (Sydney).  
-**Isolation:** All INKJETPRINT resources must be independent of any other product accounts/VPCs (including SiamEZ patterns used only as reference).
+**Isolation:** All INKJETPRINT resources must be independent of any other product accounts/VPCs (including SiamEZ patterns used only as reference).  
+**Web preview (live):** `https://inkjetprint.vercel.app` — set API `TRUSTED_ORIGINS` / Vercel `API_URL` only after staging API exists.
 
 ---
 
@@ -142,15 +143,26 @@ Excludes Vercel, Expo EAS, domains, Xero/Stripe fees, NAT Gateway if required (N
 
 ---
 
+## Implementation pack (repo)
+
+| Path | Purpose |
+|---|---|
+| `infra/aws-staging/Dockerfile.api` | API container |
+| `infra/aws-staging/Dockerfile.worker` | Worker container |
+| `infra/aws-staging/ecs-task-defs.template.json` | Fargate task sketch |
+| `infra/aws-staging/env.staging.example` | Secrets / env map incl. Vercel origins |
+| `infra/aws-staging/scripts/realias-preview.ps1` | Keep friendly Vercel alias on latest preview |
+| `infra/aws-staging/README.md` | Approval gate + local build notes |
+
 ## Deployment instructions (after approval to create resources)
 
 1. Create VPC / subnets / security groups (ALB → ECS; ECS → RDS/Redis/S3).  
-2. Create RDS, ElastiCache, S3, Secrets.  
-3. Build Docker image from `apps/api` (Node 26); push ECR.  
+2. Create RDS, ElastiCache, S3, Secrets (from `env.staging.example`).  
+3. Build Docker images (`Dockerfile.api` / `Dockerfile.worker`); push ECR.  
 4. ECS services: `api` (port 8787 behind ALB), `worker` (no public port).  
 5. Run `pnpm db:migrate` from a one-off task with network to RDS.  
 6. Seed **non-production** data only.  
-7. Point Vercel staging + EAS preview at `https://staging-api…`.  
+7. Set Vercel Preview `API_URL` to staging API HTTPS; keep `WEB_URL=https://inkjetprint.vercel.app`.  
 8. Smoke: `/health`, E2E HTTP suite with `IJP_API_BASE_URL`.
 
 **Stop here until Robin/IJP explicitly approves spend.**

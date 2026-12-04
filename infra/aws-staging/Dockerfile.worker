@@ -1,0 +1,24 @@
+# INKJETPRINT BullMQ worker image (staging). Build from monorepo root:
+#   docker build -f infra/aws-staging/Dockerfile.worker -t ijp-worker:staging .
+# Do not push or run paid AWS resources without approval.
+
+FROM node:26-bookworm-slim AS deps
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.18.0 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/api/package.json apps/api/
+COPY packages/db/package.json packages/db/
+COPY packages/shared/package.json packages/shared/
+RUN pnpm install --frozen-lockfile --filter @ijp/api...
+
+FROM deps AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV APP_ENV=staging
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+COPY packages/shared packages/shared
+COPY packages/db packages/db
+COPY apps/api apps/api
+USER node
+CMD ["pnpm", "--filter", "@ijp/api", "exec", "tsx", "src/workers/index.ts"]
