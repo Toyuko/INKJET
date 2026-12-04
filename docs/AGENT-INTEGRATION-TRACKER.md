@@ -17,7 +17,7 @@
 | 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | **PR open** — [#2](https://github.com/Toyuko/INKJET/pull/2) |
 | 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | **PR open** — [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | **PR open** — [#4](https://github.com/Toyuko/INKJET/pull/4) |
-| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | **In progress** (launched; Rust may block cargo) |
+| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | **PR open** — [#5](https://github.com/Toyuko/INKJET/pull/5); Rust/`cargo` still missing |
 | 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **PR open** — [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | **In progress** (launched) |
 | 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **PR open** — [#8](https://github.com/Toyuko/INKJET/pull/8) |
@@ -53,7 +53,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **02** | Sign-up/ABN, shop browse, quote request, printer register UI; dead deep-link routes | Phase 2 mobile UX + deep links (`chat`, `s/`, `r/`, `reset`, `software`) | Device/dev build; Stripe PaymentSheet | 01 claim squat; 05 console native; 06 care/rewards | Avoid `printer-net` unless with 05 | mobile typecheck green | [#2](https://github.com/Toyuko/INKJET/pull/2) |
 | **03** | Public site no prices; SEO; embed framing; account portal polish | Price-privacy guard; clean WEB_URL SEO; `/embed` framing; `/account` polish | Content/lighthouse; 09 scrape suite; iframe/account spot-checks | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + build green | [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | Review/auto routing; Xero DRAFT/SENT readiness; Stripe test helpers; leak stubs for 09 | Xero DEMO OAuth tokens; Stripe `sk_test_` + webhook | 01 accept/decline atomicity | `sales.ts`: 04 only added Stripe `idempotencyKey`; 01 owns accept/decline | financial + leak tests | [#4](https://github.com/Toyuko/INKJET/pull/4) |
-| **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
+| **05** | Console read-only status plan; protocol lab; desktop when Rust available | Read-only console status without Soft AP password; protocol/desktop TS work | Install Rust/`cargo`; Soft AP (47); SPH (39); signing (48) | 01 claim squat; real SPH | `cargo check` blocked on host | protocol tests green | [#5](https://github.com/Toyuko/INKJET/pull/5) |
 | **06** | Care guide screens; support ticket create; notification template seed | Care-guide ack (web+mobile); web tickets; notify N042–N050; mailing-list DOI UX | Decision 49 PDF wording; SMTP; 01 re-opt-in `confirmedAt` | 01 mailing-list API fix | Coordinate subscribe with 03 | e2e later | [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | Approvals inbox; quote queue; `/approvals/business`; live dashboard counts | Settings/secrets UI deferred | 01 `requireAdmin` on settings | No demos; no Area Map yet | UI + API | [#8](https://github.com/Toyuko/INKJET/pull/8) |
@@ -82,7 +82,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | **PR #8** (settings UI still waits on 01) |
 | 6 | Support/care/notify | 06 | 01 mailing-list fix for re-opt-in | **PR #6** |
 | 7 | Agent apply/leads only | 07 | — | Can parallel |
-| 8 | Printer console read-only | 05 | Rust toolchain | Blocked locally |
+| 8 | Printer console read-only | 05 | Rust toolchain | **PR #5** (cargo still blocked locally) |
 | 9 | v3.1 allocations/pins/campaigns | 01+07+08 | Phase 5; contracts | **Do not start** |
 
 ---
