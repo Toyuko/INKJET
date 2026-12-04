@@ -13,6 +13,7 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
   const c = useAdmin<any>(`/customers/${id}`);
   const pricing = useAdmin<{ groups: any[] }>("/pricing");
   const [form, setForm] = useState<any>(null);
+  const [flash, setFlash] = useState<string | null>(null);
   useEffect(() => {
     if (c.data) {
       const b = c.data.business;
@@ -21,20 +22,79 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
   }, [c.data]);
   const save = useAdminAction(() => admin.patch(`/customers/${id}`, form));
   const voucher = useAdminAction((b: unknown) => admin.post("/vouchers", b));
+  const decide = useAdminAction(async ({ decision }: { decision: "approve" | "decline" }) => {
+    await admin.post(`/approvals/business/${id}`, {
+      decision,
+      priceGroupId: form.priceGroupId || undefined,
+      paymentMethodsAllowed: form.paymentMethodsAllowed,
+      creditTerms: form.creditTerms || undefined,
+      note: form.adminNotes || undefined,
+    });
+    return decision;
+  });
 
   if (!c.data || !form) return <Problem error={c.error} />;
   const b = c.data.business;
+  const awaiting = b.accessLevel === "awaiting_approval";
   return (
     <>
       <Head title={b.name} sub={<>ABN {b.abn ?? "—"} · {label(b.type)} · <Pill value={b.accessLevel} /></>}>
         <Link className="btn" href="/admin/customers">Back</Link>
+        <Link className="btn" href="/admin/approvals?tab=businesses">Approvals inbox</Link>
       </Head>
-      <Problem error={save.error ?? voucher.error} />
+      <Problem error={save.error ?? voucher.error ?? decide.error} />
+      {flash && <div className="note" style={{ marginBottom: 12 }}>{flash}</div>}
+      {awaiting && (
+        <div className="warn" style={{ marginBottom: 14 }}>
+          <b>This business is awaiting approval.</b>
+          <p className="small" style={{ margin: "6px 0 10px" }}>
+            Use Approve / Decline here so the customer is notified and Xero contact sync is queued. Applied {date(b.createdAt)} ({ago(b.createdAt)}).
+          </p>
+          <div className="row">
+            <button
+              className="btn primary sm"
+              disabled={decide.isPending || form.paymentMethodsAllowed.length === 0}
+              onClick={() =>
+                decide.mutate(
+                  { decision: "approve" },
+                  {
+                    onSuccess: () => {
+                      setFlash("Business approved — customer notified and Xero sync queued.");
+                      setForm({ ...form, accessLevel: "approved" });
+                    },
+                  },
+                )
+              }
+            >
+              {decide.isPending ? "Working…" : "Approve account"}
+            </button>
+            <button
+              className="btn sm danger"
+              disabled={decide.isPending}
+              onClick={() =>
+                confirm(`Decline ${b.name}?`) &&
+                decide.mutate(
+                  { decision: "decline" },
+                  {
+                    onSuccess: () => {
+                      setFlash("Business declined.");
+                      setForm({ ...form, accessLevel: "declined" });
+                    },
+                  },
+                )
+              }
+            >
+              Decline
+            </button>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>Set price group, payment methods and credit terms below before approving — they are sent with the decision.</p>
+        </div>
+      )}
       <div className="grid2">
-        <Card title="Account settings" right={<button className="btn primary sm" disabled={save.isPending} onClick={() => save.mutate(undefined)}>Save</button>}>
+        <Card title="Account settings" right={<button className="btn primary sm" disabled={save.isPending || awaiting} onClick={() => save.mutate(undefined)}>{awaiting ? "Approve above first" : "Save"}</button>}>
           <div style={{ display: "grid", gap: 10 }}>
-            <Field label="Access">
-              <select value={form.accessLevel} onChange={(e) => setForm({ ...form, accessLevel: e.target.value })}>
+            <Field label="Access" hint={awaiting ? "Use Approve / Decline above so notifications and Xero sync run." : undefined}>
+              <select value={form.accessLevel} disabled={awaiting} onChange={(e) => setForm({ ...form, accessLevel: e.target.value })}>
                 {["awaiting_approval", "approved", "suspended", "declined"].map((s) => <option key={s} value={s}>{label(s)}</option>)}
               </select>
             </Field>
@@ -93,7 +153,7 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
       </div>
       <Card title="Printer Console">
         {typeof c.data.console === "string" ? (
-          <p className="muted">{c.data.console}. Ask the customer to turn on "Share printer status with INKJETPRINT" in the app if you need it for support.</p>
+          <p className="muted">{c.data.console}. Ask the customer to turn on &quot;Share printer status with INKJETPRINT&quot; in the app if you need it for support.</p>
         ) : (
           <Table rows={c.data.console} empty="No printers in their console." cols={[{ key: "n", label: "Printer", render: (p: any) => <><b>{p.name}</b><div className="small mono muted">{p.mac}</div></> }, { key: "s", label: "Status", render: (p: any) => <Pill value={p.lastStatus} /> }, { key: "t", label: "Last checked", render: (p: any) => ago(p.lastCheckedAt) }]} />
         )}
