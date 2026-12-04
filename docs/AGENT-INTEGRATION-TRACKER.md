@@ -55,7 +55,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | — | Demo Xero credentials; Stripe test keys | 01 for accept/decline atomicity | Shared `sales.ts` / pricing — sync with 01 | financial + leak tests | — |
 | **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
-| **07** | Agent apply + leads (existing v3.0); website kit attribution | Apply screen, status API, lead conflict parity on embed, referral code normalisation | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | typecheck | — |
+| **07** | Agent apply + leads (existing v3.0); website kit attribution | Apply screen, status API, lead conflict parity on embed, referral code normalisation | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | typecheck | [#7](https://github.com/Toyuko/INKJET/pull/7) |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
 | **09** | Permission + price-privacy suite skeleton; CI staging skeleton | — | Bootstrap proven; expand coverage | Features from 01–08 | Gate merges on critical tests | `pnpm test` baseline 35/35 | — |
 
