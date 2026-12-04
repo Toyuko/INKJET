@@ -57,7 +57,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
-| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | — | Bootstrap proven; expand coverage | Features from 01–08 | Gate merges on critical tests | `pnpm test` baseline 35/35 | — |
+| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Shared matrix + API contract/static suites; `.github/workflows/ci.yml`; RUNBOOK staging/EAS/release gaps | Live HTTP cases need `IJP_API_BASE_URL`; security-pack asserts blocked on Agent 01 batch | Features from 01–08 | Gate merges on critical tests; no prod-ready claim | shared matrix + api static/skips; baseline still green | _(PR pending)_ |
 
 ---
 
@@ -76,7 +76,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
 | 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | Launch approval | Queued |
-| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Queued |
+| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Skeleton landed (static always-on; HTTP skipped until staging URL) |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | Can parallel |
 | 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | Soft parallel |

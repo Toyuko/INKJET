@@ -148,13 +148,13 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Shared + protocol unit tests | — | 09 | Completed | Install | — | — | `pnpm test` 35/35 | — |
-| Permission + price-leak suite | 20, Stage 1 | 09 | Not started | API up | — | public/prices | automated | Bootstrap |
+| Shared + protocol unit tests | — | 09 | Completed | Install | — | — | `pnpm test` baseline green | — |
+| Permission + price-leak suite | 20, Stage 1 | 09 | Testing | Shared `can`/`priceViewFor` | — | public/prices | `packages/shared/test/permissions-matrix.test.ts` + `apps/api/test/price-privacy.test.ts` | Live HTTP needs staging URL |
 | Financial tests (GST, vouchers, commission, credits) | 05, 12, 14 | 09 | Not started | Demo Xero | — | sales | automated | Keys |
-| Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Not started | Features | — | — | automated | v3.1 APIs |
+| Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Testing | Agent 01 batch | — | — | `apps/api/test/security-pack.test.ts` (skips until `IJP_AGENT01_SECURITY_BATCH=1`) | Agent 01 security fixes |
 | E2E mobile/web/desktop smoke | Stage 1 | 09 | Not started | Builds | — | — | e2e | Devices |
-| CI/CD + staging/prod + backups | 18, 20 | 09 | Not started | Accounts | — | — | runbook | IJP-owned accounts |
-| Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
+| CI/CD + staging/prod + backups | 18, 20 | 09 | Testing | Accounts | — | — | `.github/workflows/ci.yml` typecheck+test; RUNBOOK staging skeleton | IJP-owned staging accounts; no prod deploy |
+| Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | RUNBOOK checklist | Do not declare ready early |
 
 ---
 
