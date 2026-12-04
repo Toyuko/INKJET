@@ -20,7 +20,7 @@
 | 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | Ready — needs Rust |
 | 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | Ready |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | Ready — no v3.1 schema yet |
-| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | Phase 2 PR open — approvals/quotes/customers UX + real dashboard counts |
+| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | Phase 2 PR #8 — approvals/quotes/customers UX + real dashboard counts |
 | 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | Ready — continuous tests |
 
 Full paths under: `C:\Users\touy_\Documents\GitHub\inkjet-worktrees\`
@@ -56,7 +56,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
-| **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | Approvals tab UX + business approve panel; quote queue search/age/counts; customer access filter + approve via `/approvals/business`; dashboard live counts (`approvalsInbox`, quote status counts); no hardcoded demos | Area Map (needs v3.1); settings UI after 01 secrets lockdown | 01 admin settings `requireAdmin` on GET | Did not touch settings GET; kept secrets admin-only; no Area Map | `pnpm --filter @ijp/web typecheck` green | TBD after push |
+| **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | Approvals tab UX + business approve panel; quote queue search/age/counts; customer access filter + approve via `/approvals/business`; dashboard live counts (`approvalsInbox`, quote status counts); no hardcoded demos | Area Map (needs v3.1); settings UI after 01 secrets lockdown | 01 admin settings `requireAdmin` on GET | Did not touch settings GET; kept secrets admin-only; no Area Map | `pnpm --filter @ijp/web typecheck` green | https://github.com/Toyuko/INKJET/pull/8 |
 | **09** | Permission + price-privacy suite skeleton; CI staging skeleton | — | Bootstrap proven; expand coverage | Features from 01–08 | Gate merges on critical tests | `pnpm test` baseline 35/35 | — |
 
 ---
