@@ -11,15 +11,23 @@ import { C } from "@/lib/theme";
 import { Button, Card, ErrorNote, Loading, P, Screen, Section } from "@/components/ui";
 
 export default function WebsiteKit() {
-  const kit = useQuery({ queryKey: ["website-kit"], queryFn: () => api.websiteKit.get() });
-  if (kit.error) return <Screen><ErrorNote error={kit.error} /></Screen>;
+  const kit = useQuery({ queryKey: ["website-kit"], queryFn: () => api.websiteKit.get(), retry: false });
+  if (kit.error) {
+    return (
+      <Screen>
+        <ErrorNote error={kit.error} />
+        <P muted small>The website kit unlocks after your agent application is approved. Enquiries attribute to your referral code and become leads with the same protection rules as leads you register in the app.</P>
+        <Button title="Back to agent portal" kind="outline" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
   if (!kit.data) return <Loading />;
   const k = kit.data;
   return (
     <Screen>
       <Card accent={C.green}>
         <Text style={{ fontWeight: "800" }}>Your showcase</Text>
-        <P small>ANSER printers and IJP-MTI machines with photos, descriptions and an enquiry form. Every enquiry comes to us as your lead.</P>
+        <P small>ANSER printers and IJP-MTI machines with photos, descriptions and an enquiry form. Every enquiry comes to us as your lead — no prices on the embed.</P>
         <Button title="Preview" kind="outline" onPress={() => Linking.openURL(k.previewUrl)} />
       </Card>
       <Section title="Add it to your website">

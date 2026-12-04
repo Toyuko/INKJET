@@ -12,7 +12,8 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { BRAND, CONTACT, MAILING_CONSENT } from "@ijp/shared";
 import { db, t } from "../db";
 import { env } from "../env";
-import { requireBusiness, type AppEnv } from "../lib/context";
+import { findProtectedLeadClash } from "../lib/agent-leads";
+import { requireBusiness, requireCan, type AppEnv } from "../lib/context";
 import { hit } from "../lib/queue";
 import { notify, staffUserIds } from "../lib/notify";
 import { imageUrl } from "../lib/storage";
@@ -109,12 +110,15 @@ growthRoutes.put("/me/mailing-list", zValidator("json", z.object({ subscribed: z
 
 // ---------------------------- Agent website kit ----------------------------
 
-/** The agent's embed code and the categories they can show (signed-in agent). */
+/** The agent's embed code and the categories they can show (signed-in approved agent). */
 growthRoutes.get("/agents/website-kit", async (c) => {
   const a = c.get("actor");
   requireBusiness(a);
+  requireCan(a, "agent_leads");
   const [link] = await db.select().from(t.referralLinks).where(and(eq(t.referralLinks.ownerBusinessId, a.businessId), eq(t.referralLinks.kind, "agent")));
-  if (!link) bad("Your agent link isn't set up yet. We create it when your agent account is approved.");
+  if (!link) bad("Your agent link isn't set up yet. Sign up as an agent — we create the link with your account.");
+  const [profile] = await db.select({ status: t.agentProfiles.status }).from(t.agentProfiles).where(eq(t.agentProfiles.businessId, a.businessId));
+  if (!profile || profile.status !== "approved") bad("Your agent application needs to be approved before the website kit is active.");
   const src = `${env.WEB_URL}/embed/${link.code}`;
   return c.json({
     code: link.code,
@@ -125,14 +129,22 @@ growthRoutes.get("/agents/website-kit", async (c) => {
       "No prices anywhere on your site for INKJETPRINT products — customers get their price on the quote.",
       "Use the product photos and wording from the website kit as they are. Don't change model names or warranty wording.",
       "Never state a warranty period for cartridges.",
+      "Enquiries come through as your leads. Lead protection starts when INKJETPRINT accepts them.",
     ],
   });
 });
 
-/** Public: what an agent's embedded showcase shows. No prices. */
+/** Public: what an agent's embedded showcase shows. No prices. Attribution via referral code. */
 growthRoutes.get("/embed/:code", async (c) => {
-  const [l] = await db.select({ link: t.referralLinks, agent: t.businesses.name }).from(t.referralLinks).innerJoin(t.businesses, eq(t.businesses.id, t.referralLinks.ownerBusinessId)).where(and(eq(t.referralLinks.code, c.req.param("code")), eq(t.referralLinks.kind, "agent")));
-  if (!l) notFound("This showcase link isn't active.");
+  const code = c.req.param("code").toUpperCase();
+  const [l] = await db
+    .select({ link: t.referralLinks, agent: t.businesses.name, profileStatus: t.agentProfiles.status })
+    .from(t.referralLinks)
+    .innerJoin(t.businesses, eq(t.businesses.id, t.referralLinks.ownerBusinessId))
+    .leftJoin(t.agentProfiles, eq(t.agentProfiles.businessId, t.referralLinks.ownerBusinessId))
+    .where(and(eq(t.referralLinks.code, code), eq(t.referralLinks.kind, "agent")));
+  if (!l || l.profileStatus !== "approved") notFound("This showcase link isn't active.");
+  await db.update(t.referralLinks).set({ clicks: sql`${t.referralLinks.clicks} + 1` }).where(eq(t.referralLinks.id, l.link.id));
   const rows = await db
     .select({ p: t.products, cat: t.categories.name })
     .from(t.products)
@@ -141,34 +153,91 @@ growthRoutes.get("/embed/:code", async (c) => {
     .orderBy(asc(t.categories.sortOrder), asc(t.products.sortOrder));
   return c.json({
     agent: l.agent,
+    code: l.link.code,
     products: await Promise.all(rows.map(async (r) => ({ slug: r.p.slug, name: r.p.name, category: r.cat, shortDescription: r.p.shortDescription, imageUrl: await imageUrl(r.p.imageKey), warrantyText: r.p.warrantyText }))),
   });
 });
 
-/** Public: enquiry from an agent's website. Becomes a lead for that agent (staff accept it, lead protection applies). */
+/** Public: enquiry from an agent's website. Same lead conflict rules as in-app registration. */
 growthRoutes.post(
   "/embed/:code/enquiry",
   zValidator("json", z.object({
     name: z.string().min(2).max(120), businessName: z.string().min(2).max(160), email: z.email(), phone: z.string().max(40).optional(),
     product: z.string().max(160).optional(), message: z.string().max(2000).optional(), privacyConsent: z.literal(true, { error: "Tick the box to agree to the privacy policy." }), marketing: z.boolean().default(false),
-    website: z.string().max(0).optional(), // honeypot — bots fill it in
+    website: z.string().max(200).optional(), // honeypot — bots fill it in; real users leave blank
   })),
   async (c) => {
     if (!(await hit(`enq:${clientIp(c)}`, 5, 3600))) bad("Too many enquiries from here. Call us on 0402 028 140.");
     const b = c.req.valid("json");
-    const [l] = await db.select().from(t.referralLinks).where(and(eq(t.referralLinks.code, c.req.param("code")), eq(t.referralLinks.kind, "agent")));
-    if (!l) notFound("This enquiry form isn't active.");
-    const domain = b.email.split("@")[1]?.toLowerCase() ?? null;
+    // Silent success for honeypot fills so bots learn nothing.
+    if (b.website) return c.json({ ok: true, ref: "OK" });
+    const code = c.req.param("code").toUpperCase();
+    const [l] = await db
+      .select({ link: t.referralLinks, profileStatus: t.agentProfiles.status })
+      .from(t.referralLinks)
+      .leftJoin(t.agentProfiles, eq(t.agentProfiles.businessId, t.referralLinks.ownerBusinessId))
+      .where(and(eq(t.referralLinks.code, code), eq(t.referralLinks.kind, "agent")));
+    if (!l || l.profileStatus !== "approved") notFound("This enquiry form isn't active.");
+    const { clash, domain } = await findProtectedLeadClash({ email: b.email, exceptAgentBusinessId: l.link.ownerBusinessId });
+    const status = clash ? "conflict" : "pending";
     const [lead] = await db
       .insert(t.leads)
-      .values({ agentBusinessId: l.ownerBusinessId, businessName: b.businessName, contactName: b.name, email: b.email.toLowerCase(), phone: b.phone, emailDomain: domain, need: [b.product, b.message].filter(Boolean).join(" — ") || null, source: "agent_site" })
+      .values({
+        agentBusinessId: l.link.ownerBusinessId,
+        businessName: b.businessName,
+        contactName: b.name,
+        email: b.email.toLowerCase(),
+        phone: b.phone,
+        emailDomain: domain,
+        need: [b.product, b.message].filter(Boolean).join(" — ") || null,
+        source: "agent_site",
+        status,
+        conflictWithLeadId: clash?.id,
+      })
       .returning();
     if (b.marketing) {
-      await db.insert(t.mailingList).values({ email: b.email.toLowerCase(), name: b.name, businessName: b.businessName, source: "agent_site", agentBusinessId: l.ownerBusinessId, consentText: MAILING_CONSENT, confirmToken: token(18), unsubscribeToken: token(18) }).onConflictDoNothing();
+      const email = b.email.toLowerCase();
+      const [existing] = await db.select().from(t.mailingList).where(eq(t.mailingList.email, email));
+      if (!(existing?.confirmedAt && !existing.unsubscribedAt)) {
+        const confirm = token(18);
+        const unsub = existing?.unsubscribeToken ?? token(18);
+        await db
+          .insert(t.mailingList)
+          .values({
+            email,
+            name: b.name,
+            businessName: b.businessName,
+            source: "agent_site",
+            agentBusinessId: l.link.ownerBusinessId,
+            consentText: MAILING_CONSENT,
+            confirmToken: confirm,
+            unsubscribeToken: unsub,
+          })
+          .onConflictDoUpdate({
+            target: t.mailingList.email,
+            set: {
+              name: b.name,
+              businessName: b.businessName,
+              agentBusinessId: l.link.ownerBusinessId,
+              consentText: MAILING_CONSENT,
+              consentAt: new Date(),
+              confirmToken: confirm,
+              unsubscribedAt: null,
+            },
+          });
+        // Double opt-in for agent-site marketing (decision 54).
+        await sendEmail({
+          to: email,
+          subject: "Confirm your INKJETPRINT email updates",
+          text: `Hi ${b.name.split(" ")[0]},\n\nTap to confirm you'd like INKJETPRINT news and special offers:\n${env.WEB_URL}/mailing-list/confirm/${confirm}\n\nIf this wasn't you, ignore this email.${footer(unsub)}`,
+        }).catch(() => undefined);
+      }
     }
     await notify(await staffUserIds("agents"), "N-ENQ", { business: b.businessName, product: b.product ?? "" }, { fallback: { title: "Website enquiry via agent", text: "{business} — {product}", channels: "Push, email" } });
-    const agentUsers = (await db.select({ u: t.members.userId }).from(t.members).where(eq(t.members.businessId, l.ownerBusinessId))).map((x) => x.u);
-    await notify(agentUsers, "N049", { business: b.businessName });
+    if (!clash) {
+      const agentUsers = (await db.select({ u: t.members.userId }).from(t.members).where(eq(t.members.businessId, l.link.ownerBusinessId))).map((x) => x.u);
+      await notify(agentUsers, "N049", { business: b.businessName });
+    }
     return c.json({ ok: true, ref: lead!.id.slice(0, 8).toUpperCase() });
   },
 );

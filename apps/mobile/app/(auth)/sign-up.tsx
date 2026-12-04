@@ -88,8 +88,13 @@ export default function SignUp() {
         });
       }
       await queryClient.invalidateQueries();
-      Alert.alert("Check your email", "Confirm your email to finish. We'll approve your account shortly — you can request quotes, trials and sample prints now.");
-      router.replace("/(tabs)");
+      if (type === "agent" && !params.invite) {
+        Alert.alert("Check your email", "Confirm your email, then finish the agent application and agreement in the app.");
+        router.replace("/agent/apply");
+      } else {
+        Alert.alert("Check your email", "Confirm your email to finish. We'll approve your account shortly — you can request quotes, trials and sample prints now.");
+        router.replace("/(tabs)");
+      }
     } catch (e) {
       setError(e);
     } finally {

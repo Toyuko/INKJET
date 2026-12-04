@@ -18,7 +18,10 @@ export default function Account() {
   if (!session.data) return <Screen><Empty title="Sign in" body="Approved customers see their prices, printers, rewards and team." action={<Button title="Sign in" onPress={() => router.push("/(auth)/sign-in")} />} /></Screen>;
   const m = me.data;
   const isOwner = m?.member?.role === "owner";
-  const isAgent = m?.member?.role === "agent" || m?.member?.role === "distributor";
+  const isAgentRole = m?.member?.role === "agent" || m?.member?.role === "distributor";
+  // business.type survives awaiting_approval (member.role becomes awaiting_approval until approved).
+  const isAgentBusiness = m?.business?.type === "agent" || m?.business?.type === "distributor";
+  const showAgentPortal = isAgentRole || isAgentBusiness;
 
   return (
     <Screen>
@@ -28,7 +31,12 @@ export default function Account() {
         <P small>{m?.business?.name ?? "No business yet"} · {m?.member?.role ?? "—"}</P>
       </Card>
 
-      {isAgent ? <Button title="Agent portal" onPress={() => router.push("/agent")} /> : null}
+      {showAgentPortal ? (
+        <>
+          <Button title="Agent portal" onPress={() => router.push("/agent")} />
+          {!m?.business?.approved ? <Button title="Finish agent application" kind="outline" onPress={() => router.push("/agent/apply")} /> : null}
+        </>
+      ) : null}
       <Section title="Business">
         <Card onPress={() => router.push("/quotes")}><Text style={{ fontWeight: "700" }}>Quotes and orders</Text></Card>
         <Card onPress={() => router.push("/team")}><Text style={{ fontWeight: "700" }}>Team requests and chat</Text></Card>
