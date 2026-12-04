@@ -8,8 +8,8 @@ import { useAdmin } from "@/lib/admin";
 
 type Item = { href: string; label: string; count?: string; adminOnly?: boolean };
 const NAV: { group: string; items: Item[] }[] = [
-  { group: "Today", items: [{ href: "/admin", label: "Dashboard" }, { href: "/admin/approvals", label: "Approvals", count: "awaitingApproval" }] },
-  { group: "Sales", items: [{ href: "/admin/quotes", label: "Quote queue", count: "quoteQueue" }, { href: "/admin/rfqs", label: "Requests for quote", count: "openRfqs" }, { href: "/admin/customers", label: "Customers" }] },
+  { group: "Today", items: [{ href: "/admin", label: "Dashboard" }, { href: "/admin/approvals", label: "Approvals", count: "approvalsInbox" }] },
+  { group: "Sales", items: [{ href: "/admin/quotes", label: "Quote queue", count: "quoteQueue" }, { href: "/admin/rfqs", label: "Requests for quote", count: "openRfqs" }, { href: "/admin/customers", label: "Customers", count: "awaitingApproval" }] },
   { group: "Catalogue", items: [{ href: "/admin/catalogue", label: "Products" }, { href: "/admin/pricing", label: "Pricing", adminOnly: true }, { href: "/admin/documents", label: "Documents" }, { href: "/admin/videos", label: "Videos", count: "videosToReview" }] },
   { group: "Service", items: [{ href: "/admin/support", label: "Support", count: "openTickets" }, { href: "/admin/equipment", label: "Equipment & QR" }, { href: "/admin/installed-base", label: "Installed base" }, { href: "/admin/fleet", label: "Printer fleet (v3)", count: "gatewaysOffline" }] },
   { group: "Growth", items: [{ href: "/admin/rewards", label: "Rewards & vouchers", adminOnly: true }, { href: "/admin/commissions", label: "Agent commission", adminOnly: true }, { href: "/admin/campaigns", label: "Campaigns & agent news" }, { href: "/admin/mailing-list", label: "Mailing list" }, { href: "/admin/reports", label: "Reports", adminOnly: true }] },

@@ -29,13 +29,31 @@ adminRoutes.use("*", async (c, next) => {
 adminRoutes.get("/dashboard", async (c) => {
   const count = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
   const n = sql<number>`count(*)::int`;
+  const awaitingApproval = await count(db.select({ n }).from(t.businesses).where(eq(t.businesses.accessLevel, "awaiting_approval")));
+  const pendingRegistrations = await count(db.select({ n }).from(t.warrantyRegistrations).where(eq(t.warrantyRegistrations.status, "pending")));
+  const pendingAgents = await count(db.select({ n }).from(t.agentProfiles).where(eq(t.agentProfiles.status, "pending")));
+  const pendingLeads = await count(db.select({ n }).from(t.leads).where(inArray(t.leads.status, ["pending", "conflict"])));
+  const pendingTrials = await count(db.select({ n }).from(t.trials).where(eq(t.trials.status, "requested")));
+  const pendingTradeIns = await count(db.select({ n }).from(t.tradeIns).where(eq(t.tradeIns.status, "submitted")));
+  const videosToReview = await count(db.select({ n }).from(t.videos).where(eq(t.videos.status, "pending")));
+  const quoteQueue = await count(db.select({ n }).from(t.quotes).where(and(eq(t.quotes.route, "review"), inArray(t.quotes.status, ["requested", "draft"]))));
   return c.json({
-    awaitingApproval: await count(db.select({ n }).from(t.businesses).where(eq(t.businesses.accessLevel, "awaiting_approval"))),
-    quoteQueue: await count(db.select({ n }).from(t.quotes).where(and(eq(t.quotes.route, "review"), inArray(t.quotes.status, ["requested", "draft"])))),
+    awaitingApproval,
+    pendingRegistrations,
+    pendingAgents,
+    pendingLeads,
+    pendingTrials,
+    pendingTradeIns,
+    videosToReview,
+    /** All approval-inbox queues (businesses + registrations + agents + leads + trials + trade-ins). Videos stay on their own nav item. */
+    approvalsInbox: awaitingApproval + pendingRegistrations + pendingAgents + pendingLeads + pendingTrials + pendingTradeIns,
+    quoteQueue,
+    quoteSent: await count(db.select({ n }).from(t.quotes).where(eq(t.quotes.status, "sent"))),
+    quoteViewed: await count(db.select({ n }).from(t.quotes).where(eq(t.quotes.status, "viewed"))),
+    quoteAccepted: await count(db.select({ n }).from(t.quotes).where(inArray(t.quotes.status, ["accepted", "invoiced", "paid"]))),
     openRfqs: await count(db.select({ n }).from(t.rfqs).where(inArray(t.rfqs.status, ["new", "in_progress"]))),
     openTickets: await count(db.select({ n }).from(t.supportTickets).where(inArray(t.supportTickets.status, ["new", "in_progress"]))),
     lineStopped: await count(db.select({ n }).from(t.supportTickets).where(and(eq(t.supportTickets.urgency, "line_stopped"), inArray(t.supportTickets.status, ["new", "in_progress"])))),
-    videosToReview: await count(db.select({ n }).from(t.videos).where(eq(t.videos.status, "pending"))),
     gatewaysOffline: await count(db.select({ n }).from(t.gateways).where(and(eq(t.gateways.enabled, true), lt(t.gateways.lastSeenAt, new Date(Date.now() - env.GATEWAY_OFFLINE_AFTER_SECONDS * 1000))))),
     quotesThisWeek: await count(db.select({ n }).from(t.quotes).where(gt(t.quotes.createdAt, addDays(new Date(), -7)))),
   });
@@ -182,9 +200,13 @@ adminRoutes.get("/quotes", async (c) => {
 });
 
 adminRoutes.get("/quotes/:id", async (c) => {
-  const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, c.req.param("id")));
-  if (!q) notFound();
-  return c.json({ ...q, poUrl: q.poFileKey ? await signedGet(q.poFileKey) : null });
+  const [row] = await db
+    .select({ q: t.quotes, businessName: t.businesses.name })
+    .from(t.quotes)
+    .innerJoin(t.businesses, eq(t.businesses.id, t.quotes.businessId))
+    .where(eq(t.quotes.id, c.req.param("id")));
+  if (!row) notFound();
+  return c.json({ ...row.q, businessName: row.businessName, poUrl: row.q.poFileKey ? await signedGet(row.q.poFileKey) : null });
 });
 
 adminRoutes.patch("/quotes/:id", zValidator("json", z.object({ lines: z.array(z.object({ productId: z.string().nullable(), description: z.string(), qty: z.number().int(), unitCents: z.number().int(), kind: z.string(), xeroAccount: z.string().optional() })).optional(), notes: z.string().optional(), assignedStaffUserId: z.string().optional() })), async (c) => {
@@ -224,7 +246,11 @@ adminRoutes.get("/rfqs/:id/files", async (c) => {
 
 adminRoutes.get("/customers", async (c) => {
   const q = c.req.query("q");
-  return c.json(await db.select().from(t.businesses).where(q ? or(ilike(t.businesses.name, `%${q}%`), ilike(t.businesses.abn, `%${q.replace(/\s/g, "")}%`)) : undefined).orderBy(t.businesses.name).limit(500));
+  const access = c.req.query("access");
+  const filters = [];
+  if (q?.trim()) filters.push(or(ilike(t.businesses.name, `%${q.trim()}%`), ilike(t.businesses.abn, `%${q.replace(/\s/g, "")}%`)));
+  if (access) filters.push(eq(t.businesses.accessLevel, access as never));
+  return c.json(await db.select().from(t.businesses).where(filters.length ? and(...filters) : undefined).orderBy(t.businesses.name).limit(500));
 });
 
 adminRoutes.get("/customers/:id", async (c) => {

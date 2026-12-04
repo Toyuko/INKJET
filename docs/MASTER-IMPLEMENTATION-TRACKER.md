@@ -134,9 +134,9 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Admin dashboard (real metrics) | 15 | 08 | Testing | DB | many | admin reports | UI | Must not use hardcoded demos |
-| Approvals inbox | 15 | 08 | Testing | — | various | admin approvals | e2e | Add allocations/pins/campaigns/payouts |
-| Quotes / customers / catalogue / pricing | 15 | 08 | Testing | — | — | admin | e2e | Do-not-quote banner |
+| Admin dashboard (real metrics) | 15 | 08 | Testing | DB | many | admin `/dashboard` (+ inbox/quote counts) | UI typecheck | Live DB counts only; honest empty/error states |
+| Approvals inbox | 15 | 08 | Testing | — | various | admin approvals | e2e | Add allocations/pins/campaigns/payouts (v3.1) |
+| Quotes / customers / catalogue / pricing | 15 | 08 | Testing | — | — | admin quotes/customers | e2e | Customer approve uses `/approvals/business` (notify + Xero) |
 | Fleet / installed base | 09.8, 15 | 08 | Testing | Share status | equipment/gateways | admin | UI | Opt-in only |
 | Support / rewards / mailing list admin | 15 | 08 | Testing | — | — | admin | UI | — |
 | Agent admin + Area Map | 14.13, 15 | 08 | Not started | pins/campaigns/postal | new | admin map | security | Decision 70 |

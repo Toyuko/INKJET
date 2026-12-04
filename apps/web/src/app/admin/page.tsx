@@ -1,30 +1,43 @@
 "use client";
 import Link from "next/link";
 import { useAdmin } from "@/lib/admin";
-import { Card, Head } from "@/components/ui";
+import { Card, Head, Problem } from "@/components/ui";
 
-const TILES: { key: string; label: string; href: string; hot?: boolean }[] = [
+type Dashboard = Record<string, number>;
+
+const TILES: { key: keyof Dashboard; label: string; href: string; hot?: boolean }[] = [
   { key: "lineStopped", label: "Line stopped tickets", href: "/admin/support", hot: true },
-  { key: "awaitingApproval", label: "Businesses awaiting approval", href: "/admin/approvals" },
+  { key: "approvalsInbox", label: "Items in approvals inbox", href: "/admin/approvals", hot: true },
+  { key: "awaitingApproval", label: "Businesses awaiting approval", href: "/admin/approvals?tab=businesses" },
   { key: "quoteQueue", label: "Quotes to price", href: "/admin/quotes" },
   { key: "openRfqs", label: "Open requests for quote", href: "/admin/rfqs" },
   { key: "openTickets", label: "Open support tickets", href: "/admin/support" },
   { key: "videosToReview", label: "Videos to review", href: "/admin/videos" },
   { key: "gatewaysOffline", label: "Site Gateways offline", href: "/admin/fleet" },
-  { key: "quotesThisWeek", label: "Quotes in the last 7 days", href: "/admin/quotes" },
+  { key: "quotesThisWeek", label: "Quotes in the last 7 days", href: "/admin/quotes?status=sent" },
 ];
 
 export default function Dashboard() {
-  const d = useAdmin<Record<string, number>>("/dashboard");
+  const d = useAdmin<Dashboard>("/dashboard");
+  const display = (key: string) => {
+    if (d.isLoading) return "…";
+    if (d.error || !d.data) return "—";
+    return d.data[key] ?? 0;
+  };
   return (
     <>
-      <Head title="Dashboard" sub="What needs doing today." />
+      <Head title="Dashboard" sub="Live counts from the database — what needs doing today." />
+      <Problem error={d.error} />
+      {!d.isLoading && !d.error && d.data && (d.data.approvalsInbox ?? 0) === 0 && (d.data.quoteQueue ?? 0) === 0 && (d.data.openTickets ?? 0) === 0 && (
+        <div className="note" style={{ marginBottom: 14 }}>Inbox is clear — no approvals, quotes to price, or open tickets right now.</div>
+      )}
       <div className="grid4">
         {TILES.map((t) => {
-          const n = d.data?.[t.key] ?? 0;
+          const shown = display(t.key);
+          const hot = t.hot && typeof shown === "number" && shown > 0;
           return (
-            <Link key={t.key} href={t.href} className={`stat ${t.hot && n > 0 ? "hot" : ""}`}>
-              <b>{d.isLoading ? "…" : n}</b>
+            <Link key={t.key} href={t.href} className={`stat ${hot ? "hot" : ""}`}>
+              <b>{shown}</b>
               <span>{t.label}</span>
             </Link>
           );
