@@ -45,6 +45,8 @@ async function toDto(rows: (typeof t.consolePrinters.$inferSelect)[], businessId
       line: lines.find((l) => l.id === p.lineId)?.name ?? null, firmware: p.firmware, status: p.lastStatus, alarmText: alarmText(snap),
       inkPercent: snap?.inkPercent ?? [], lastSnapshot: snap, lastCheckedAt: p.lastCheckedAt?.toISOString() ?? null, checkedBy: p.lastCheckedBy,
       gatewayId: p.gatewayId, firmwareUpdateAvailable: family && LATEST_FW[family] && firmwareNewer(LATEST_FW[family]!, p.firmware) ? LATEST_FW[family]! : null,
+      // Flag only — never return the Soft AP password on the list endpoint (connectInfo decrypts when joining).
+      hasWifiPassword: Boolean(p.wifiPasswordEnc),
     };
   });
 }

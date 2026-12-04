@@ -1,8 +1,11 @@
 /**
  * Printer Console on the PC (v3 09.5). The saved printer list is the same one the phone and tablet see.
  *  - Check: reads status over TCP 25001 on the local network (never through the cloud).
+ *  - Site Wi-Fi / Ethernet checks need no Soft AP password — preferred read-only path.
+ *  - Printer Wi-Fi (NEX-…): joins open Soft AP by default; stored password only if the owner set one (decision 47).
  *  - Web Console: opens http://<printer IP>/ — for printer Wi-Fi set-ups the PC joins NEX-<MAC> first.
  *  - Scan: finds ANSER printers on this network (UDP 25002) so they can be saved by MAC.
+ *  - This app never sends start/stop (46h). Status only.
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,12 +18,26 @@ import { ago, Card, Field, Header, InkBars, Problem, StatusPill } from "../compo
 
 const CONN_LABEL: Record<ConnectionType, string> = { printer_wifi: "Printer Wi-Fi (NEX-…)", site_wifi: "Site Wi-Fi", ethernet: "Ethernet" };
 
+function isSiteNetwork(p: ConsolePrinter) {
+  return p.connectionType === "site_wifi" || p.connectionType === "ethernet";
+}
+
 async function reach(p: ConsolePrinter): Promise<{ host: string; joined: string | null; home: string | null }> {
   if (p.connectionType === "printer_wifi") {
     const info = await api.console.connectInfo(p.id);
     const home = await native.wifiCurrent();
     const ssid = info.ssid ?? ssidForMac(p.mac);
-    if (home !== ssid) await native.wifiJoin(ssid, info.wifiPassword);
+    // Open Soft AP (null/empty password) is the common case — no Soft AP password required.
+    if (home !== ssid) {
+      try {
+        await native.wifiJoin(ssid, info.wifiPassword);
+      } catch (e) {
+        const hint = info.wifiPassword
+          ? "Check the printer is on and the Wi-Fi dongle is fully inserted."
+          : "If this printer's Soft AP has a password, ask your owner to save it on the printer (decision 47). Site Wi-Fi / Ethernet printers can be checked without any Soft AP password.";
+        throw new Error(`${(e as Error).message} ${hint}`);
+      }
+    }
     return { host: SOFT_AP_IP, joined: ssid, home: home !== ssid ? home : null };
   }
   let host = p.ipAddress;
@@ -55,7 +72,8 @@ export function ConsolePage() {
       const snap = await anser.snapshot(r.host);
       setLive((s) => ({ ...s, [p.id]: snap }));
       await api.console.snapshots([{ printerId: p.id, snapshot: snap }]);
-      await api.console.commands([{ printerId: p.id, command: "check", network: r.joined ?? "site", device: "desktop", result: snap.reachable ? "ok" : "error", at: new Date().toISOString() }]).catch(() => undefined);
+      // API enum is "status" (not "check") — log read-only status only.
+      await api.console.commands([{ printerId: p.id, command: "status", network: r.joined ?? "site", device: "desktop", result: snap.reachable ? "ok" : "error", at: new Date().toISOString() }]).catch(() => undefined);
       void qc.invalidateQueries({ queryKey: ["console"] });
     } catch (e) {
       setError(e);
@@ -64,9 +82,19 @@ export function ConsolePage() {
     }
   }
 
-  async function checkAll() {
-    for (const p of printers) await check(p);
+  /** Site Wi-Fi / Ethernet only — no Soft AP join, no Soft AP password. */
+  async function checkSiteNetwork() {
+    for (const p of printers.filter(isSiteNetwork)) await check(p);
   }
+
+  /** Soft AP printers after site ones. Open Soft AP works without a stored password. */
+  async function checkAll() {
+    await checkSiteNetwork();
+    for (const p of printers.filter((p) => p.connectionType === "printer_wifi")) await check(p);
+  }
+
+  const siteCount = printers.filter(isSiteNetwork).length;
+  const softApCount = printers.filter((p) => p.connectionType === "printer_wifi").length;
 
   async function openConsole(p: ConsolePrinter) {
     setBusy(p.id);
@@ -98,7 +126,7 @@ export function ConsolePage() {
 
   return (
     <>
-      <Header title="Printers" sub="Your saved printers, on every device. Status checks run on this PC's network — nothing in the cloud can start or stop a printer.">
+      <Header title="Printers" sub="Your saved printers, on every device. Status checks run on this PC's network — nothing in the cloud can start or stop a printer. Site Wi-Fi / Ethernet needs no Soft AP password.">
         {backTo && (
           <button className="btn" onClick={backToSite}>
             Back to {backTo}
@@ -118,7 +146,10 @@ export function ConsolePage() {
         >
           Scan this network
         </button>
-        <button className="btn" disabled={!printers.length || !!busy} onClick={checkAll}>
+        <button className="btn" disabled={!siteCount || !!busy} onClick={() => void checkSiteNetwork()} title="Read-only status on site Wi-Fi / Ethernet — no Soft AP password">
+          {busy ? "…" : `Check site (${siteCount})`}
+        </button>
+        <button className="btn" disabled={!printers.length || !!busy} onClick={() => void checkAll()}>
           Check all
         </button>
         {list.data?.canManage && (
@@ -127,6 +158,12 @@ export function ConsolePage() {
           </button>
         )}
       </Header>
+
+      {softApCount > 0 && (
+        <p className="muted small" style={{ marginTop: -8 }}>
+          {softApCount} printer{softApCount === 1 ? "" : "s"} on Printer Wi-Fi (NEX-…). Open Soft AP needs no password; if a password is set, the owner saves it once. Until then, use last status from a Site Gateway or Check site for LAN printers.
+        </p>
+      )}
 
       <Problem error={error ?? list.error} />
 
@@ -277,8 +314,8 @@ function AddPrinter({ onClose, prefill }: { onClose: () => void; prefill?: Parti
             <input value={ip} onChange={(e) => setIp(e.target.value)} placeholder="192.168.1.50" className="mono" />
           </Field>
         ) : (
-          <Field label="Printer Wi-Fi password (if set)" hint="Stored encrypted. Only used to join the printer's Wi-Fi.">
-            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+          <Field label="Printer Wi-Fi password (optional)" hint="Leave blank for open Soft AP (common). Only needed if the printer Wi-Fi has a password — stored encrypted, never a Xonnect/Net Commander key.">
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" />
           </Field>
         )}
         <Field label="Site">

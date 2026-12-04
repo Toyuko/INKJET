@@ -69,16 +69,26 @@ export interface Connection {
   webConsoleUrl: string;
 }
 
-/** Join the printer's network if needed and return where to reach it. */
+/** Join the printer's network if needed and return where to reach it. Soft AP password is optional (open Soft AP is common). */
 export async function connect(p: ConsolePrinter): Promise<Connection> {
   const info = await api.console.connectInfo(p.id); // needs internet — fetched before leaving the site Wi-Fi
   let host = info.ipAddress ?? SOFT_AP_IP;
   if (p.connectionType === "printer_wifi" && info.ssid) {
     const current = await PrinterNet.currentSsid();
-    if (current !== info.ssid) await PrinterNet.joinWifi(info.ssid, info.wifiPassword);
+    if (current !== info.ssid) {
+      try {
+        // Null/empty password = open Soft AP — no Soft AP password required for status.
+        await PrinterNet.joinWifi(info.ssid, info.wifiPassword);
+      } catch (e) {
+        const hint = info.wifiPassword
+          ? "Check the printer is on and the Wi-Fi dongle is fully inserted."
+          : "If this Soft AP has a password, ask your owner to save it on the printer. Prefer Site Wi-Fi / Ethernet for status without a Soft AP password.";
+        throw new Error(`${(e as Error).message} ${hint}`);
+      }
+    }
     host = SOFT_AP_IP;
   } else if (!info.ipAddress) {
-    // Site Wi-Fi / Ethernet without a saved IP: find it by MAC with the UDP scan.
+    // Site Wi-Fi / Ethernet without a saved IP: find it by MAC with the UDP scan (no Soft AP password).
     const found = await anser.scan();
     const hit = found.find((f) => f.mac === p.mac);
     if (!hit) throw new Error("Couldn't find this printer on the network. Check it's on and connected, or ask your IT to reserve its IP for its MAC.");

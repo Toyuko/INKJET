@@ -91,12 +91,12 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| `@ijp/protocol` NexGen V2.3.1 | 09 | 05 | Testing | — | — | — | byte tests | Real SPH (dec 39) |
-| Printer Console (multi-device list) | 09.5 | 05 | Testing | API | console_printers | console | device | Soft AP password (47) |
-| Site Gateway | 09.6 | 05 | Testing | Desktop | gateways | gateway | integration | Always-on PC |
-| Desktop app sections | 09.7 | 05 | Testing | API | — | various | Windows/Mac | cargo online |
-| Xonnect / NexLink / Net Commander | 09.4 | 05 | Testing | Files hosted | software_* | software | device checks | ANSER OK (41) |
-| Signed installers + updater | 48 | 05/09 | Not started | Certificates | — | — | release | Certs in IJP name |
+| `@ijp/protocol` NexGen V2.3.1 | 09 | 05 | Testing | — | — | — | byte tests + PROTOCOL-LAB.md | Real SPH (dec 39) |
+| Printer Console (multi-device list) | 09.5 | 05 | Testing | API | console_printers | console | LAN status without Soft AP pw | Soft AP password (47); SPH |
+| Site Gateway | 09.6 | 05 | Testing | Desktop | gateways | gateway | status-upload only verified | Always-on PC; cargo |
+| Desktop app sections | 09.7 | 05 | Testing | API | — | various | TS UI progressed | cargo missing on host |
+| Xonnect / NexLink / Net Commander | 09.4 | 05 | Testing | Files hosted | software_* | software | device checks | ANSER OK (41); never store keys |
+| Signed installers + updater | 48 | 05/09 | Not started | Certificates | — | — | release | Certs in IJP name — do not invent |
 
 ---
 
