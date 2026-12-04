@@ -1,9 +1,10 @@
 # AWS staging architecture (Sydney)
 
-**Status:** **Plan + infra pack ready** (`infra/aws-staging/`). Do **not** create paid AWS resources without explicit approval.  
+**Status:** **Plan + infra pack ready** (`infra/aws-staging/`, PROMPT 18). Do **not** create paid AWS resources without explicit approval.  
 **Region:** `ap-southeast-2` (Sydney).  
 **Isolation:** All INKJETPRINT resources must be independent of any other product accounts/VPCs (including SiamEZ patterns used only as reference).  
-**Web preview (live):** `https://inkjetprint.vercel.app` — set API `TRUSTED_ORIGINS` / Vercel `API_URL` only after staging API exists.
+**Web preview (live):** `https://inkjetprint.vercel.app` — set API `TRUSTED_ORIGINS` / Vercel `API_URL` only after staging API exists.  
+**Runbooks:** `docs/STAGING-API-DEPLOYMENT.md`, `docs/STAGING-DATABASE-SETUP.md`, `docs/PROMPT-18-STAGING-INTEGRATION-REPORT.md`.
 
 ---
 
@@ -137,9 +138,11 @@ Rough **staging-only** ballpark — verify in AWS Pricing Calculator before appr
 | ElastiCache `cache.t4g.micro` | 20–40 |
 | S3 + transfer (low) | 5–20 |
 | Secrets Manager + CloudWatch | 5–15 |
-| **Total staging** | **~110–250** |
+| **Total staging (prefer VPC endpoints)** | **~110–250** |
+| NAT Gateway (if required) | +40–80 |
+| **Total with NAT** | **~150–330** |
 
-Excludes Vercel, Expo EAS, domains, Xero/Stripe fees, NAT Gateway if required (NAT can dominate — prefer VPC endpoints where possible).
+Excludes Vercel, Expo EAS, domains, Xero/Stripe fees. Prefer VPC endpoints / private link patterns to avoid NAT dominating cost.
 
 ---
 
@@ -149,9 +152,12 @@ Excludes Vercel, Expo EAS, domains, Xero/Stripe fees, NAT Gateway if required (N
 |---|---|
 | `infra/aws-staging/Dockerfile.api` | API container |
 | `infra/aws-staging/Dockerfile.worker` | Worker container |
-| `infra/aws-staging/ecs-task-defs.template.json` | Fargate task sketch |
+| `infra/aws-staging/ecs-task-defs.template.json` | Fargate task defs (api + worker + migrate) |
+| `infra/aws-staging/alb-service.template.json` | ALB / ECS service / SG sketch |
+| `infra/aws-staging/s3-media-layout.json` | Bucket prefixes for catalogue + private docs |
 | `infra/aws-staging/env.staging.example` | Secrets / env map incl. Vercel origins |
 | `infra/aws-staging/scripts/realias-preview.ps1` | Keep friendly Vercel alias on latest preview |
+| `scripts/plan-s3-media-sync.mjs` | Dry-run local → S3 key plan |
 | `infra/aws-staging/README.md` | Approval gate + local build notes |
 
 ## Deployment instructions (after approval to create resources)

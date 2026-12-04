@@ -1,0 +1,48 @@
+{
+  "_comment": "ALB + ECS service sketch only. Do not create in AWS until spend approved.",
+  "loadBalancer": {
+    "name": "ijp-staging-alb",
+    "scheme": "internet-facing",
+    "listeners": [
+      {
+        "port": 443,
+        "protocol": "HTTPS",
+        "certificateArn": "arn:aws:acm:ap-southeast-2:ACCOUNT_ID:certificate/REPLACE",
+        "defaultAction": "forward:ijp-staging-api-tg"
+      }
+    ],
+    "targetGroup": {
+      "name": "ijp-staging-api-tg",
+      "port": 8787,
+      "protocol": "HTTP",
+      "healthCheck": {
+        "path": "/health",
+        "matcher": "200",
+        "intervalSeconds": 30,
+        "healthyThresholdCount": 2,
+        "unhealthyThresholdCount": 3
+      }
+    }
+  },
+  "services": {
+    "api": {
+      "cluster": "ijp-staging",
+      "taskDefinition": "ijp-staging-api",
+      "desiredCount": 1,
+      "assignPublicIp": false,
+      "loadBalancers": [{ "targetGroupArn": "REPLACE", "containerName": "api", "containerPort": 8787 }]
+    },
+    "worker": {
+      "cluster": "ijp-staging",
+      "taskDefinition": "ijp-staging-worker",
+      "desiredCount": 1,
+      "assignPublicIp": false
+    }
+  },
+  "securityGroups": {
+    "alb": ["0.0.0.0/0:443"],
+    "ecs": ["alb:8787"],
+    "rds": ["ecs:5432"],
+    "redis": ["ecs:6379"]
+  }
+}

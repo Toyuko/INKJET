@@ -1,0 +1,43 @@
+{
+  "bucket": "ijp-staging-files",
+  "region": "ap-southeast-2",
+  "blockPublicAccess": true,
+  "versioning": true,
+  "prefixes": {
+    "catalogue/products/": {
+      "purpose": "Verified product images keyed by product slug",
+      "access": "signed_get_via_api_imageUrl",
+      "sourceMap": "apps/web/src/data/product-image-map.json",
+      "localPreview": "apps/web/public/catalogue/products/"
+    },
+    "catalogue/brand/": {
+      "purpose": "Logos, hero photography, industry stills",
+      "access": "signed_get_via_api_or_web_static_until_cdn",
+      "localPreview": "apps/web/public/catalogue/brand/"
+    },
+    "catalogue/spare-parts/": {
+      "purpose": "Spare-part photos keyed by partNumber",
+      "access": "signed_get_via_api",
+      "import": "after SPARE-PARTS-IMPORT-PLAN approval"
+    },
+    "05 Downloads - Customers and Agents/": {
+      "purpose": "Brochures, manuals, firmware, software (seed document keys)",
+      "access": "signed_get_after_library_access_check",
+      "neverPublicList": ["Distributor", "Agent Onboarding", "unbranded", "confidential", "Sales Manual", "Warranty and RMA"]
+    },
+    "uploads/": {
+      "purpose": "Customer/staff uploads (PO, RFQ, tickets, registration photos)",
+      "access": "owner_or_staff_signed_get_only"
+    },
+    "generated/": {
+      "purpose": "Warranty certificates, quote PDFs, watermarked docs",
+      "access": "signed_get_after_authz"
+    }
+  },
+  "rules": [
+    "Never put Stripe/Xero secrets or agent private packs under a public CloudFront origin.",
+    "Public website may keep verified product images on Vercel /catalogue until S3 sync is approved.",
+    "API imageUrl() always returns short-lived signed URLs even for catalogue keys.",
+    "Library downloads must call signedGet after audience checks in library.ts."
+  ]
+}

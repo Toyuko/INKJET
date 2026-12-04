@@ -1,12 +1,12 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 15 Vercel friendly alias + AWS staging pack)  
+**Updated:** 5 December 2026 (PROMPT 18 staging API + website integration prep)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
-**E2E report:** `docs/END-TO-END-TEST-REPORT.md`
+**E2E report:** `docs/END-TO-END-TEST-REPORT.md` · Staging journey: `docs/STAGING-API-TEST-REPORT.md`
 
-Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor` (**migration 0002**). PROMPT 13 prepared staging/integration docs + extended E2E (**14 pass / 5 blocked**). Xero DEMO / Stripe test / MSVC / AWS spend / EAS device still **Blocked**. v3.1 §14.7–14.13 **Not started**. **Not** merged to `main`.
+Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12–17: auth fix, infra docs, Vercel preview + friendly alias, public site, visual catalogue. PROMPT 18: staging API pack + Vercel `API_URL` readiness — **AWS spend still Blocked**. Xero DEMO / Stripe test / MSVC / EAS device still **Blocked**. v3.1 §14.7–14.13 **Not started**. **Not** merged to `main`.
 
 ---
 
@@ -66,6 +66,8 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Public site pages + SEO | 02, 07 web | 03 | Testing | Catalogue | products | public | lighthouse | Content; metadataBase uses clean `WEB_URL` |
+| Visual catalogue (PROMPT 17) | 02 | 03 | Testing | Assets | products | public | image map tests | 26/51 images; 25 missing photos |
+| Staging API wiring (PROMPT 18) | 18 | 03/09 | In progress | AWS | — | rewrites + `/api/staging-status` | api-config tests | **`API_URL` unset until spend approval** |
 | Price privacy on web | 04.1, 05 | 03/09 | In progress | — | — | public | scrape tests | Guard on `publicGet`; scrape suite still Agent 09 |
 | Customer `/account` | portal | 03 | Testing | Auth | — | account/sales | e2e | Quotes + printers + console + rewards; ordering in app |
 | Agent embed `/embed/[code]` | 14.6 | 03/07 | Testing | Growth API | referral/leads | growth | embed | `frame-ancestors *`; noindex; Spam controls |
@@ -158,7 +160,7 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
 | Phase 3 infra readiness (PROMPT 13) | 18 | 09 | Testing | Docs pack | — | — | e2e extended | Creds + MSVC + AWS approval required |
 | Vercel friendly preview (PROMPT 15) | 18 | 09 | Testing | `inkjetprint.vercel.app` | — | — | HTTP 200 + noindex | `API_URL` still unset (no staging API) |
-| AWS staging infra pack | 18 | 09 | In progress | `infra/aws-staging/` | — | — | scripts only | **Await spend approval** — no paid resources |
+| AWS staging infra pack | 18 | 09 | In progress | `infra/aws-staging/` + PROMPT 18 templates | — | — | scripts only | **Await spend approval** — no paid resources |
 
 ---
 

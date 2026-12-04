@@ -28,7 +28,15 @@ app.use(
   "*",
   cors({
     origin: (origin) => {
-      const allowed = [env.WEB_URL, "tauri://localhost", "http://tauri.localhost", "https://tauri.localhost", ...env.TRUSTED_ORIGINS.split(",").map((s) => s.trim())];
+      // Non-browser / same-origin rewrite proxies may omit Origin.
+      if (!origin) return env.WEB_URL;
+      const allowed = [
+        env.WEB_URL,
+        "tauri://localhost",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+        ...env.TRUSTED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
+      ];
       return allowed.includes(origin) ? origin : null;
     },
     credentials: true,

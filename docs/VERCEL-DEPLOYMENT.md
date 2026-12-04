@@ -1,6 +1,7 @@
 # Vercel deployment (Next.js web + admin)
 
-**Status:** Preview **live** (PROMPT 14–15). **No production domain purchase**; **no production deploy**.  
+**Status:** Preview **live** (PROMPT 14–17). Staging API wiring prepared (PROMPT 18) — **`API_URL` still unset** until AWS approval.  
+**No production domain purchase**; **no production deploy**.  
 App: `apps/web` (Next.js 16). Monorepo: pnpm + Turborepo.  
 Vercel project: `toyukos-projects/web` · Root Directory `apps/web` · Node `26.x` · GitHub `Toyuko/INKJET` · Production branch **`main`** (unchanged).
 
@@ -55,6 +56,8 @@ API (`apps/api`) is **not** intended to run on Vercel — see `docs/AWS-STAGING-
 | `WEB_URL` | **`https://inkjetprint.vercel.app`** (set) | TBD staging web | `https://app.inkjetprint.com.au` (not attached) |
 | `API_URL` | **Unset** until AWS staging API approved | Staging ALB HTTPS | Prod API |
 | Auth origins on API | Must include friendly + branch preview URLs in `TRUSTED_ORIGINS` | Staging origin | Prod origin |
+
+Template: `apps/web/.env.preview.example`. Operator probe: `GET /api/staging-status` (no secrets; reports whether `API_URL` is configured and `/health` is reachable).
 
 Never put `STRIPE_SECRET_KEY`, `XERO_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, or `DATA_KEY` in the **web** project.
 

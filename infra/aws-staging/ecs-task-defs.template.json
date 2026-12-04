@@ -1,51 +1,163 @@
 {
-  "family": "ijp-staging-api",
-  "networkMode": "awsvpc",
-  "requiresCompatibilities": ["FARGATE"],
-  "cpu": "512",
-  "memory": "1024",
-  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-execution",
-  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-task",
-  "containerDefinitions": [
-    {
-      "name": "api",
-      "image": "ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/ijp-api:staging",
-      "essential": true,
-      "portMappings": [{ "containerPort": 8787, "protocol": "tcp" }],
-      "environment": [
-        { "name": "APP_ENV", "value": "staging" },
-        { "name": "PORT", "value": "8787" },
-        { "name": "TRUST_PROXY", "value": "true" }
-      ],
-      "secrets": [
-        {
-          "name": "DATABASE_URL",
-          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATABASE_URL::"
+  "_comment": "Fargate task definition templates for INKJETPRINT staging. Replace ACCOUNT_ID. Do not register in AWS until spend is approved.",
+  "api": {
+    "family": "ijp-staging-api",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "512",
+    "memory": "1024",
+    "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-execution",
+    "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-task",
+    "containerDefinitions": [
+      {
+        "name": "api",
+        "image": "ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/ijp-api:staging",
+        "essential": true,
+        "portMappings": [{ "containerPort": 8787, "protocol": "tcp" }],
+        "environment": [
+          { "name": "APP_ENV", "value": "staging" },
+          { "name": "PORT", "value": "8787" },
+          { "name": "TRUST_PROXY", "value": "true" },
+          { "name": "S3_REGION", "value": "ap-southeast-2" },
+          { "name": "S3_BUCKET", "value": "ijp-staging-files" },
+          { "name": "WEB_URL", "value": "https://inkjetprint.vercel.app" },
+          {
+            "name": "TRUSTED_ORIGINS",
+            "value": "https://inkjetprint.vercel.app,https://web-git-cursor-master-architecture-prompt-00-toyukos-projects.vercel.app"
+          }
+        ],
+        "secrets": [
+          {
+            "name": "DATABASE_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATABASE_URL::"
+          },
+          {
+            "name": "REDIS_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:REDIS_URL::"
+          },
+          {
+            "name": "BETTER_AUTH_SECRET",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:BETTER_AUTH_SECRET::"
+          },
+          {
+            "name": "BETTER_AUTH_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:BETTER_AUTH_URL::"
+          },
+          {
+            "name": "API_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:API_URL::"
+          },
+          {
+            "name": "DATA_KEY",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATA_KEY::"
+          },
+          {
+            "name": "SMTP_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:SMTP_URL::"
+          }
+        ],
+        "logConfiguration": {
+          "logDriver": "awslogs",
+          "options": {
+            "awslogs-group": "/ecs/ijp-staging-api",
+            "awslogs-region": "ap-southeast-2",
+            "awslogs-stream-prefix": "api"
+          }
         },
-        {
-          "name": "REDIS_URL",
-          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:REDIS_URL::"
-        },
-        {
-          "name": "BETTER_AUTH_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:BETTER_AUTH_SECRET::"
+        "healthCheck": {
+          "command": [
+            "CMD-SHELL",
+            "node -e \"fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""
+          ],
+          "interval": 30,
+          "timeout": 5,
+          "retries": 3,
+          "startPeriod": 45
         }
-      ],
-      "logConfiguration": {
-        "logDriver": "awslogs",
-        "options": {
-          "awslogs-group": "/ecs/ijp-staging-api",
-          "awslogs-region": "ap-southeast-2",
-          "awslogs-stream-prefix": "api"
-        }
-      },
-      "healthCheck": {
-        "command": ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1)\""],
-        "interval": 30,
-        "timeout": 5,
-        "retries": 3,
-        "startPeriod": 40
       }
-    }
-  ]
+    ]
+  },
+  "worker": {
+    "family": "ijp-staging-worker",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "256",
+    "memory": "512",
+    "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-execution",
+    "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-task",
+    "containerDefinitions": [
+      {
+        "name": "worker",
+        "image": "ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/ijp-worker:staging",
+        "essential": true,
+        "environment": [
+          { "name": "APP_ENV", "value": "staging" },
+          { "name": "S3_REGION", "value": "ap-southeast-2" },
+          { "name": "S3_BUCKET", "value": "ijp-staging-files" }
+        ],
+        "secrets": [
+          {
+            "name": "DATABASE_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATABASE_URL::"
+          },
+          {
+            "name": "REDIS_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:REDIS_URL::"
+          },
+          {
+            "name": "BETTER_AUTH_SECRET",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:BETTER_AUTH_SECRET::"
+          },
+          {
+            "name": "DATA_KEY",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATA_KEY::"
+          },
+          {
+            "name": "SMTP_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:SMTP_URL::"
+          }
+        ],
+        "logConfiguration": {
+          "logDriver": "awslogs",
+          "options": {
+            "awslogs-group": "/ecs/ijp-staging-worker",
+            "awslogs-region": "ap-southeast-2",
+            "awslogs-stream-prefix": "worker"
+          }
+        }
+      }
+    ]
+  },
+  "migrate": {
+    "family": "ijp-staging-migrate",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "256",
+    "memory": "512",
+    "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-execution",
+    "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ijp-staging-ecs-task",
+    "containerDefinitions": [
+      {
+        "name": "migrate",
+        "image": "ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/ijp-api:staging",
+        "essential": true,
+        "command": ["pnpm", "--filter", "@ijp/db", "migrate"],
+        "environment": [{ "name": "APP_ENV", "value": "staging" }],
+        "secrets": [
+          {
+            "name": "DATABASE_URL",
+            "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:ACCOUNT_ID:secret:ijp/staging/app:DATABASE_URL::"
+          }
+        ],
+        "logConfiguration": {
+          "logDriver": "awslogs",
+          "options": {
+            "awslogs-group": "/ecs/ijp-staging-migrate",
+            "awslogs-region": "ap-southeast-2",
+            "awslogs-stream-prefix": "migrate"
+          }
+        }
+      }
+    ]
+  }
 }

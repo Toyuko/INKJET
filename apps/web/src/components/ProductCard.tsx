@@ -25,10 +25,16 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 }
 
 export function CatalogueNotice({ source }: { source: "api" | "seed" }) {
-  if (source === "api") return null;
+  if (source === "api") {
+    return (
+      <div className="note" style={{ marginBottom: 18 }}>
+        Live catalogue from the API. Public pages never show prices — <Link href="/sign-in">sign in</Link> for your account price or <Link href="/contact">enquire</Link> for a quote.
+      </div>
+    );
+  }
   return (
     <div className="note" style={{ marginBottom: 18 }}>
-      Showing the verified product catalogue from seed data. Verified product photos are served from this site for preview; live stock status appears when the staging API is connected.
+      Showing the verified product catalogue from seed data. Verified product photos are served from this site for preview; live stock status appears when the staging API is connected (<code>API_URL</code>).
       Public pages never show prices — <Link href="/sign-in">sign in</Link> for your account price or <Link href="/contact">enquire</Link> for a quote.
     </div>
   );

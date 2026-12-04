@@ -13,7 +13,9 @@ Full architecture: `docs/AWS-STAGING-ARCHITECTURE.md`
 |---|---|
 | `Dockerfile.api` | Hono API container (tsx runtime until prod `tsc` emit fixed) |
 | `Dockerfile.worker` | BullMQ worker container |
-| `ecs-task-defs.template.json` | Fargate task definition sketch |
+| `ecs-task-defs.template.json` | Fargate task defs: api, worker, migrate |
+| `alb-service.template.json` | ALB + ECS service + security group sketch |
+| `s3-media-layout.json` | Staging bucket prefixes (catalogue + private) |
 | `env.staging.example` | Secrets Manager / env map (placeholders only) |
 | `scripts/realias-preview.ps1` | Keep `inkjetprint.vercel.app` on latest web preview |
 
