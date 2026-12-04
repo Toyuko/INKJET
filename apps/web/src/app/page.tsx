@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "Industrial coding and marking for Australian manufacturers. ANSER printers, ink, end-of-line equipment, support and the INKJETPRINT app. Sign in for your account price.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "INKJETPRINT — More Than Ink.",
+    description:
+      "Industrial coding and marking for Australian manufacturers. ANSER printers, ink, end-of-line equipment and support.",
+    images: [{ url: "/catalogue/brand/hero-banner.png", width: 1200, height: 628, alt: "INKJETPRINT complete system" }],
+  },
 };
 
 const WHY = [
@@ -21,10 +27,26 @@ const WHY = [
 ];
 
 const INDUSTRIES = [
-  { t: "Food and beverage", d: "Date codes, batch marks and cartons on production and packing lines." },
-  { t: "Packaging and fulfilment", d: "Case coding, labelling and end-of-line carton systems." },
-  { t: "Industrial manufacturing", d: "Parts marking, drums, pallets and bulk packaging." },
-  { t: "Contract packing", d: "Flexible coding setups that move with your SKUs and shifts." },
+  {
+    t: "Food and beverage",
+    d: "Date codes, batch marks and cartons on production and packing lines.",
+    img: "/catalogue/brand/hero-coding.jpg",
+  },
+  {
+    t: "Packaging and fulfilment",
+    d: "Case coding, labelling and end-of-line carton systems.",
+    img: "/catalogue/brand/hero-eol.jpg",
+  },
+  {
+    t: "Industrial manufacturing",
+    d: "Parts marking, drums, pallets and bulk packaging.",
+    img: "/catalogue/brand/hero-machines.jpg",
+  },
+  {
+    t: "Contract packing",
+    d: "Flexible coding setups that move with your SKUs and shifts.",
+    img: "/catalogue/brand/hero-home.jpg",
+  },
 ];
 
 export default async function Home() {
@@ -35,8 +57,12 @@ export default async function Home() {
 
   return (
     <Page>
-      <section className="hero">
-        <div className="wrap">
+      <section className="hero hero-visual">
+        <div className="hero-media" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/catalogue/brand/hero-home.jpg" alt="" />
+        </div>
+        <div className="wrap hero-copy">
           <p className="eyebrow">Australian coding and marking</p>
           <h1>
             Industrial printing solutions, <em>built around your line.</em>
@@ -46,8 +72,8 @@ export default async function Home() {
           </p>
           <div className="row">
             <Link className="btn primary" href="/products">Browse products</Link>
-            <Link className="btn" href="/contact">Request a quote</Link>
-            <Link className="btn" href="/sign-in">Sign in</Link>
+            <Link className="btn ghost" href="/contact">Request a quote</Link>
+            <Link className="btn ghost" href="/sign-in">Sign in</Link>
           </div>
           <div style={{ marginTop: 22 }}>
             <StoreButtons />
@@ -65,6 +91,7 @@ export default async function Home() {
           </div>
           <div className="row" style={{ marginTop: 22 }}>
             <Link className="btn primary" href="/products">View full catalogue</Link>
+            <Link className="btn" href="/contact">Product enquiry</Link>
           </div>
         </div>
       </section>
@@ -73,11 +100,12 @@ export default async function Home() {
         <div className="wrap">
           <h2>Product categories</h2>
           <p className="lead">Explore the ranges we supply and support.</p>
-          <div className="features">
+          <div className="category-grid">
             {categories.filter((c) => c.productCount > 0).map((c) => (
-              <Link key={c.slug} href={`/products?category=${encodeURIComponent(c.slug)}`} className="feature" style={{ textDecoration: "none", color: "inherit" }}>
+              <Link key={c.slug} href={`/products?category=${encodeURIComponent(c.slug)}`} className="category-card">
                 <h3>{c.name}</h3>
                 <p>{c.productCount} products</p>
+                <span>Browse →</span>
               </Link>
             ))}
           </div>
@@ -90,9 +118,15 @@ export default async function Home() {
           <p className="lead">Coding and marking for manufacturers who need reliable marks on the line.</p>
           <div className="industry-grid">
             {INDUSTRIES.map((i) => (
-              <div className="industry" key={i.t}>
-                <h3>{i.t}</h3>
-                <p>{i.d}</p>
+              <div className="industry industry-photo" key={i.t}>
+                <div className="industry-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={i.img} alt="" loading="lazy" />
+                </div>
+                <div className="industry-body">
+                  <h3>{i.t}</h3>
+                  <p>{i.d}</p>
+                </div>
               </div>
             ))}
           </div>

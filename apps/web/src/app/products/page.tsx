@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: "Products",
   description: "ANSER coders, ink and cartridges, spare parts, accessories, end-of-line equipment and services from INKJETPRINT. Sign in for your account price.",
   alternates: { canonical: "/products" },
+  openGraph: {
+    title: "Product catalogue · INKJETPRINT",
+    description: "Browse ANSER printers, ink, IJP-MTI end-of-line equipment and services. Prices require sign-in.",
+    images: [{ url: "/catalogue/brand/hero-banner.png" }],
+  },
 };
 
 type Props = { searchParams: Promise<{ q?: string; category?: string; kind?: string }> };

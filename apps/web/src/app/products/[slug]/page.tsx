@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WORDING } from "@ijp/shared";
+import { BRAND, WORDING } from "@ijp/shared";
 import { Page } from "@/components/site";
 import { CatalogueNotice } from "@/components/ProductCard";
 import { getProduct } from "@/lib/catalogue";
+import { SITE_URL } from "@/lib/site-url";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,11 +13,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hit = await getProduct(slug);
   if (!hit) return { title: "Product", robots: { index: false } };
   const p = hit.product;
+  const description = `${p.shortDescription} Sign in for your account price — prices are never shown on this public page.`;
   return {
     title: p.name,
-    description: `${p.shortDescription} Sign in for your account price — prices are never shown on this public page.`,
+    description,
     alternates: { canonical: `/products/${p.slug}` },
-    openGraph: { title: p.name, description: p.shortDescription, images: p.imageUrl ? [p.imageUrl] : [], type: "website" },
+    openGraph: {
+      title: `${p.name} · ${BRAND.name}`,
+      description: p.shortDescription,
+      images: p.imageUrl ? [{ url: p.imageUrl, alt: p.name }] : [],
+      type: "website",
+      url: `${SITE_URL}/products/${p.slug}`,
+    },
   };
 }
 
@@ -40,10 +48,37 @@ export default async function ProductDetailPage({ params }: Props) {
   }
 
   const { product: p, source } = hit;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.shortDescription,
+    sku: p.id,
+    category: p.category,
+    image: p.imageUrl ? [p.imageUrl.startsWith("http") ? p.imageUrl : `${SITE_URL}${p.imageUrl}`] : undefined,
+    brand: { "@type": "Brand", name: p.name.startsWith("ANSER") ? "ANSER" : BRAND.name },
+    url: `${SITE_URL}/products/${p.slug}`,
+    offers: {
+      "@type": "Offer",
+      url: `${SITE_URL}/products/${p.slug}`,
+      availability: "https://schema.org/InStock",
+      priceCurrency: "AUD",
+      // Price intentionally omitted — public catalogue never exposes RRP or account prices.
+      description: "Sign in for your account price",
+    },
+  };
 
   return (
     <Page>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="wrap section">
+        <p className="small muted" style={{ marginBottom: 12 }}>
+          <Link href="/products">Products</Link>
+          {" / "}
+          <span>{p.category}</span>
+          {" / "}
+          {p.name}
+        </p>
         <CatalogueNotice source={source} />
         <div className="product">
           <div>

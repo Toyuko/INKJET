@@ -7,7 +7,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       <div className="product-card-media">
         {product.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.imageUrl} alt="" />
+          <img src={product.imageUrl} alt={product.name} loading="lazy" />
         ) : (
           <div className="product-card-placeholder" aria-hidden>
             {product.name.slice(0, 1)}
@@ -28,7 +28,7 @@ export function CatalogueNotice({ source }: { source: "api" | "seed" }) {
   if (source === "api") return null;
   return (
     <div className="note" style={{ marginBottom: 18 }}>
-      Showing the verified product catalogue from seed data. Live images and stock status appear when the staging API is connected.
+      Showing the verified product catalogue from seed data. Verified product photos are served from this site for preview; live stock status appears when the staging API is connected.
       Public pages never show prices — <Link href="/sign-in">sign in</Link> for your account price or <Link href="/contact">enquire</Link> for a quote.
     </div>
   );

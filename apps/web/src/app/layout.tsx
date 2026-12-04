@@ -21,11 +21,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: DESCRIPTION,
+    images: [{ url: "/catalogue/brand/hero-banner.png", width: 1200, height: 628, alt: BRAND.name }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: DESCRIPTION,
+    images: ["/catalogue/brand/hero-banner.png"],
   },
   // Preview / local / staging: never index as the official website.
   robots:

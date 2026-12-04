@@ -1,28 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, PageHero, StoreButtons } from "@/components/site";
-import { listBrochureTitles, listPublicDocuments } from "@/lib/catalogue";
+import { listDownloadCatalogue, listPublicDocuments } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: "Downloads",
-  description: "INKJETPRINT care guides, brochures and software downloads. Signed-in customers get the full library in the app.",
+  description:
+    "INKJETPRINT care guides, brochures, manuals, firmware and software. Public titles are listed here; file delivery requires sign-in.",
   alternates: { canonical: "/downloads" },
+  openGraph: {
+    title: "Downloads · INKJETPRINT",
+    description: "Care guides, brochures, manuals and software for ANSER coding systems.",
+  },
 };
+
+const BUCKET_META = [
+  {
+    key: "guides" as const,
+    title: "Product guides",
+    lead: "Care guides and catalogue materials approved for customer access.",
+  },
+  {
+    key: "brochures" as const,
+    title: "Product brochures",
+    lead: "INKJETPRINT-branded product brochures. Open from the app after sign-in.",
+  },
+  {
+    key: "manuals" as const,
+    title: "User manuals",
+    lead: "Installation and user manuals for registered printer owners.",
+  },
+  {
+    key: "technical" as const,
+    title: "Technical documents",
+    lead: "Integration notes, protocols and safety data where marked for customers.",
+  },
+  {
+    key: "firmware" as const,
+    title: "Firmware",
+    lead: "Firmware packages for registered models — never linked as open public files.",
+  },
+  {
+    key: "software" as const,
+    title: "Software",
+    lead: "NexLink and related software packages delivered through signed storage.",
+  },
+];
 
 export default function DownloadsPage() {
   const publicDocs = listPublicDocuments();
-  const brochures = listBrochureTitles();
+  const buckets = listDownloadCatalogue();
 
   return (
     <Page>
       <PageHero
         eyebrow="Resources"
         title="Downloads"
-        lead="Public care materials are listed below. Brochures and software packages for registered owners are delivered through the signed-in app and portal — not as open file links on this preview."
+        lead="Titles below come from the verified document catalogue. We only list public-safe materials and never invent download URLs or expose private agent packs."
         actions={
           <>
             <Link className="btn primary" href="/sign-in">Sign in for full library</Link>
             <Link className="btn" href="/nexlink">NexLink help</Link>
+            <Link className="btn" href="/products">Browse products</Link>
           </>
         }
       />
@@ -32,14 +71,20 @@ export default function DownloadsPage() {
           <p className="lead">Install the INKJETPRINT app for downloads tied to your registered printers.</p>
           <StoreButtons />
 
-          <h2 style={{ marginTop: 40 }}>Public documents</h2>
+          <h2 style={{ marginTop: 40 }}>Open public documents</h2>
+          <p className="lead">These are marked Public in the seed catalogue. File bytes still use signed delivery after sign-in on this preview.</p>
           {publicDocs.length === 0 ? (
             <p className="muted">No public documents are marked in the seed catalogue for open listing.</p>
           ) : (
             <div className="card" style={{ marginTop: 12 }}>
               <table className="list">
                 <thead>
-                  <tr><th>Code</th><th>Title</th><th>Section</th></tr>
+                  <tr>
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>Section</th>
+                    <th>Access</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {publicDocs.map((d) => (
@@ -47,25 +92,40 @@ export default function DownloadsPage() {
                       <td className="mono">{d.code}</td>
                       <td>{d.title}</td>
                       <td className="small muted">{d.section}</td>
+                      <td className="small muted">{d.accessRule}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <p className="small muted" style={{ marginTop: 12 }}>
-                File delivery uses signed storage URLs after sign-in. This page lists titles only so we never expose private object storage.
+                No direct file URLs are published here. That keeps private object storage and agent packs offline.
               </p>
             </div>
           )}
 
-          <h2 style={{ marginTop: 40 }}>Brochures (registered access)</h2>
-          <p className="lead">Brochure titles from the verified document seed. Open them from the app after you sign in.</p>
-          <div className="features">
-            {brochures.slice(0, 12).map((d) => (
-              <div className="feature" key={d.code}>
-                <h3 style={{ fontSize: 14 }}>{d.title}</h3>
-                <p>{d.accessRule}</p>
+          {BUCKET_META.map((bucket) => {
+            const items = buckets[bucket.key];
+            if (!items.length) return null;
+            return (
+              <div key={bucket.key} style={{ marginTop: 40 }}>
+                <h2>{bucket.title}</h2>
+                <p className="lead">{bucket.lead}</p>
+                <div className="download-grid">
+                  {items.map((d) => (
+                    <div className="download-card" key={d.code}>
+                      <span className="pill">{d.accessRule}</span>
+                      <h3>{d.title}</h3>
+                      <p className="small muted">{d.section}</p>
+                      <p className="mono small">{d.code}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            );
+          })}
+
+          <div className="note" style={{ marginTop: 40 }}>
+            Agent onboarding packs, unbranded ANSER brochures, distributor training and internal sales manuals are intentionally omitted from this page.
           </div>
         </div>
       </section>

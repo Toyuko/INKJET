@@ -1,0 +1,393 @@
+{
+  "generatedAt": "2026-12-04T17:27:13.237Z",
+  "matchedCount": 26,
+  "missingCount": 25,
+  "publicRoot": "/catalogue/products",
+  "futureCdnHint": "s3://inkjetprint-assets/catalogue/products/{slug}.{ext}",
+  "matched": [
+    {
+      "sku": "P001",
+      "slug": "anser-sph-smart-printhead-package",
+      "name": "ANSER SPH Smart Printhead Package",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-sph-smart-printhead-package.jpg"
+    },
+    {
+      "sku": "P002",
+      "slug": "anser-sph-mobile-kit",
+      "name": "ANSER SPH Mobile Kit",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-sph-mobile-kit.png"
+    },
+    {
+      "sku": "P003",
+      "slug": "anser-sph-conveyor-printing-system",
+      "name": "ANSER SPH Conveyor Printing System",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-sph-conveyor-printing-system.jpg"
+    },
+    {
+      "sku": "P004",
+      "slug": "anser-x1-lite",
+      "name": "ANSER X1 Lite",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-x1-lite.png"
+    },
+    {
+      "sku": "P005",
+      "slug": "anser-x1",
+      "name": "ANSER X1",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-x1.png"
+    },
+    {
+      "sku": "P006",
+      "slug": "anser-a1-2-inch-case-coder",
+      "name": "ANSER A1 2-inch Case Coder",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-a1-2-inch-case-coder.jpg"
+    },
+    {
+      "sku": "P007",
+      "slug": "anser-u2-pro-s",
+      "name": "ANSER U2 PRO-S",
+      "category": "ANSER coders",
+      "publicPath": "/catalogue/products/anser-u2-pro-s.jpg"
+    },
+    {
+      "sku": "P008",
+      "slug": "anser-t2-standard-head",
+      "name": "ANSER T2 Standard head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-t2-standard-head.jpg"
+    },
+    {
+      "sku": "P009",
+      "slug": "anser-t2xl-head",
+      "name": "ANSER T2XL head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-t2xl-head.jpg"
+    },
+    {
+      "sku": "P010",
+      "slug": "anser-type-h-head",
+      "name": "ANSER Type-H head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-type-h-head.png"
+    },
+    {
+      "sku": "P011",
+      "slug": "anser-hi-pro-head",
+      "name": "ANSER HI-Pro head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-hi-pro-head.png"
+    },
+    {
+      "sku": "P012",
+      "slug": "anser-f-pro-head",
+      "name": "ANSER F-Pro head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-f-pro-head.png"
+    },
+    {
+      "sku": "P013",
+      "slug": "anser-t1xl-head",
+      "name": "ANSER T1XL head",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-t1xl-head.jpg"
+    },
+    {
+      "sku": "P016",
+      "slug": "anser-d-a01-1xl-xl-bulk-ink-cartridge-160-ml",
+      "name": "ANSER D-A01-1XL XL bulk ink cartridge 160 mL",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-d-a01-1xl-xl-bulk-ink-cartridge-160-ml.png"
+    },
+    {
+      "sku": "P018",
+      "slug": "anser-u2-solvent-ink-cartridges",
+      "name": "ANSER U2 solvent ink cartridges",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-u2-solvent-ink-cartridges.jpg"
+    },
+    {
+      "sku": "P019",
+      "slug": "anser-u2-s-uv-ink-cartridge",
+      "name": "ANSER U2 S-UV ink cartridge",
+      "category": "Heads, cartridges and ink",
+      "publicPath": "/catalogue/products/anser-u2-s-uv-ink-cartridge.jpg"
+    },
+    {
+      "sku": "P029",
+      "slug": "anser-nexlink-android-app",
+      "name": "ANSER NexLink (Android app)",
+      "category": "Accessories and software",
+      "publicPath": "/catalogue/products/anser-nexlink-android-app.jpg"
+    },
+    {
+      "sku": "P032",
+      "slug": "ijp-mti-ce-600-carton-erector-and-bottom-taper",
+      "name": "IJP-MTI CE-600 Carton Erector and Bottom Taper",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-ce-600-carton-erector-and-bottom-taper.jpg"
+    },
+    {
+      "sku": "P033",
+      "slug": "ijp-mti-ft-500-guarded-top-taper",
+      "name": "IJP-MTI FT-500 Guarded Top Taper",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-ft-500-guarded-top-taper.jpg"
+    },
+    {
+      "sku": "P034",
+      "slug": "ijp-mti-bt-600-carton-taper-and-anser-coding-package",
+      "name": "IJP-MTI BT-600 Carton Taper and ANSER Coding Package",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-bt-600-carton-taper-and-anser-coding-package.png"
+    },
+    {
+      "sku": "P035",
+      "slug": "ijp-mti-st-100a-st-100t-swing-tamp-labeller",
+      "name": "IJP-MTI ST-100A / ST-100T Swing Tamp Labeller",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-st-100a-st-100t-swing-tamp-labeller.png"
+    },
+    {
+      "sku": "P036",
+      "slug": "ijp-mti-grc-4800-extendable-gravity-roller-conveyor",
+      "name": "IJP-MTI GRC-4800 Extendable Gravity Roller Conveyor",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-grc-4800-extendable-gravity-roller-conveyor.jpg"
+    },
+    {
+      "sku": "P038",
+      "slug": "ijp-mti-vd-3000-vacuum-bag-denester",
+      "name": "IJP-MTI VD-3000 Vacuum Bag Denester",
+      "category": "Pouch and bag handling",
+      "publicPath": "/catalogue/products/ijp-mti-vd-3000-vacuum-bag-denester.jpg"
+    },
+    {
+      "sku": "P039",
+      "slug": "ijp-mti-end-of-line-carton-system",
+      "name": "IJP-MTI End-of-Line Carton System",
+      "category": "IJP-MTI end-of-line",
+      "publicPath": "/catalogue/products/ijp-mti-end-of-line-carton-system.png"
+    },
+    {
+      "sku": "P041",
+      "slug": "ijp-mti-lrpro-label-rewinder",
+      "name": "IJP-MTI-LRPRO Label Rewinder",
+      "category": "Labels and laser",
+      "publicPath": "/catalogue/products/ijp-mti-lrpro-label-rewinder.jpg"
+    },
+    {
+      "sku": "P042",
+      "slug": "btl-360-20-w-desktop-fibre-laser-with-360-jig-clamp",
+      "name": "BTL-360 20 W Desktop Fibre Laser with 360° Jig Clamp",
+      "category": "Labels and laser",
+      "publicPath": "/catalogue/products/btl-360-20-w-desktop-fibre-laser-with-360-jig-clamp.png"
+    }
+  ],
+  "missing": [
+    {
+      "sku": "P014",
+      "slug": "anser-standard-0-5-tij-cartridge",
+      "name": "ANSER standard 0.5\" TIJ cartridge",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P015",
+      "slug": "anser-standard-1-tij-cartridge",
+      "name": "ANSER standard 1\" TIJ cartridge",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P017",
+      "slug": "anser-food-grade-ink-cartridge",
+      "name": "ANSER food-grade ink cartridge",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P020",
+      "slug": "anser-white-ink-cartridge",
+      "name": "ANSER white ink cartridge",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P021",
+      "slug": "anser-a1-hp-iut-cartridges",
+      "name": "ANSER A1 HP / IUT cartridges",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P022",
+      "slug": "anser-wiper-cloths",
+      "name": "ANSER wiper cloths",
+      "category": "Heads, cartridges and ink",
+      "kind": "consumable",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P023",
+      "slug": "anser-z-shape-stitching-bracket",
+      "name": "ANSER Z-shape stitching bracket",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P024",
+      "slug": "anser-i-o-box",
+      "name": "ANSER I/O Box",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P025",
+      "slug": "edimax-ew-7822ulc-wi-fi-dongle",
+      "name": "Edimax EW-7822ULC Wi-Fi dongle",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P026",
+      "slug": "encoders-photocells-and-alarm-kits",
+      "name": "Encoders, photocells and alarm kits",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P027",
+      "slug": "anser-u2-pro-s-uv-curing-kit",
+      "name": "ANSER U2 PRO-S UV curing kit",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P028",
+      "slug": "brackets-and-stands",
+      "name": "Brackets and stands",
+      "category": "Accessories and software",
+      "kind": "accessory",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P030",
+      "slug": "anser-xonnect-pc-software",
+      "name": "ANSER Xonnect (PC software)",
+      "category": "Accessories and software",
+      "kind": "software",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P031",
+      "slug": "anser-net-commander-pc-software",
+      "name": "ANSER Net Commander (PC software)",
+      "category": "Accessories and software",
+      "kind": "software",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P037",
+      "slug": "ijp-mti-vd-300-vacuum-pouch-denester",
+      "name": "IJP-MTI VD-300 Vacuum Pouch Denester",
+      "category": "Pouch and bag handling",
+      "kind": "machine",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P040",
+      "slug": "ijp-mti-mti-2500s-carton-feeding-coding-and-collection-system",
+      "name": "IJP-MTI MTI-2500S Carton Feeding, Coding and Collection System",
+      "category": "IJP-MTI end-of-line",
+      "kind": "machine",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P047",
+      "slug": "installation-and-commissioning",
+      "name": "Installation and commissioning",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P048",
+      "slug": "operator-training",
+      "name": "Operator training",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P049",
+      "slug": "remote-support-session",
+      "name": "Remote support session",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P050",
+      "slug": "on-site-service-visit",
+      "name": "On-site service visit",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P051",
+      "slug": "sample-print-service",
+      "name": "Sample print service",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P052",
+      "slug": "21-day-free-trial",
+      "name": "21-day free trial",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P053",
+      "slug": "line-integration",
+      "name": "Line integration",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P054",
+      "slug": "fat-at-lane-cove-west",
+      "name": "FAT at Lane Cove West",
+      "category": "Services",
+      "kind": "service",
+      "reason": "no verified local image"
+    },
+    {
+      "sku": "P055",
+      "slug": "request-any-machine-or-packaging-equipment",
+      "name": "Request any machine or packaging equipment",
+      "category": "Request any machine",
+      "kind": "service",
+      "reason": "no verified local image"
+    }
+  ]
+}

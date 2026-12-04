@@ -14,8 +14,9 @@ const NAV = [
 
 export function Logo() {
   return (
-    <Link href="/" className="logo">
-      INKJET<span>PRINT</span>
+    <Link href="/" className="logo logo-mark">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/catalogue/brand/logo-dark-official.png" alt="INKJETPRINT" width={168} height={36} />
     </Link>
   );
 }
@@ -49,7 +50,10 @@ export function SiteFooter() {
     <footer className="footer site-footer">
       <div className="wrap footer-grid">
         <div>
-          <div className="logo" style={{ marginBottom: 10 }}>INKJET<span>PRINT</span></div>
+          <div className="logo logo-mark" style={{ marginBottom: 10 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/catalogue/brand/logo-dark-official.png" alt="INKJETPRINT" width={168} height={36} />
+          </div>
           <p className="small" style={{ margin: "0 0 8px", maxWidth: 320 }}>
             Coding and marking for Australian manufacturers — ANSER printers, ink, end-of-line equipment and support.
           </p>
