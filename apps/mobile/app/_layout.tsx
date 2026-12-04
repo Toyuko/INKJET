@@ -62,6 +62,14 @@ function Root() {
         <Stack.Screen name="console/[id]" options={{ title: "Printer" }} />
         <Stack.Screen name="console/web" options={{ title: "Web Console" }} />
         <Stack.Screen name="scan" options={{ title: "Scan", presentation: "fullScreenModal", headerShown: false }} />
+        <Stack.Screen name="chat/[type]/[id]" options={{ title: "Chat" }} />
+        <Stack.Screen name="s/[code]" options={{ title: "Shared link", headerShown: false }} />
+        <Stack.Screen name="r/[code]" options={{ title: "Invitation" }} />
+        <Stack.Screen name="reset" options={{ title: "Reset password", presentation: "modal" }} />
+        <Stack.Screen name="software/index" options={{ title: "Printer software" }} />
+        <Stack.Screen name="software/nexlink" options={{ title: "NexLink" }} />
+        <Stack.Screen name="quote/request" options={{ title: "Request a quote" }} />
+        <Stack.Screen name="printers/register" options={{ title: "Register a printer" }} />
       </Stack>
     </>
   );

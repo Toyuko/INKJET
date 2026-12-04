@@ -48,10 +48,10 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Five-tab navigation + auth | 07 | 02 | Testing | Auth API | — | account | device | Dev build |
-| Fix dead deep-link routes | 13 | 02 | Blocked | Notify links | — | mobile routes | link audit | Missing `chat`, `s/`, `r/`, `reset`, `software` |
-| Home / shop / product (no client prices) | 07.1–07.2 | 02 | Testing | Catalogue API | — | public/prices | UI | Assets upload |
-| Quotes / RFQ / trial / trade-in | 07.3–07.6 | 02 | Testing | Sales API | — | sales | e2e | Stripe sheet |
-| My Printers + register | 07.5, 09 | 02 | Testing | Printers API | equipment | printers | device | Camera |
+| Fix dead deep-link routes | 13 | 02 | Testing | Notify links | — | mobile routes | link audit | Routes added: `chat/[type]/[id]`, `s/[code]`, `r/[code]`, `reset`, `software` (+ nexlink) |
+| Home / shop / product (no client prices) | 07.1–07.2 | 02 | Testing | Catalogue API | — | public/prices | UI | Prices only via POST `/v1/prices` when signed in |
+| Quotes / RFQ / trial / trade-in | 07.3–07.6 | 02 | Testing | Sales API | — | sales | e2e | Stripe sheet; quote request UX polished |
+| My Printers + register | 07.5, 09 | 02 | Testing | Printers API | equipment | printers | device | Register UI polished; claim squat fix still Agent 01 |
 | Printer Console mobile | 09.3–09.5 | 02/05 | Testing | printer-net | console_* | console | device | Native module + entitlements |
 | Support / care guide / tickets | 10 | 02/06 | Testing | Support API | tickets/docs | support/library | UI | Offline pack 1B |
 | Account / team / rewards / video | 07.7, 08, 11–12 | 02/06 | Testing | APIs | engage | various | UI | Push tokens |
