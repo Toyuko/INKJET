@@ -65,7 +65,7 @@ export default function Console() {
           let host = p.ipAddress;
           if (!host) {
             scanCache ??= await anser.scan().catch(() => []);
-            host = scanCache.find((f) => f.mac === p.mac)?.ip;
+            host = scanCache.find((f) => f.mac === p.mac)?.ip ?? null;
             if (host) void api.console.update(p.id, { ipAddress: host }).catch(() => undefined);
           }
           if (!host) continue;

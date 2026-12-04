@@ -13,8 +13,11 @@ export const API_SRC = join(here, "..", "src");
 /** Set IJP_API_BASE_URL (e.g. http://127.0.0.1:8787) to enable live HTTP cases. */
 export const API_BASE_URL = process.env.IJP_API_BASE_URL?.replace(/\/$/, "") ?? "";
 
-/** Flip to "1" after Agent 01 security batch lands so skipped security-pack cases run. */
-export const AGENT01_SECURITY_BATCH = process.env.IJP_AGENT01_SECURITY_BATCH === "1";
+/**
+ * Agent 01 Phase 2 security batch is merged on the coordination branch.
+ * Default ON; set IJP_AGENT01_SECURITY_BATCH=0 only to re-document the pre-fix defect shape.
+ */
+export const AGENT01_SECURITY_BATCH = process.env.IJP_AGENT01_SECURITY_BATCH !== "0";
 
 export function readApiSrc(relativePath: string): string {
   return readFileSync(join(API_SRC, relativePath), "utf8");

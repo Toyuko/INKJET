@@ -29,23 +29,23 @@ Timeline weeks are relative to bootstrap day 0 (after docs landed). Commercial c
 
 ---
 
-## Phase 2 — Stage 1A vertical slice · Weeks 1–4
+## Phase 2 — Stage 1A vertical slice · Weeks 1–4 · **Merged to coordination (PROMPT 11)**
 
-Parallel after Phase 1:
+Parallel after Phase 1; integrated 4 Dec 2026 into `cursor/master-architecture-prompt-00`:
 
-| Stream | Focus |
-|---|---|
-| 01 | Auth hardening, RBAC tests; **security batch**: quote accept/decline atomicity, admin settings `requireAdmin`, Xero OAuth state, mailing-list re-opt-in, trusted-proxy IPs, printer claim squat |
-| 03 | Public site without prices; SEO basics; embed framing |
-| 04 | Quote **review** path + Xero **demo** draft/SENT quotes; price-leak tests with 09 |
-| 02 | Sign-up/ABN, shop browse, quote request, printer register (serial + label photo) |
-| 08 | Approvals inbox, quote queue, customer approval, real dashboard metrics |
-| 06 | Care guide screens, support ticket create, notification templates seed |
-| 07 | Agent apply + leads (existing); no v3.1 tables yet |
-| 05 | Console read-only status on device where possible; protocol lab plan |
-| 09 | Permission + price-privacy automated suite; staging skeleton |
+| Stream | Focus | Integration |
+|---|---|---|
+| 01 | Security batch: accept/decline atomicity, `requireAdmin`, Xero state, mailing re-DOI, trusted IP, claim squat + `0001` | **Merged #1** |
+| 04 | Quote **review** path + Xero **demo** helpers + Stripe idempotency | **Merged #4** (conflicts resolved with #1) |
+| 09 | Permission + price-privacy harness; CI skeleton | **Merged #9** — Actions still billing-locked |
+| 08 | Approvals inbox, quote queue, real dashboard metrics | **Merged #8** |
+| 03 | Public site without prices; SEO; embed framing | **Merged #3** |
+| 06 | Care guide, support tickets, notify seed, mailing UX | **Merged #6** |
+| 02 | Sign-up/ABN, shop, quotes, register, deep links | **Merged #2** |
+| 07 | Agent apply + leads (v3.0); **no v3.1 tables** | **Merged #7** |
+| 05 | Console read-only + protocol lab (TS) | **Merged #5 TS** — Rust/`cargo`/SPH/signing still open |
 
-**Exit (1A pilot readiness):** 5–10 customers + 2–3 agents can sign in, browse, request reviewed quotes, register printers, staff can approve — on staging with demo Xero / test Stripe.
+**Exit (1A pilot readiness):** still requires staging + demo Xero / test Stripe + CI unlock. Coordination branch is buildable locally (`typecheck`/`test`/web build).
 
 ---
 

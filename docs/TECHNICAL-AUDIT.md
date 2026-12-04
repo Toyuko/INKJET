@@ -1,11 +1,11 @@
 # Technical audit — INKJETPRINT platform
 
-**Date:** 4 December 2026 (updated after PROMPT 01 Phase 1 bootstrap)  
+**Date:** 4 December 2026 (updated after PROMPT 11 controlled merges)  
 **Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
 **Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
-**Auditor role:** PROMPT 00 — Master Architect / Technical Lead · PROMPT 01 bootstrap executed  
+**Auditor role:** PROMPT 00–11 — Master Architect / Integration Manager  
 
-**Verdict:** Phase 1 bootstrap is **complete** on the development host: dependencies installed, first Drizzle migration + seed applied, typecheck green, package tests green, web production build green, API `/health` green via `tsx`. Do **not** rebuild. Next: Agents 01/04/09 security hardening, then v3.1 agent features (§14.7–14.13).
+**Verdict:** Phase 1 bootstrap **complete**. Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-00` with local typecheck/test/web-build validation. GitHub Actions remain **billing-locked** (do not claim CI green). High-risk security batch from audit §4 addressed in code on the coordination branch. Desktop Rust/`cargo`/SPH/signing still incomplete. v3.1 §14.7–14.13 remains Phase 5.
 
 ---
 
@@ -78,24 +78,26 @@ Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **witho
 
 ## 4. Broken / high-risk (must harden before pilot)
 
-Confirmed in deep monorepo code audit (4 Dec 2026) — treat as **Blocked** until fixed and tested:
+Deep audit (4 Dec 2026). **PROMPT 11 status** on coordination branch:
 
-| Risk | Owner | Severity | Notes |
+| Risk | Owner | Severity | Status after PROMPT 11 |
 |---|---|---|---|
-| Quote accept race / no Stripe idempotency key | 01 / 04 | High | Concurrent accept can create two orders and two off-session charges |
-| Quote decline: no status check, weak auth, voucher reuse | 01 / 04 | High | Any business member can decline accepted/paid quotes; vouchers released |
-| `GET /v1/admin/settings/:key` without `requireAdmin` | 01 / 08 | High | Any staff can read `xero_tokens` (refresh/access) from settings |
-| Xero OAuth callback: no `state` verification | 01 / 04 | High | CSRF can connect attacker’s Xero org to a logged-in admin |
-| Mailing-list re-subscribe skips double opt-in | 01 / 06 | High | Confirmed+unsubscribed email reactivated with no confirm click (Spam Act) |
-| Preloaded printer claim before approval | 01 / 05 | High | `businessId` written before staff approval → serial squatting |
-| Rate limits trust client `X-Forwarded-For` | 01 | Medium | ABN / mailing-list / enquiry limits bypassable without trusted proxy strip |
-| No DB migrations | 01 | ~~High~~ → mitigated | First migration generated + applied locally; **commit `packages/db/drizzle/`** and keep Agent 01 as sole migration owner |
-| Price-leak / permission tests not executed | 09 | High | 35 package unit tests only; **zero** API/web/mobile/desktop tests |
-| 2FA available but never enforced for staff/admin | 01 | Medium | Comment promises 2FA; `twoFactorEnabled` never required |
-| `staffAreas` recorded but not enforced on admin routes | 01 / 08 | Medium | Any staff hits full admin API |
-| Console authorize ticket advisory only | 05 | Medium | Ticket not stored/verified; well-behaved client assumed |
-| Dead mobile deep links (`chat`, `s/`, `r/`, `reset`, `software`) | 02 | Medium | Push/share emit routes that do not exist |
-| Public ABR failure modes | 01 | Low | Missing GUID → 500 |
+| Quote accept race / no Stripe idempotency key | 01 / 04 | High | **Fixed in code** (atomic accept + `idempotencyKey`) — needs staging concurrency proof |
+| Quote decline: no status check, weak auth, voucher reuse | 01 / 04 | High | **Fixed in code** (`requireCan` + open-status + atomic decline) |
+| `GET /v1/admin/settings/:key` without `requireAdmin` | 01 / 08 | High | **Fixed in code** (`isAdminSecretSetting` + `requireAdmin`) |
+| Xero OAuth callback: no `state` verification | 01 / 04 | High | **Fixed in code** (persist + verify `xero_oauth_state`) |
+| Mailing-list re-subscribe skips double opt-in | 01 / 06 | High | **Fixed in code** (clear `confirmedAt` + re-DOI) + UX |
+| Preloaded printer claim before approval | 01 / 05 | High | **Fixed in code** + migration `0001` (`warranty_registrations.business_id`) |
+| Rate limits trust client `X-Forwarded-For` | 01 | Medium | **Fixed in code** (`clientIpFromHeaders` / `TRUST_PROXY`) |
+| No DB migrations | 01 | Mitigated | `0000` + `0001` on coordination; Agent 01 sole migration owner |
+| Price-leak / permission tests not executed | 09 | High → Medium | Harness merged; static cases green; **live HTTP skipped** until `IJP_API_BASE_URL` |
+| 2FA available but never enforced for staff/admin | 01 | Medium | **Still open** |
+| `staffAreas` recorded but not enforced on admin routes | 01 / 08 | Medium | **Still open** |
+| Console authorize ticket advisory only | 05 | Medium | **Still open** |
+| Dead mobile deep links (`chat`, `s/`, `r/`, `reset`, `software`) | 02 | Medium | **Routes added** in #2 — device smoke still open |
+| Public ABR failure modes | 01 | Low | **Still open** |
+| GitHub Actions billing lock | 09 | Ops | Jobs do not start — **not** a code failure |
+| Desktop Rust / Soft AP / SPH / signing | 05 / 09 | Release | TS console merged; **native desktop incomplete** |
 
 ---
 

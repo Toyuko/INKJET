@@ -1,11 +1,11 @@
 # Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 10 central integration review)  
+**Updated:** 4 December 2026 (PROMPT 11 controlled merges into coordination branch)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`
 
-Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 security fixes land in **PR #1** (Awaiting integration — merge first). v3.1 agent features (§14.7–14.13) remain **Not started** / Phase 5. All nine PRs reviewed; **do not merge without coordinator approval**.
+Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-00` (local validation; GitHub Actions still billing-locked). v3.1 agent features (§14.7–14.13) remain **Not started** / Phase 5. Desktop Rust/signing still incomplete.
 
 ---
 
@@ -27,13 +27,13 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 |---|---|---|---|---|---|---|---|---|
 | Better Auth (email, verify, 2FA, Expo, bearer) | 04 | 01 | Testing | SMTP | auth tables | `/api/auth/*` | auth flows | SMTP credentials |
 | RBAC `loadActor` / `requireCan` | 04 | 01 | Testing | — | members/staff | all `/v1` | permission suite | Harden decline/accept paths |
-| Quote accept idempotency | 05–06 | 01/04 | Awaiting integration | PR #1 (+ #4 rebase) | quotes/orders | accept + Stripe | security.test + concurrency | Atomic accept + `idempotencyKey` in #1; merge #4 carefully |
-| Quote decline state + `requireCan` | 05 | 01/04 | Awaiting integration | PR #1 | quotes/vouchers | decline | permission tests | Fixed in #1 (`requireCan` + open-status guard) |
-| Admin settings secret lock-down | 20 | 01/08 | Awaiting integration | PR #1 | settings | admin settings | staff-vs-admin | `requireAdmin` on secret keys in #1 |
-| Xero OAuth `state` CSRF fix | 05.6 | 01/04 | Awaiting integration | PR #1 | settings | xero callback | OAuth test | State stored + verified in #1 |
-| Mailing-list re-opt-in fix | 13.4 | 01/06 | Awaiting integration | PR #1 (+ #6 UX) | mailing_list | growth subscribe | Spam Act test | Re-DOI in #1; UX in #6 |
-| Trusted-proxy IP for rate limits | 20 | 01 | Awaiting integration | PR #1 | — | public/growth | bypass test | Trusted-proxy IP helpers in #1 |
-| Printer claim before approval | 09 | 01/05 | Awaiting integration | PR #1 (`0001`) | equipment | register/claim | squat test | Deferred `businessId` + migration `0001` |
+| Quote accept idempotency | 05–06 | 01/04 | Testing | Merged #1+#4 | quotes/orders | accept + Stripe | security.test + pack | Atomic accept + `idempotencyKey` on coordination |
+| Quote decline state + `requireCan` | 05 | 01/04 | Testing | Merged #1 | quotes/vouchers | decline | permission tests | `requireCan` + open-status guard |
+| Admin settings secret lock-down | 20 | 01/08 | Testing | Merged #1 | settings | admin settings | staff-vs-admin | `requireAdmin` on secret keys |
+| Xero OAuth `state` CSRF fix | 05.6 | 01/04 | Testing | Merged #1+#4 | settings | xero callback | OAuth test | State stored + verified; DEMO readiness helpers |
+| Mailing-list re-opt-in fix | 13.4 | 01/06 | Testing | Merged #1+#6 | mailing_list | growth subscribe | Spam Act test | Re-DOI API + UX |
+| Trusted-proxy IP for rate limits | 20 | 01 | Testing | Merged #1 | — | public/growth | bypass test | Trusted-proxy IP helpers |
+| Printer claim before approval | 09 | 01/05 | Testing | Merged #1 (`0001` applied) | equipment | register/claim | squat test | Deferred `businessId` + migration `0001` |
 | Enforce staff/admin 2FA | 20 | 01 | Not started | Auth | two_factor | auth gates | auth tests | Available but not required |
 | Enforce or remove `staffAreas` | 15 | 01/08 | Not started | — | staff | admin middleware | area tests | Areas unused |
 | OpenAPI documentation | 18 | 01 | Not started | Routes stable | — | OpenAPI | contract tests | — |
@@ -48,7 +48,7 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Five-tab navigation + auth | 07 | 02 | Testing | Auth API | — | account | device | Dev build |
-| Fix dead deep-link routes | 13 | 02 | Awaiting integration | PR #2 | — | mobile routes | link audit | Routes added in #2 — device smoke still open |
+| Fix dead deep-link routes | 13 | 02 | Testing | Merged #2 | — | mobile routes | link audit | Routes added — device smoke still open |
 | Home / shop / product (no client prices) | 07.1–07.2 | 02 | Testing | Catalogue API | — | public/prices | UI | Assets upload |
 | Quotes / RFQ / trial / trade-in | 07.3–07.6 | 02 | Testing | Sales API | — | sales | e2e | Stripe sheet |
 | My Printers + register | 07.5, 09 | 02 | Testing | Printers API | equipment | printers | device | Camera |
@@ -118,8 +118,8 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Apply / dashboard / leads / commissions (v3.0) | 14.1–14.5 | 07 | Awaiting integration | PR #7 | agent_* | agents | e2e | v3.0 only — no new schema |
-| Website kit attribution | 14.6 | 07/03 | Awaiting integration | PR #7 | leads/links | growth/embed | e2e | — |
+| Apply / dashboard / leads / commissions (v3.0) | 14.1–14.5 | 07 | Testing | Merged #7 | agent_* | agents | e2e | v3.0 only — no new schema |
+| Website kit attribution | 14.6 | 07/03 | Testing | Merged #7 | leads/links | growth/embed | e2e | — |
 | Allocated companies | 14.7 | 07 | Not started | Schema (**Phase 5**) | allocations | agents/admin | e2e | Decisions 58–61, 72 — **do not mark complete** |
 | Consumables credit | 14.7 | 07/04 | Not started | Paid invoices | commission_entries | workers | financial | Rate (58) |
 | Consumables discount requests | 14.8 | 07/04 | Not started | Allocations | discount_requests | agents/admin | e2e | Admin-only (67) |
@@ -134,8 +134,8 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Admin dashboard (real metrics) | 15 | 08 | Awaiting integration | PR #8 | many | admin reports | UI | Live counts in #8 — no hardcoded demos |
-| Approvals inbox | 15 | 08 | Awaiting integration | PR #8 | various | admin approvals | e2e | Allocations/pins/campaigns/payouts still Phase 5 |
+| Admin dashboard (real metrics) | 15 | 08 | Testing | Merged #8 | many | admin reports | UI | Live counts — no hardcoded demos |
+| Approvals inbox | 15 | 08 | Testing | Merged #8 | various | admin approvals | e2e | Allocations/pins/campaigns/payouts still Phase 5 |
 | Quotes / customers / catalogue / pricing | 15 | 08 | Testing | — | — | admin | e2e | Do-not-quote banner |
 | Fleet / installed base | 09.8, 15 | 08 | Testing | Share status | equipment/gateways | admin | UI | Opt-in only |
 | Support / rewards / mailing list admin | 15 | 08 | Testing | — | — | admin | UI | — |
@@ -149,9 +149,9 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Shared + protocol unit tests | — | 09 | Completed | Install | — | — | `pnpm test` 35/35 | — |
-| Permission + price-leak suite | 20, Stage 1 | 09 | Awaiting integration | PR #9 | — | public/prices | harness (live HTTP skipped) | Needs `IJP_API_BASE_URL` for live cases |
+| Permission + price-leak suite | 20, Stage 1 | 09 | Testing | Merged #9 | — | public/prices | harness (live HTTP skipped) | Needs `IJP_API_BASE_URL` for live cases |
 | Financial tests (GST, vouchers, commission, credits) | 05, 12, 14 | 09 | Not started | Demo Xero | — | sales | automated | Keys |
-| Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Awaiting integration | PR #9 (+ #1) | — | — | static + skipped live | Flip `IJP_AGENT01_SECURITY_BATCH=1` after #1; Area Map still Phase 5 |
+| Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Testing | Merged #9 (+ #1) | — | — | static pack ON by default | Area Map still Phase 5; live HTTP skipped |
 | E2E mobile/web/desktop smoke | Stage 1 | 09 | Not started | Builds | — | — | e2e | Devices |
 | CI/CD + staging/prod + backups | 18, 20 | 09 | Blocked | PR #9 workflow | — | — | Actions | **GitHub billing lock** — jobs never start |
 | Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
@@ -163,22 +163,23 @@ Legend: Stage 1A code is **written**; runtime bootstrap proven locally. Phase 2 
 | Bucket | Count (approx.) |
 |---|---|
 | Completed | PROMPT 00 docs/sync + **PROMPT 01 Phase 1 bootstrap** (install, migrate, seed, typecheck, package tests, web build, `/health`) |
-| Awaiting integration | **PRs #1–#9** (PROMPT 10 reviewed; merge sequence approved pending) |
-| Testing (code written, runtime partially proven) | Majority of Stage 1A/3.0 feature surfaces on agent branches |
+| Merged (coordination) | **PRs #1–#9** via PROMPT 11 into `cursor/master-architecture-prompt-00` |
+| Testing (runtime proof remaining) | Security batch + Stage 1A surfaces — need staging/live HTTP when CI/billing unlocks |
 | Blocked | **GitHub Actions billing lock**; Xero DEMO / Stripe test credentials empty; Rust/`cargo` absent; API production `tsc` emit |
 | Not started | All v3.1 §14.7–14.13 (Phase 5); orders admin UX; OpenAPI; signing; financial E2E; Stage 1 acceptance |
 
-### PROMPT 10 integration review log (4 Dec 2026)
+### PROMPT 11 merge execution log (4 Dec 2026)
 
 | Check | Result |
 |---|---|
-| PRs #1–#9 open, targeting `cursor/master-architecture-prompt-00` | Yes — each 2 commits ahead / 10 behind |
-| Merge conflicts vs base | **Tracker doc only** (`AGENT-INTEGRATION-TRACKER.md`) |
-| Hard code conflicts across PRs | `#1↔#4` sales/stripe/admin; `#3↔#6` web account page |
-| Local typecheck/tests (worktrees) | 01 security 5/5; 02/03/06/07/08 typecheck OK; 04 shared 25; 05 protocol 13/13; 09 typecheck 8/8 + harness (9 skips) |
-| GitHub Actions | Billing lock — jobs not started |
-| Agent 07 v3.1 | Correctly **Not started** / Phase 5; no db schema in #7 |
-| Auto-merge | **Deferred** — awaiting explicit approval |
+| Merge target | `cursor/master-architecture-prompt-00` (not `main`) |
+| Sequence | #1 → #4 → #9 → #8 → #3 → #6 → #2 → #7 → #5 |
+| Conflicts resolved | `#1↔#4` sales/stripe/admin; `#3↔#6` account page; trackers kept coordinator-canonical |
+| Migration `0001` | Applied on local Docker PG (`warranty_registrations.business_id`) |
+| Local gate | `pnpm typecheck` 8/8; `pnpm test` pass (18 API + shared/protocol; 5 live HTTP skipped); web build OK |
+| GitHub Actions | **Still billing-locked** — CI not claimed green |
+| Agent 05 | TS/protocol merged; desktop **not complete** (no cargo/SPH/signing) |
+| Agent 07 v3.1 | Remains **Not started** / Phase 5 |
 
 ### Phase 1 validation log (4 Dec 2026)
 

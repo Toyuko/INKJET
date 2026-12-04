@@ -41,6 +41,7 @@ jobs:
       - name: Test
         run: pnpm test
         env:
-          # Live API / Agent 01 security-batch cases stay skipped in CI until staging harness exists.
+          # Live API cases stay skipped until staging harness exists.
+          # Agent 01 Phase 2 security batch is merged — enable positive security-pack assertions.
           IJP_API_BASE_URL: ""
-          IJP_AGENT01_SECURITY_BATCH: "0"
+          IJP_AGENT01_SECURITY_BATCH: "1"
