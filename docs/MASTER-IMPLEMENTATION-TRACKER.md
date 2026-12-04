@@ -77,13 +77,14 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Pricing engine | 05.3 | 04 | Testing | Price tables | catalogue price_* | `/prices` | unit (shared) | Demo company |
-| Quote workflow + follow-ups | 05, 05.7 | 04 | Testing | Xero worker | quotes | sales | integration | Xero demo |
+| Quote workflow + follow-ups | 05, 05.7 | 04 | In progress | Xero worker | quotes | sales | shared commerce tests | Xero demo creds |
 | RFQ / PO attach | 05.4–05.5 | 04 | Testing | Storage/Xero | rfqs/quotes | sales | integration | — |
-| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | Testing | Xero app | settings + ids | integrations | webhook tests | Demo only |
-| Stripe saved cards / BECS / webhooks | 06 | 04 | Testing | Stripe test | payment_methods | payments | webhook tests | Test keys |
+| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | In progress | Xero app | settings + ids | integrations | payload + readiness helpers | DEMO OAuth tokens empty |
+| Stripe saved cards / BECS / webhooks | 06 | 04 | In progress | Stripe test | payment_methods | payments | readiness + idempotency opt | Test keys empty |
 | Orders list + dispatch/tracking | 15 | 04/08 | Not started | Orders | orders fields | GET orders / admin | e2e | Missing UX |
 | Consumables discount block + v3.1 exceptions | 12, 14.8, 14.11 | 04 | Not started | Allocations | contract_prices | pricing | financial tests | v3.1 schema |
-| Area-check before quote | 05.2, 14.12 | 04/07 | Not started | Area service | — | sales | tests | 01/07 |
+| Area-check before quote | 05.2, 14.12 | 04/07 | In progress | Area service | — | sales hook via `areaCheckStub` | stub unit tests | 01/07 schema — stub only |
+| Price-privacy helpers for 09 | 04.1, 20 | 04/09 | In progress | — | — | shared `pricePrivacy` | `findPriceLeaks` / `assertNoPriceLeak` | 09 to wire API suites |
 
 ---
 

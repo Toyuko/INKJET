@@ -52,7 +52,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **01** | Security batch: quote accept/decline idempotency; admin settings `requireAdmin`; Xero OAuth `state`; mailing-list re-opt-in; trusted-proxy IP; printer claim squat; RBAC hardening | — | All listed Blocked rows in master tracker | — | Touches sales/growth/printers — coordinate 04/05/06/08 | typecheck + targeted API tests | — |
 | **02** | Sign-up/ABN, shop browse, quote request, printer register UI; dead deep-link routes | — | Device/dev build; Stripe sheet later | 01 APIs; 05 console native; 06 content | Avoid `printer-net` unless with 05 | `pnpm --filter @ijp/mobile typecheck` | — |
 | **03** | Public site no prices; SEO; embed framing; account portal polish | — | Content; lighthouse | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + scrape checks with 09 | — |
-| **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | — | Demo Xero credentials; Stripe test keys | 01 for accept/decline atomicity | Shared `sales.ts` / pricing — sync with 01 | financial + leak tests | — |
+| **04** | Quote **review** path; Xero **demo** drafts; Stripe test-mode wiring; price-leak helpers for 09 | Review routing + Xero DRAFT/SENT readiness + `pricePrivacy`/`areaCheck` stubs + Stripe idempotency opt | Demo Xero OAuth tokens; Stripe `sk_test_` keys | 01 for accept/decline atomicity (status race) | **Overlap with 01:** `sales.ts` accept now passes `idempotencyKey` only — 01 still owns atomic status/decline. Also lightly touched `admin.ts` integrations readiness. Prefer 01 rebase if conflict. | shared commerce tests + typecheck | — |
 | **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
@@ -76,8 +76,8 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
 | 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | Launch approval | Queued |
-| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Queued |
-| 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
+| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths — use `@ijp/shared` `assertNoPriceLeak` / `PRICE_LEAK_KEYS` | Queued (helpers shipped by 04) |
+| 3 | Quote review + Xero demo | 04 | DEMO credentials + OAuth connect | In progress (code paths ready) |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | Can parallel |
 | 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | Soft parallel |
 | 6 | Support/care/notify | 06 | 01 mailing-list fix for re-opt-in | Soft parallel |

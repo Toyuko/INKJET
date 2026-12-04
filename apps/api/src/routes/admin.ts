@@ -15,7 +15,8 @@ import { enqueue } from "../lib/queue";
 import { presignUpload, signedGet } from "../lib/storage";
 import { audit, bad, getSetting, notFound, token } from "../lib/util";
 import { putObject, qrSheet } from "../services/documents";
-import { xeroConnectUrl } from "../services/xero";
+import { stripeReadiness } from "../services/stripe";
+import { xeroConnectUrl, xeroDemoReadiness } from "../services/xero";
 
 export const adminRoutes = new Hono<AppEnv>();
 
@@ -488,10 +489,19 @@ adminRoutes.get("/audit", async (c) => {
 
 adminRoutes.get("/integrations", async (c) => {
   requireAdmin(c.get("actor"));
-  const xero = await getSetting<{ expires_at: number } | null>("xero_tokens", null);
+  const xero = await xeroDemoReadiness();
+  const stripe = stripeReadiness();
   return c.json({
-    xero: { connected: Boolean(xero), connectUrl: xeroConnectUrl(token(12)) },
-    stripe: { configured: Boolean(env.STRIPE_SECRET_KEY) },
+    xero: {
+      connected: xero.tokensPresent,
+      connectUrl: xeroConnectUrl(token(12)),
+      demo: xero,
+    },
+    stripe: {
+      configured: stripe.configured,
+      testMode: stripe.testMode,
+      readiness: stripe,
+    },
     abn: { configured: Boolean(env.ABR_GUID) },
     youtube: { configured: Boolean(env.YOUTUBE_API_KEY && env.YOUTUBE_CHANNEL_ID) },
     push: { configured: Boolean(env.EXPO_ACCESS_TOKEN) },

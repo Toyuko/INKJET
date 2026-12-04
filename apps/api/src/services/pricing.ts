@@ -4,7 +4,7 @@
  */
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import {
-  buildQuote, canRedeemLoyalty, freightFor, priceViewFor, quoteRoute, resolveUnitPrice, DEFAULT_REWARD_SETTINGS,
+  areaCheckStub, buildQuote, canRedeemLoyalty, freightFor, priceViewFor, quoteRoute, resolveQuoteRoute, resolveUnitPrice, DEFAULT_REWARD_SETTINGS,
   type BuiltQuote, type PriceResponse, type ProductKind, type QuoteLineInput, type RewardSettings, type Voucher, type VoucherType,
 } from "@ijp/shared";
 import { db, t } from "../db";
@@ -131,6 +131,16 @@ export async function priceQuote(i: PriceQuoteInput): Promise<PricedQuote> {
 
   const built = missingPrice ? null : buildQuote({ lines: lineInputs, vouchers, tradeIn, referralCreditCents: credit, referralCreditIds: creditIds, freightCents: freight, gstRate: i.isExport ? 0 : 0.1 });
 
+  // v3.1 area-check gate (stub until Agents 01/07 ship area_checks + allocations). Keep this call site.
+  const area = areaCheckStub({
+    source: i.source === "get_my_price" ? "get_my_price" : "quote",
+    businessId: i.businessId,
+    postcode: i.postcode,
+    lineKinds: lineInputs.map((l) => l.kind),
+  });
+  if (!area.proceed) bad("This request needs an INKJETPRINT agent check before we can quote. We'll be in touch.");
+  if (area.forceReview) reasons.push(...(area.reasons.length ? area.reasons : ["Area check requires staff review"]));
+
   const [{ n } = { n: 0 }] = await db.select({ n: sql<number>`count(*)::int` }).from(t.quotes).where(eq(t.quotes.businessId, i.businessId));
   const rewards = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
   const r = quoteRoute({
@@ -144,7 +154,9 @@ export async function priceQuote(i: PriceQuoteInput): Promise<PricedQuote> {
     isExport: Boolean(i.isExport),
     autoLimitCents: rewards.autoQuoteLimitCents,
     source: i.source,
+    flagged: area.forceReview,
   });
-  const all = [...new Set([...r.reasons, ...reasons])];
-  return { built, route: all.length ? "review" : "auto", reasons: all, lineInputs };
+  // Auto is only allowed when the pure router and every staff reason are empty.
+  const routed = resolveQuoteRoute(r, reasons);
+  return { built, route: routed.route, reasons: routed.reasons, lineInputs };
 }
