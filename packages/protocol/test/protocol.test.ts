@@ -33,7 +33,8 @@ test("decodes the section 1.2 TCP alarm reply", () => {
 test("UDP checksum is verified", () => {
   const good = encode(CMD.GET_IP, undefined, { transport: "udp" });
   const bad = good.slice();
-  bad[bad.length - 1] ^= 0xff;
+  const last = bad.length - 1;
+  bad[last] = (bad[last] ?? 0) ^ 0xff;
   assert.throws(() => decode(bad, "udp"), /Checksum/);
 });
 

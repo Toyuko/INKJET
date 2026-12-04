@@ -22,8 +22,8 @@ export const setBusinessId = (id: string | null) => {
 
 export const api = createClient({
   baseUrl: API_URL,
-  headers: (): Record<string, string> => {
-    const cookie = authClient.getCookie();
+  headers: async (): Promise<Record<string, string>> => {
+    const cookie = await authClient.getCookie();
     return cookie ? { cookie } : {};
   },
   businessId: () => currentBusinessId,

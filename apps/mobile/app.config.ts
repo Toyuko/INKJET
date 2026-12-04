@@ -15,7 +15,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
   backgroundColor: "#FFFFFF",
-  splash: { image: "./assets/splash.png", resizeMode: "contain", backgroundColor: "#141414" },
   ios: {
     bundleIdentifier: "au.com.inkjetprint.app",
     supportsTablet: true,
@@ -60,6 +59,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     "expo-router",
     "expo-secure-store",
+    ["expo-splash-screen", { image: "./assets/splash.png", resizeMode: "contain", backgroundColor: "#141414" }],
     ["expo-camera", { cameraPermission: "Scan printer QR tags and Wi-Fi dongle labels." }],
     ["expo-image-picker", { photosPermission: "Attach photos and videos of your printer and test prints." }],
     ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#78BE20" }],

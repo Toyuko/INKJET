@@ -15,16 +15,17 @@ Timeline weeks are relative to bootstrap day 0 (after docs landed). Commercial c
 
 ---
 
-## Phase 1 — Bootstrap · Week 0–1 · Owners 01 + 09
+## Phase 1 — Bootstrap · Week 0–1 · Owners 01 + 09 · **Done (PROMPT 01)**
 
-1. `pnpm install` (Node 26, pnpm 10)  
-2. `npx expo install --fix` in `apps/mobile`  
-3. `pnpm db:up` → `db:generate` → `db:migrate` → `db:seed`  
-4. `pnpm typecheck` + `pnpm test`  
-5. `cargo check` in `apps/desktop/src-tauri`  
-6. Capture version-drift fixes in tracker  
+1. `pnpm install` (Node 26.12.1, pnpm 10.18.0) — **done**  
+2. `npx expo install --fix` in `apps/mobile` — **done** (SDK 58 package alignment; splash via `expo-splash-screen`)  
+3. `pnpm db:up` → `db:generate` → `db:migrate` → `db:seed` — **done** (host Postgres conflict → compose port **5433**; MinIO Hub image gone → `pgsty/silo`)  
+4. `pnpm typecheck` + `pnpm test` — **done** (8/8 typecheck; 35 package tests)  
+5. `cargo check` in `apps/desktop/src-tauri` — **blocked** (Rust not installed on bootstrap host)  
+6. Version-drift / bootstrap fixes recorded in tracker + technical audit — **done**  
 
-**Exit:** API `/health` green locally; migrations applied; shared/protocol tests pass.
+**Exit (met):** API `/health` green locally; migrations applied; shared/protocol tests pass.  
+**Carry to Phase 2 / Agent 01–09:** API production `tsc` emit, Rust desktop check, dependency audit upgrades (drizzle ≥0.45.2 for better-auth peer + GHSA), high-risk security batch.
 
 ---
 

@@ -66,7 +66,7 @@ export default function PricingPage() {
                 {rows.map((r: any, i: number) => (
                   <tr key={i}>
                     {cols.map((c) => <td key={c} className="small">{r[c] == null ? "—" : Array.isArray(r[c]) ? r[c].join(", ") : String(r[c])}</td>)}
-                    {tab[0] === "contracts" && <><td className="small">{q.data!.contracts[i].biz}</td><td className="small">{q.data!.contracts[i].product}</td></>}
+                    {tab[0] === "contracts" && <><td className="small">{q.data?.contracts?.[i]?.biz ?? "—"}</td><td className="small">{q.data?.contracts?.[i]?.product ?? "—"}</td></>}
                   </tr>
                 ))}
               </tbody>

@@ -45,11 +45,11 @@ You need: Node.js 26, pnpm 10, Docker Desktop, Rust 1.90+ (for the desktop app),
 
 ```bash
 pnpm install
-cp .env.example .env            # then fill in BETTER_AUTH_SECRET and DATA_KEY at least
-pnpm db:up                      # Postgres 16, Valkey, MinIO (S3), Mailpit (email) in Docker
+cp .env.example .env            # then fill in BETTER_AUTH_SECRET and DATA_KEY at least (no inline comments on values)
+pnpm db:up                      # Postgres 16 (host :5433), Valkey, S3-compatible storage (pgsty/silo), Mailpit in Docker
 pnpm db:generate && pnpm db:migrate
-pnpm db:seed                    # 55 products, 41+ notification templates, documents, videos, spare parts, error codes
-pnpm assets:upload              # uploads the pack folders 03–07 (PACK_DIR in .env) to MinIO
+pnpm db:seed                    # 55 products, 50 notification templates, documents, videos, spare parts, error codes
+pnpm assets:upload              # uploads the pack folders 03–07 (PACK_DIR in .env) to local S3
 
 pnpm dev:api                    # http://localhost:8787  (health: /health)
 pnpm dev:worker                 # BullMQ workers + scheduled jobs

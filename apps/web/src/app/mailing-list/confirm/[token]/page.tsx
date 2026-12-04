@@ -10,14 +10,14 @@ export default function MailingListConfirm({ params }: { params: Promise<{ token
   useEffect(() => {
     api.mailingList
       .confirm(token)
-      .then((r) => setState({ ok: true, text: "confirm" === "confirm" ? `${r.email} is on the list. Thanks!` : `${r.email} won't get any more marketing emails. Order and account emails still come through.` }))
+      .then((r) => setState({ ok: true, text: `${r.email} is on the list. Thanks!` }))
       .catch((e: Error) => setState({ ok: false, text: e.message }));
   }, [token]);
   return (
     <div className="narrow">
       <div className="card">
         <div className="logo" style={{ color: "var(--black)" }}>INKJET<span>PRINT</span></div>
-        <h1 style={{ fontSize: 22 }}>{"confirm" === "confirm" ? "Email updates" : "Unsubscribe"}</h1>
+        <h1 style={{ fontSize: 22 }}>Email updates</h1>
         <p className={state && !state.ok ? "err" : undefined}>{state?.text ?? "One moment…"}</p>
         <Link className="btn" href="/">INKJETPRINT app</Link>
       </div>

@@ -1,10 +1,10 @@
 # Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 00 seed)  
+**Updated:** 4 December 2026 (PROMPT 01 Phase 1 bootstrap)  
 **Spec:** v3.1
 
-Legend for current seed: most Stage 1A code is **written but unproven** → status **Testing** blocked on bootstrap, or **In progress** where known gaps exist. v3.1 agent features → **Not started**.
+Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Remaining high-risk API defects stay **Blocked**. v3.1 agent features → **Not started**.
 
 ---
 
@@ -14,9 +14,9 @@ Legend for current seed: most Stage 1A code is **written but unproven** → stat
 |---|---|---|---|---|---|---|---|---|
 | Monorepo sync to GitHub | — | 00 | Completed | — | — | — | — | — |
 | Architecture / ownership / contracts docs | — | 00 | Completed | — | — | — | — | — |
-| `pnpm install` + typecheck | 18 | 01 / 09 | Not started | Sync | — | — | typecheck | Network / version drift |
-| First Drizzle migration + seed | 19 | 01 | Not started | Install | All schema | — | migrate/seed | `db:generate` never run |
-| Local Docker stack (Postgres/Valkey/MinIO/Mailpit) | 18 | 01 / 09 | Not started | Install | — | /health | smoke | Docker Desktop |
+| `pnpm install` + typecheck | 18 | 01 / 09 | Completed | Sync | — | — | typecheck green (8/8) | Peer warnings remain (see audit) |
+| First Drizzle migration + seed | 19 | 01 | Completed | Install | `drizzle/0000_*.sql` + 67 tables | — | migrate/seed green | Commit migration files |
+| Local Docker stack (Postgres/Valkey/MinIO/Mailpit) | 18 | 01 / 09 | Completed | Install | — | `/health` `{"ok":true}` | smoke | Host PG on 5432 → compose uses **5433**; MinIO image → `pgsty/silo` |
 
 ---
 
@@ -147,7 +147,7 @@ Legend for current seed: most Stage 1A code is **written but unproven** → stat
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Shared + protocol unit tests | — | 09 | Testing | Install | — | — | `pnpm test` | Install |
+| Shared + protocol unit tests | — | 09 | Completed | Install | — | — | `pnpm test` 35/35 | — |
 | Permission + price-leak suite | 20, Stage 1 | 09 | Not started | API up | — | public/prices | automated | Bootstrap |
 | Financial tests (GST, vouchers, commission, credits) | 05, 12, 14 | 09 | Not started | Demo Xero | — | sales | automated | Keys |
 | Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Not started | Features | — | — | automated | v3.1 APIs |
@@ -161,9 +161,27 @@ Legend for current seed: most Stage 1A code is **written but unproven** → stat
 
 | Bucket | Count (approx.) |
 |---|---|
-| Completed (PROMPT 00 docs/sync) | Bootstrap docs rows |
-| Testing (code written, runtime unproven) | Majority of Stage 1A/3.0 |
+| Completed | PROMPT 00 docs/sync + **PROMPT 01 Phase 1 bootstrap** (install, migrate, seed, typecheck, package tests, web build, `/health`) |
+| Testing (code written, runtime partially proven) | Majority of Stage 1A/3.0 feature surfaces |
 | Blocked (known defects) | Quote accept/decline; settings/`xero_tokens`; Xero OAuth state; mailing-list re-opt-in; XFF rate limits; printer claim squat |
-| Not started | All v3.1 §14.7–14.13; orders admin; OpenAPI; CI; signing |
+| Not started | All v3.1 §14.7–14.13; orders admin; OpenAPI; CI; signing; API production `tsc` emit; desktop `cargo check` |
+
+### Phase 1 validation log (4 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Node / pnpm | Node **26.12.1**, pnpm **10.18.0** |
+| `pnpm install` | OK (lockfile generated); peer warnings: better-auth↔drizzle-orm, desktop react 19.2 vs 19.3 |
+| Docker stack | Postgres 16, Valkey, Mailpit, MinIO-compatible (`pgsty/silo`) up |
+| `db:generate` / `db:migrate` / `db:seed` | OK — 67 tables; seed 9 categories / 55 products / 48 spare parts / 140 docs / 98 videos / 50 templates |
+| `pnpm typecheck` | OK — 8/8 packages |
+| `pnpm test` | OK — shared 22 + protocol 13 |
+| Lint | No workspace lint scripts defined |
+| `pnpm --filter @ijp/web build` | OK |
+| `pnpm --filter @ijp/api build` | **Fail** — `tsconfig.build.json` NodeNext requires `.js` extensions; packages export raw `.ts` (Agent 01) |
+| API `/health` | OK — `{"ok":true,"version":"3.0.0"}` via `tsx` |
+| `cargo check` | **Not run** — Rust toolchain absent on this host (Agent 05/09) |
+| Secrets in git | None committed; `.env` / `.env.local` gitignored |
+| `pnpm audit --prod` | 25 vulns (5 high) — drizzle-orm &lt;0.45.2, nodemailer, etc. → Agent 01/09 |
 
 Agents must update this file when starting/finishing work or hitting blockers.

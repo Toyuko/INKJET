@@ -15,4 +15,5 @@ apps/desktop/src-tauri/gen/
 .env.*
 !.env.example
 coverage/
+*.tsbuildinfo
 .DS_Store

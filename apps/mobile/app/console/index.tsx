@@ -92,7 +92,7 @@ export default function Console() {
 
   if (q.isLoading) return <Loading />;
   return (
-    <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.md }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} />}>
+    <ScrollView contentContainerStyle={{ padding: S.lg, gap: S.md }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); }} />}>
       <ErrorNote error={q.error ?? error} />
       {(q.data?.gateways ?? []).length ? (
         <Card style={{ backgroundColor: C.dark }}>

@@ -1,10 +1,12 @@
 import { Tabs, router } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, type ColorValue } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { api, authClient } from "@/lib/api";
 import { C } from "@/lib/theme";
 
-const icon = (glyph: string) => ({ color }: { color: string }) => <Text style={{ fontSize: 20, color }}>{glyph}</Text>;
+const icon = (glyph: string) => ({ color }: { color: ColorValue; focused: boolean; size: number }) => (
+  <Text style={{ fontSize: 20, color: typeof color === "string" || typeof color === "number" ? color : C.green }}>{glyph}</Text>
+);
 
 export default function TabsLayout() {
   const session = authClient.useSession();

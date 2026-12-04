@@ -1,11 +1,11 @@
 # Technical audit — INKJETPRINT platform
 
-**Date:** 4 December 2026  
+**Date:** 4 December 2026 (updated after PROMPT 01 Phase 1 bootstrap)  
 **Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
 **Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
-**Auditor role:** PROMPT 00 — Master Architect / Technical Lead  
+**Auditor role:** PROMPT 00 — Master Architect / Technical Lead · PROMPT 01 bootstrap executed  
 
-**Verdict:** The monorepo is a substantial Stage 1 foundation, not a greenfield project. Do not rebuild. First job is bootstrap (install, migrate, typecheck), then harden commerce/auth security, then implement v3.1 agent features (§14.7–14.13) on top of existing agent tables.
+**Verdict:** Phase 1 bootstrap is **complete** on the development host: dependencies installed, first Drizzle migration + seed applied, typecheck green, package tests green, web production build green, API `/health` green via `tsx`. Do **not** rebuild. Next: Agents 01/04/09 security hardening, then v3.1 agent features (§14.7–14.13).
 
 ---
 
@@ -31,7 +31,7 @@ Approximate scale: ~100 TSX, ~87 TS, 8 Rust, native Kotlin/Swift printer-net mod
 |---|---|---|
 | `@ijp/shared` | Written + unit tests | Roles/permissions, pricing order, rewards/loyalty, commission, warranty (7y / 12‑month extension), MAC/IP, NexLink/Xonnect checks, brand phrase bans |
 | `@ijp/protocol` | Written + byte-exact tests | ANSER NexGen V2.3.1 frames, CRC-16/MODBUS, `AnserClient` — needs real SPH validation (decision 39) |
-| `@ijp/db` | Schema + seed written | Auth, core, catalogue, sales, equipment, engage (~70 tables). **No migration files yet** |
+| `@ijp/db` | Schema + seed + **first migration** | Auth, core, catalogue, sales, equipment, engage (**67 tables**). Migration: `packages/db/drizzle/0000_striped_maximus.sql` (applied + seeded on local Docker PG) |
 | `@ijp/api-client` | Written | Typed client for mobile/web/desktop + gateway client |
 
 ### API (`apps/api`)
@@ -60,17 +60,19 @@ Approximate scale: ~100 TSX, ~87 TS, 8 Rust, native Kotlin/Swift printer-net mod
 
 ## 3. Unfinished functionality
 
-Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **without network access to npm/crates**. Nothing installed or run end-to-end.
+Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **without network access to npm/crates**. **PROMPT 01 proved install/migrate/typecheck/test/web-build/API health** on 4 Dec 2026.
 
 | Area | Gap |
 |---|---|
-| Tooling | `pnpm install`, `expo install --fix`, `cargo check`, `pnpm typecheck` not proven |
-| Database | `db:generate` / migrate / seed never run |
+| Tooling | `pnpm install`, `expo install --fix`, `pnpm typecheck`, `pnpm test` **proven**. `cargo check` still blocked (no Rust on bootstrap host). API `tsc` production emit still broken (NodeNext + `.ts` workspace exports) |
+| Database | First migration + seed **proven** on local Docker Postgres (host port **5433**) |
+| Local Docker | MinIO official image removed from Docker Hub → compose uses `pgsty/silo`. Windows host PostgreSQL service occupied 5432 |
 | Integrations | Xero demo, Stripe test, SMTP, ABR GUID, YouTube API, EAS push all need real credentials |
 | Mobile native | `printer-net` needs development build + device testing; iOS multicast entitlement pending |
-| Desktop release | Code signing, notarisation, auto-updater (decision 48) not started |
+| Desktop release | Code signing, notarisation, auto-updater (decision 48) not started; Rust toolchain not installed here |
 | Stripe UI | PaymentSheet wiring unfinished on mobile |
 | Orders UX | Orders created on quote accept; no customer order list API/page; no admin orders/dispatch/tracking screens (§15) |
+| Dependency audit | `pnpm audit --prod`: 5 high (drizzle-orm SQL identifier GHSA; nodemailer). better-auth peer wants drizzle-orm `^0.45.2` — Agent 01 to upgrade carefully |
 
 ---
 
@@ -87,7 +89,7 @@ Confirmed in deep monorepo code audit (4 Dec 2026) — treat as **Blocked** unti
 | Mailing-list re-subscribe skips double opt-in | 01 / 06 | High | Confirmed+unsubscribed email reactivated with no confirm click (Spam Act) |
 | Preloaded printer claim before approval | 01 / 05 | High | `businessId` written before staff approval → serial squatting |
 | Rate limits trust client `X-Forwarded-For` | 01 | Medium | ABN / mailing-list / enquiry limits bypassable without trusted proxy strip |
-| No DB migrations | 01 | High | Schema exists only as TypeScript; runtime sequences outside Drizzle |
+| No DB migrations | 01 | ~~High~~ → mitigated | First migration generated + applied locally; **commit `packages/db/drizzle/`** and keep Agent 01 as sole migration owner |
 | Price-leak / permission tests not executed | 09 | High | 35 package unit tests only; **zero** API/web/mobile/desktop tests |
 | 2FA available but never enforced for staff/admin | 01 | Medium | Comment promises 2FA; `twoFactorEnabled` never required |
 | `staffAreas` recorded but not enforced on admin routes | 01 / 08 | Medium | Any staff hits full admin API |
@@ -173,9 +175,11 @@ APIs required: allocation CRUD/approve, discount request/approve, earnings/payou
 ## 10. Recommended next actions
 
 1. Keep this audit and the coordination docs as the single source for parallel agents.  
-2. Bootstrap the monorepo (install → migrate → seed → typecheck → test).  
+2. ~~Bootstrap the monorepo (install → migrate → seed → typecheck → test).~~ **Done (PROMPT 01).**  
 3. Agents 01/04/09: fix high-risk API issues before pilot traffic.  
-4. Agents 01/07/08: implement v3.1 agent block as Stage 1B after contracts land.  
-5. Do not expand into Stage 2/3 features.
+4. Agent 01: upgrade drizzle-orm (≥0.45.2) + nodemailer for audit/peer alignment; fix API production build strategy (bundler or NodeNext-compatible emit).  
+5. Agent 05/09: install Rust and run `cargo check` for desktop.  
+6. Agents 01/07/08: implement v3.1 agent block as Stage 1B after contracts land.  
+7. Do not expand into Stage 2/3 features.
 
 See also: `PROJECT-ARCHITECTURE.md`, `DEVELOPMENT-OWNERSHIP.md`, `MASTER-IMPLEMENTATION-TRACKER.md`, `IMPLEMENTATION-ROADMAP.md`, `OUTSTANDING-DECISIONS.md`.

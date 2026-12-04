@@ -7,7 +7,8 @@ services:
       POSTGRES_USER: ijp
       POSTGRES_PASSWORD: ijp
       POSTGRES_DB: ijp
-    ports: ["5432:5432"]
+    # Host port 5433 avoids clashing with a local Windows PostgreSQL service on 5432.
+    ports: ["5433:5432"]
     volumes: ["pg:/var/lib/postgresql/data"]
 
   # BullMQ needs Redis-compatible storage. Valkey is the open-source Redis fork.
@@ -18,8 +19,9 @@ services:
     volumes: ["valkey:/data"]
 
   # S3-compatible storage for downloads, firmware, installers, photos and videos.
+  # minio/minio was removed from Docker Hub (2026); pgsty/silo is a drop-in community fork.
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ijp
