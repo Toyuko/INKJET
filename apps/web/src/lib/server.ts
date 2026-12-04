@@ -2,9 +2,13 @@
 import "server-only";
 import { assertNoPublicPrices } from "./price-privacy";
 
-const API_URL = process.env.API_URL ?? "http://localhost:8787";
+const rawApi = (process.env.API_URL ?? "").trim();
+const onVercel = Boolean(process.env.VERCEL);
+const looksLocal = !rawApi || /localhost|127\.0\.0\.1/i.test(rawApi);
+const API_URL = looksLocal ? (onVercel ? "" : rawApi || "http://localhost:8787") : rawApi;
 
 export async function publicGet<T>(path: string, revalidate = 300): Promise<T | null> {
+  if (!API_URL) return null;
   try {
     const res = await fetch(`${API_URL}${path}`, { next: { revalidate }, headers: { accept: "application/json" } });
     if (!res.ok) return null;

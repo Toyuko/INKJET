@@ -3,13 +3,20 @@ import type { NextConfig } from "next";
 /**
  * The browser only ever talks to this site. /v1/* and /api/auth/* are passed through to the API, so
  * Better Auth's session cookie is first-party and there is no CORS to manage.
+ *
+ * On Vercel preview/staging, never rewrite to localhost — that hangs browser fetches.
+ * Set API_URL to a reachable HTTPS API when staging exists.
  */
-const API_URL = process.env.API_URL ?? "http://localhost:8787";
+const rawApi = (process.env.API_URL ?? "").trim();
+const onVercel = Boolean(process.env.VERCEL);
+const looksLocal = !rawApi || /localhost|127\.0\.0\.1/i.test(rawApi);
+const API_URL = looksLocal ? (onVercel ? "" : rawApi || "http://localhost:8787") : rawApi;
 
 const config: NextConfig = {
   transpilePackages: ["@ijp/shared", "@ijp/api-client"],
   poweredByHeader: false,
   async rewrites() {
+    if (!API_URL) return [];
     return [
       { source: "/v1/:path*", destination: `${API_URL}/v1/:path*` },
       { source: "/api/auth/:path*", destination: `${API_URL}/api/auth/:path*` },

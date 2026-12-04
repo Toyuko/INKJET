@@ -24,7 +24,26 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const isAdmin = !!me.data?.staff.isAdmin;
   const counts = useAdmin<Record<string, number>>("/dashboard", isStaff);
 
-  if (me.isLoading) return null;
+  if (me.isLoading) {
+    return (
+      <div className="narrow">
+        <div className="card">
+          <p className="muted" style={{ margin: 0 }}>Checking staff access…</p>
+        </div>
+      </div>
+    );
+  }
+  if (me.isError) {
+    return (
+      <div className="narrow">
+        <div className="card">
+          <h1 style={{ marginTop: 0, fontSize: 22 }}>Admin unavailable</h1>
+          <p>The API is not connected on this preview, or your session could not be verified. Staff tools need a staging API.</p>
+          <Link className="btn" href="/sign-in?next=/admin">Sign in</Link>
+        </div>
+      </div>
+    );
+  }
   if (!isStaff)
     return (
       <div className="narrow">

@@ -55,6 +55,11 @@ export default function Account() {
       <div className="wrap" style={{ padding: "28px 20px 60px" }}>
         <Problem error={me.error} />
         {me.isLoading && <p className="muted">Loading your account…</p>}
+        {me.isError && !(me.error instanceof ApiError && (me.error.status === 401 || me.error.status === 403)) && (
+          <div className="note" style={{ marginBottom: 16 }}>
+            <b>Account services need the API.</b> This Vercel preview is serving the website only. Sign-in and account data will work after a staging API URL is set in <code>API_URL</code>.
+          </div>
+        )}
         <div className="row between" style={{ alignItems: "flex-start", marginBottom: 8 }}>
           <div>
             <h1 style={{ marginTop: 0, marginBottom: 6 }}>{me.data?.business?.name ?? "Your account"}</h1>
