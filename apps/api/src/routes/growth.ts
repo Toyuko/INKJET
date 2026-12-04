@@ -16,6 +16,7 @@ import { requireBusiness, type AppEnv } from "../lib/context";
 import { hit } from "../lib/queue";
 import { notify, staffUserIds } from "../lib/notify";
 import { imageUrl } from "../lib/storage";
+import { clientIp } from "../lib/security";
 import { bad, notFound, token } from "../lib/util";
 import { sendEmail } from "../services/email";
 
@@ -27,15 +28,13 @@ export const MAILING_CONSENT =
 const footer = (unsub: string) =>
   `\n\n—\n${BRAND.legalName} · ABN ${BRAND.abn} · ${BRAND.address}\n${CONTACT.supportPhone} · ${CONTACT.salesEmail}\nUnsubscribe: ${env.WEB_URL}/mailing-list/unsubscribe/${unsub}`;
 
-const ipOf = (c: { req: { header: (n: string) => string | undefined } }) => c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-
 // ---------------------------- Mailing list: public ----------------------------
 
 growthRoutes.post(
   "/mailing-list/subscribe",
   zValidator("json", z.object({ email: z.email(), name: z.string().max(120).optional(), businessName: z.string().max(160).optional(), source: z.enum(["website", "agent_site", "event"]).default("website"), agentCode: z.string().optional(), interests: z.array(z.string()).max(10).default([]), consent: z.literal(true, { error: "Tick the box to say yes to emails." }) })),
   async (c) => {
-    if (!(await hit(`ml:${ipOf(c)}`, 10, 3600))) bad("Too many sign-ups from here. Try again later.");
+    if (!(await hit(`ml:${clientIp(c)}`, 10, 3600))) bad("Too many sign-ups from here. Try again later.");
     const b = c.req.valid("json");
     const email = b.email.trim().toLowerCase();
     const [link] = b.agentCode ? await db.select().from(t.referralLinks).where(eq(t.referralLinks.code, b.agentCode)) : [];
@@ -43,10 +42,22 @@ growthRoutes.post(
     if (existing?.confirmedAt && !existing.unsubscribedAt) return c.json({ ok: true, status: "already_subscribed" });
     const confirm = token(18);
     const unsub = existing?.unsubscribeToken ?? token(18);
+    // Spam Act: re-subscribe of a previously confirmed address must clear confirmation and re-send double opt-in.
     await db
       .insert(t.mailingList)
       .values({ email, name: b.name, businessName: b.businessName, source: b.source, agentBusinessId: link?.ownerBusinessId, interests: b.interests, consentText: MAILING_CONSENT, confirmToken: confirm, unsubscribeToken: unsub })
-      .onConflictDoUpdate({ target: t.mailingList.email, set: { name: b.name, businessName: b.businessName, consentText: MAILING_CONSENT, consentAt: new Date(), confirmToken: confirm, unsubscribedAt: null } });
+      .onConflictDoUpdate({
+        target: t.mailingList.email,
+        set: {
+          name: b.name,
+          businessName: b.businessName,
+          consentText: MAILING_CONSENT,
+          consentAt: new Date(),
+          confirmToken: confirm,
+          confirmedAt: null,
+          unsubscribedAt: null,
+        },
+      });
     await sendEmail({
       to: email,
       subject: "Confirm your INKJETPRINT email updates",
@@ -144,7 +155,7 @@ growthRoutes.post(
     website: z.string().max(0).optional(), // honeypot — bots fill it in
   })),
   async (c) => {
-    if (!(await hit(`enq:${ipOf(c)}`, 5, 3600))) bad("Too many enquiries from here. Call us on 0402 028 140.");
+    if (!(await hit(`enq:${clientIp(c)}`, 5, 3600))) bad("Too many enquiries from here. Call us on 0402 028 140.");
     const b = c.req.valid("json");
     const [l] = await db.select().from(t.referralLinks).where(and(eq(t.referralLinks.code, c.req.param("code")), eq(t.referralLinks.kind, "agent")));
     if (!l) notFound("This enquiry form isn't active.");
