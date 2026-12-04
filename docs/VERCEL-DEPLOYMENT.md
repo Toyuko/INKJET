@@ -1,8 +1,12 @@
 # Vercel deployment (Next.js web + admin)
 
-**Status:** Local production build **green**; preview deploy requires Vercel login + project link. **No production domain**; **no production deploy**.  
+**Status:** Preview **live** on Vercel (PROMPT 14). **No production domain**; **no production deploy**.  
 App: `apps/web` (Next.js 16). Monorepo: pnpm + Turborepo.  
-Preview SEO: `robots.ts` + layout `robots` + `X-Robots-Tag` disallow indexing unless `VERCEL_ENV=production`.
+Vercel project: `toyukos-projects/web` · Root Directory `apps/web` · Node `26.x` · GitHub `Toyuko/INKJET` · Production branch `main`.  
+Stable preview alias (coordination branch):  
+https://web-git-cursor-master-architecture-prompt-00-toyukos-projects.vercel.app  
+Preview SEO: `robots.ts` + layout `robots` + `X-Robots-Tag` disallow indexing unless `VERCEL_ENV=production`.  
+SSO deployment protection **disabled** so the preview URL is shareable (still noindex).
 
 ---
 
