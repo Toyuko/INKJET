@@ -1,16 +1,17 @@
 "use client";
-/** Signed-in customer view on the web: quotes, printers, rewards and gateways. Ordering and team chat live in the app. */
+/** Signed-in customer view on the web: quotes, printers, rewards, care guide, support and mailing list. Ordering and team chat live in the app. */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { CONTACT, deriveStatus, STATUS_LABEL } from "@ijp/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CONTACT, deriveStatus, MAILING_CONSENT, STATUS_LABEL } from "@ijp/shared";
 import { ApiError, api, authClient, setBusinessId } from "@/lib/api";
 import { ago, aud, date, label } from "@/lib/format";
 import { Card, Pill, Problem, Table } from "@/components/ui";
 
 export default function Account() {
   const router = useRouter();
+  const qc = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.me.get() });
 
   useEffect(() => {
@@ -25,11 +26,17 @@ export default function Account() {
 
   const ready = !!me.data?.business?.approved;
   const canSeeMoney = !!me.data?.member && (me.data.member.role === "owner" || me.data.member.role === "purchaser" || me.data.member.role === "distributor" || me.data.member.role === "agent" || me.data.member.settings.pricePermission);
+  const careDue = Boolean(me.data?.member && !me.data.member.careGuideAckAt);
 
   const quotes = useQuery({ queryKey: ["quotes"], queryFn: () => api.quotes.list(), enabled: ready });
   const consoleList = useQuery({ queryKey: ["console"], queryFn: () => api.console.list(), enabled: ready });
   const printers = useQuery({ queryKey: ["printers"], queryFn: () => api.printers.list(), enabled: ready });
   const rewards = useQuery({ queryKey: ["rewards"], queryFn: () => api.rewards.get(), enabled: ready });
+  const mail = useQuery({ queryKey: ["mailing-list"], queryFn: () => api.mailingList.get(), enabled: Boolean(me.data?.user) });
+  const setMail = useMutation({
+    mutationFn: (subscribed: boolean) => api.mailingList.set(subscribed, "website"),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["mailing-list"] }),
+  });
 
   return (
     <div style={{ background: "var(--soft)", minHeight: "100vh" }}>
@@ -37,6 +44,8 @@ export default function Account() {
         <div className="in">
           <Link href="/" className="logo">INKJET<span>PRINT</span></Link>
           <nav>
+            {ready && <Link href="/account/support">Support</Link>}
+            {ready && <Link href="/account/care-guide">Care guide</Link>}
             {me.data?.staff.isStaff && <Link href="/admin">Admin</Link>}
             <a className="hide-sm" href={`tel:${CONTACT.supportPhoneIntl}`}>{CONTACT.supportPhone}</a>
             <button className="btn sm" onClick={async () => (await authClient.signOut(), router.replace("/"))}>Sign out</button>
@@ -74,11 +83,50 @@ export default function Account() {
           <div className="note">Thanks — we're checking your account. You'll get a notification when it's approved. Questions? {CONTACT.supportPhone}</div>
         )}
 
+        {careDue ? (
+          <div className="warn" style={{ marginBottom: 16 }}>
+            <b>Read the Cartridge Care Guide</b>
+            <p style={{ margin: "6px 0 10px" }}>Operators on the line need this before the first cartridge claim. No alcohol on the printhead — ANSER wiper cloths only.</p>
+            <Link className="btn primary" href="/account/care-guide">Open care guide</Link>
+          </div>
+        ) : null}
+
         {ready && (
           <div style={{ display: "grid", gap: 16 }}>
             <div className="note">
               Order ink, request quotes and manage your team in the INKJETPRINT app. This page shows your quotes, registered printers and loyalty progress.
             </div>
+
+            <Card
+              title="Support"
+              right={<Link className="btn sm primary" href="/account/support/new">New request</Link>}
+            >
+              <p className="muted" style={{ marginTop: 0 }}>
+                Report a cartridge or printer problem, or open your tickets. Line stopped? Call {CONTACT.supportPhone}.
+              </p>
+              <div className="row" style={{ gap: 8 }}>
+                <Link className="btn" href="/account/support">My tickets</Link>
+                <Link className="btn" href="/account/care-guide">Care guide</Link>
+              </div>
+            </Card>
+
+            <Card title="Offers and updates">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={mail.data?.subscribed ?? false}
+                  disabled={setMail.isPending || mail.isLoading}
+                  onChange={(e) => setMail.mutate(e.target.checked)}
+                />
+                {mail.data?.consentText ?? MAILING_CONSENT}
+              </label>
+              <p className="small muted" style={{ marginBottom: 0 }}>
+                {mail.data?.pending
+                  ? "Check your email and tap the confirm link before we send offers. Order and support emails always come through."
+                  : "Signed-in users with a verified email are confirmed straight away. Website visitors always get a confirm email (double opt-in)."}
+              </p>
+              <Problem error={setMail.error} />
+            </Card>
 
             <Card title="Quotes" right={<span className="small muted">Accept quotes in the app or from the Xero email.</span>}>
               <Table

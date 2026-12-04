@@ -50,7 +50,7 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <h2>Get special offers by email</h2>
-          <p className="lead">New ANSER products, app-only deals and event invites. No spam, unsubscribe any time.</p>
+          <p className="lead">New ANSER products, app-only deals and event invites. We email a confirm link first (double opt-in). Unsubscribe any time.</p>
           <MailingListForm />
         </div>
       </section>

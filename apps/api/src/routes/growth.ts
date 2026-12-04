@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import { BRAND, CONTACT } from "@ijp/shared";
+import { BRAND, CONTACT, MAILING_CONSENT } from "@ijp/shared";
 import { db, t } from "../db";
 import { env } from "../env";
 import { requireBusiness, type AppEnv } from "../lib/context";
@@ -22,8 +22,7 @@ import { sendEmail } from "../services/email";
 
 export const growthRoutes = new Hono<AppEnv>();
 
-export const MAILING_CONSENT =
-  "Yes, email me INKJETPRINT news, special offers and product updates. I can unsubscribe at any time.";
+export { MAILING_CONSENT };
 
 const footer = (unsub: string) =>
   `\n\n—\n${BRAND.legalName} · ABN ${BRAND.abn} · ${BRAND.address}\n${CONTACT.supportPhone} · ${CONTACT.salesEmail}\nUnsubscribe: ${env.WEB_URL}/mailing-list/unsubscribe/${unsub}`;

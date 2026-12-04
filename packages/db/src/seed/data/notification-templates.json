@@ -5,7 +5,7 @@
   "audience": "Owner",
   "channels": "Push, email",
   "title": "You're in",
-  "text": "Your INKJETPRINT account is approved. Register your printer to activate your 7-year warranty.",
+  "text": "Your INKJETPRINT account is approved. Register your printers in the app to activate their warranty.",
   "stage": "1A"
  },
  {
@@ -367,5 +367,185 @@
   "title": "Low score",
   "text": "{business} scored {score}: {comment}",
   "stage": "2"
+ },
+ {
+  "code": "N042",
+  "event": "Printer serial mismatch",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "Check {printer}",
+  "text": "The serial number read from this printer doesn't match the registered printer. Check the Wi-Fi MAC saved for it.",
+  "stage": "1B"
+ },
+ {
+  "code": "N043",
+  "event": "Site Gateway offline",
+  "audience": "Owner, manager",
+  "channels": "Push, email",
+  "title": "{gateway} is offline",
+  "text": "We haven't heard from the Site Gateway on {pc} since {time}. Check the PC is on and connected.",
+  "stage": "1B"
+ },
+ {
+  "code": "N044",
+  "event": "Site Gateway back online",
+  "audience": "Owner, manager",
+  "channels": "Push",
+  "title": "{gateway} is back online",
+  "text": "Printer status is updating again.",
+  "stage": "1B"
+ },
+ {
+  "code": "N045",
+  "event": "Printer added to the console",
+  "audience": "Owner",
+  "channels": "In-app",
+  "title": "{printer} added",
+  "text": "{user} added {printer} ({mac}) to the Printer Console.",
+  "stage": "1B"
+ },
+ {
+  "code": "N046",
+  "event": "Xonnect link sent",
+  "audience": "Requester",
+  "channels": "Email",
+  "title": "Your Xonnect download",
+  "text": "This PC passed the Xonnect check. Download link (valid 24 hours): {link}. Install manual attached.",
+  "stage": "1B"
+ },
+ {
+  "code": "N047",
+  "event": "12-month warranty extension approved",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "12 months' warranty added",
+  "text": "{model} {serial} is covered again until {date}. Your certificate is on the printer page.",
+  "stage": "1A"
+ },
+ {
+  "code": "N048",
+  "event": "Printer registration not approved",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "Registration not approved",
+  "text": "We couldn't approve {model} {serial}. {reason}",
+  "stage": "1A"
+ },
+ {
+  "code": "N049",
+  "event": "Enquiry from agent's website",
+  "audience": "Agent",
+  "channels": "Push, email",
+  "title": "New enquiry from your website",
+  "text": "{business} sent an enquiry through your INKJETPRINT showcase. We'll confirm the lead in the app.",
+  "stage": "1B"
+ },
+ {
+  "code": "N050",
+  "event": "Extension ending soon",
+  "audience": "Owner",
+  "channels": "Push, email",
+  "title": "Your extra warranty ends soon",
+  "text": "The 12-month warranty extension on {model} {serial} ends on {date}. Ask us about a trade-in on a new SPH.",
+  "stage": "1B"
+ },
+ {
+  "code": "N-NEW-ACCOUNT",
+  "event": "New business sign-up",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "New sign-up: {business}",
+  "text": "Waiting in the approvals inbox.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-REG",
+  "event": "Printer registration needs review",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "{what}",
+  "text": "{business}: {model} {serial}",
+  "stage": "1A"
+ },
+ {
+  "code": "N-RATE",
+  "event": "Unusual quote activity",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "Unusual quote activity",
+  "text": "{business} hit the daily quote limit.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-DECLINE-PRICE",
+  "event": "Quote declined on price",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "Call {business}",
+  "text": "Declined {QU} on price.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-RFQ",
+  "event": "New RFQ upload",
+  "audience": "Staff",
+  "channels": "Push, email",
+  "title": "New RFQ: {category}",
+  "text": "{business} uploaded an RFQ.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-TRIAL",
+  "event": "Trial or trade-in request",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "New {kind}",
+  "text": "{business} — check the approvals inbox.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-DL",
+  "event": "Software download",
+  "audience": "Staff",
+  "channels": "In-app",
+  "title": "Software download",
+  "text": "{business} downloaded {file}.",
+  "stage": "1B"
+ },
+ {
+  "code": "N-FW",
+  "event": "Firmware download",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "Firmware download",
+  "text": "{business} downloaded {family} firmware.",
+  "stage": "1B"
+ },
+ {
+  "code": "N-VIDEO",
+  "event": "Customer video to review",
+  "audience": "Staff",
+  "channels": "Push",
+  "title": "Video to review",
+  "text": "{business} uploaded a video.",
+  "stage": "1A"
+ },
+ {
+  "code": "N-ENQ",
+  "event": "Website enquiry via agent",
+  "audience": "Staff",
+  "channels": "Push, email",
+  "title": "Website enquiry via agent",
+  "text": "{business} — {product}",
+  "stage": "1B"
+ },
+ {
+  "code": "N-AGENT",
+  "event": "New agent application",
+  "audience": "Staff",
+  "channels": "Push, email",
+  "title": "New agent application",
+  "text": "{business} — check the approvals inbox.",
+  "stage": "1A"
  }
 ]

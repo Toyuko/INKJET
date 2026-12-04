@@ -49,6 +49,10 @@ export const WORDING = {
   rewardedVideoDisclosure: "This customer received a discount for sharing this video.",
 } as const;
 
+/** Spam Act 2003 consent line for mailing-list sign-ups (decision 54). Never pre-tick. */
+export const MAILING_CONSENT =
+  "Yes, email me INKJETPRINT news, special offers and product updates. I can unsubscribe at any time.";
+
 /** Words that must never appear next to a cartridge in customer copy (checked in tests and admin). */
 export const FORBIDDEN_CARTRIDGE_PHRASES = [/\b\d+[- ]?(year|month|day)s?\b.{0,20}warrant/i, /warrant.{0,20}\b\d+[- ]?(year|month|day)s?\b/i];
 

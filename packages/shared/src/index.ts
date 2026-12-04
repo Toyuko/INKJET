@@ -1,4 +1,5 @@
 export * from "./brand";
+export * from "./careGuide";
 export * from "./roles";
 export * from "./pricing";
 export * from "./pricePrivacy";

@@ -63,7 +63,7 @@ export default function CareGuide() {
       <Section title="What voids the warranty">
         <Card>{G.voids.map((v) => <P key={v}>✕ {v}</P>)}<P muted small>{G.warrantyLine}</P></Card>
       </Section>
-      <Section title="Cartridge problems and returns"><Card><List items={G.returns} /></Card></Section>
+      <Section title="Cartridge problems and returns"><Card><List items={G.returns} /><P muted small>{G.contactLine}</P></Card></Section>
       <Row style={{ gap: S.sm }}>
         <View style={{ flex: 1 }}><Button title="Error code lookup" kind="outline" onPress={() => router.push("/support/error-lookup")} /></View>
         <View style={{ flex: 1 }}><Button title="Report a problem" kind="outline" onPress={() => router.push("/support/report")} /></View>
