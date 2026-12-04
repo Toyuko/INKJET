@@ -1,6 +1,5 @@
 /** Public product page (share links). No prices, ever — "Sign in for your price". */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { ProductDetail } from "@ijp/shared";
 import { WORDING } from "@ijp/shared";
@@ -26,7 +25,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const p = await publicGet<ProductDetail>(`/v1/catalogue/products/${encodeURIComponent(slug)}`);
-  if (!p) notFound();
+  // Preview / staging without API: show a calm message instead of crashing the route.
+  if (!p) {
+    return (
+      <Page>
+        <div className="wrap section">
+          <h1>Product unavailable</h1>
+          <p className="lead">
+            We couldn&apos;t load this product right now. Public catalogue pages need the API.
+            On a Vercel preview without a staging API, this is expected — the homepage and marketing pages still work.
+          </p>
+          <div className="row">
+            <Link className="btn primary" href="/">Back home</Link>
+            <Link className="btn" href="/sign-in">Sign in</Link>
+          </div>
+        </div>
+      </Page>
+    );
+  }
   return (
     <Page>
       <div className="wrap section">

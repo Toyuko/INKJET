@@ -27,7 +27,11 @@ export const metadata: Metadata = {
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: DESCRIPTION,
   },
-  robots: { index: true, follow: true },
+  // Preview / local / staging: never index as the official website.
+  robots:
+    process.env.VERCEL_ENV === "production"
+      ? { index: true, follow: true }
+      : { index: false, follow: false, nocache: true },
   alternates: { canonical: "/" },
 };
 
