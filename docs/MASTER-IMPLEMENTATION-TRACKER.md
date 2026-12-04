@@ -1,12 +1,12 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 12 stabilisation + live HTTP E2E)  
+**Updated:** 4 December 2026 (PROMPT 13 Phase 3 infra readiness)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
 **E2E report:** `docs/END-TO-END-TEST-REPORT.md`
 
-Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor` schema (**migration 0002**) and ran live API E2E (**14 pass / 2 blocked** on Stripe/Xero creds). v3.1 §14.7–14.13 **Not started**. Desktop native still blocked on MSVC linker.
+Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor` (**migration 0002**). PROMPT 13 prepared staging/integration docs + extended E2E (**14 pass / 5 blocked**). Xero DEMO / Stripe test / MSVC / AWS spend / EAS device still **Blocked**. v3.1 §14.7–14.13 **Not started**. **Not** merged to `main`.
 
 ---
 
@@ -80,8 +80,8 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | Pricing engine | 05.3 | 04 | Testing | Price tables | catalogue price_* | `/prices` | unit (shared) | Demo company |
 | Quote workflow + follow-ups | 05, 05.7 | 04 | Awaiting integration | PR #4 (after #1) | quotes | sales | integration | Review route in #4; accept race fixed in #1 |
 | RFQ / PO attach | 05.4–05.5 | 04 | Testing | Storage/Xero | rfqs/quotes | sales | integration | — |
-| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | Awaiting integration | PR #4 | settings + ids | integrations | webhook tests | DEMO draft helpers; OAuth tokens still empty |
-| Stripe saved cards / BECS / webhooks | 06 | 04 | Awaiting integration | PR #4 | payment_methods | payments | webhook tests | Idempotency helpers; `sk_test_` still empty |
+| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | Blocked | Docs `XERO-SETUP.md` | settings + ids | integrations | webhook tests | **BLOCKED** — `XERO_CLIENT_ID/SECRET/TENANT_ID/WEBHOOK_KEY` missing |
+| Stripe saved cards / BECS / webhooks | 06 | 04 | Blocked | Docs `STRIPE-SETUP.md` | payment_methods | payments | webhook tests | **BLOCKED** — `sk_test_` / `pk_test_` / webhook secret missing |
 | Orders list + dispatch/tracking | 15 | 04/08 | Not started | Orders | orders fields | GET orders / admin | e2e | Missing UX |
 | Consumables discount block + v3.1 exceptions | 12, 14.8, 14.11 | 04 | Not started | Allocations | contract_prices | pricing | financial tests | v3.1 schema |
 | Area-check before quote | 05.2, 14.12 | 04/07 | Not started | Area service | — | sales | tests | 01/07 |
@@ -95,7 +95,7 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | `@ijp/protocol` NexGen V2.3.1 | 09 | 05 | Testing | — | — | — | byte tests + PROTOCOL-LAB.md | Real SPH (dec 39) |
 | Printer Console (multi-device list) | 09.5 | 05 | Testing | API | console_printers | console | LAN status without Soft AP pw | Soft AP password (47); SPH |
 | Site Gateway | 09.6 | 05 | Testing | Desktop | gateways | gateway | status-upload only verified | Always-on PC; cargo |
-| Desktop app sections | 09.7 | 05 | Testing | API | — | various | TS UI progressed | cargo missing on host |
+| Desktop app sections | 09.7 | 05 | Blocked | Docs `DESKTOP-BUILD-SETUP.md` | — | various | TS UI progressed | rustc/cargo OK; **MSVC `link.exe` MISSING** — not complete |
 | Xonnect / NexLink / Net Commander | 09.4 | 05 | Testing | Files hosted | software_* | software | device checks | ANSER OK (41); never store keys |
 | Signed installers + updater | 48 | 05/09 | Not started | Certificates | — | — | release | Certs in IJP name — do not invent |
 
@@ -154,8 +154,9 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | Financial tests (GST, vouchers, commission, credits) | 05, 12, 14 | 09 | Not started | Demo Xero | — | sales | automated | Keys |
 | Security pack (tenancy, Area Map, downloads, cloud control) | 20 | 09 | Testing | Merged #9 (+ #1) | — | — | static pack ON by default | Area Map still Phase 5; live HTTP skipped |
 | E2E mobile/web/desktop smoke | Stage 1 | 09 | Not started | Builds | — | — | e2e | Devices |
-| CI/CD + staging/prod + backups | 18, 20 | 09 | Testing | Merged #9 workflow | — | — | Actions | Coordination CI green; staging/prod deploy still open |
+| CI/CD + staging/prod + backups | 18, 20 | 09 | In progress | Docs AWS/Vercel | — | — | Actions + plans | CI green; **AWS resources not created**; Vercel config prepared (`apps/web/vercel.json`) |
 | Stage 1 acceptance / release readiness | 17, 22 | 09 | Not started | All critical | — | — | checklist | Do not declare ready early |
+| Phase 3 infra readiness (PROMPT 13) | 18 | 09 | Testing | Docs pack | — | — | e2e extended | Creds + MSVC + AWS approval required |
 
 ---
 
@@ -166,8 +167,8 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | Completed | PROMPT 00 docs/sync + **PROMPT 01 Phase 1 bootstrap** (install, migrate, seed, typecheck, package tests, web build, `/health`) |
 | Merged (coordination) | **PRs #1–#9** via PROMPT 11 into `cursor/master-architecture-prompt-00` |
 | Testing (runtime proof remaining) | Security batch + Stage 1A surfaces — need staging/live HTTP when CI/billing unlocks |
-| Blocked | Xero DEMO / Stripe test credentials empty; Rust/`cargo` absent; API production `tsc` emit |
-| Not started | All v3.1 §14.7–14.13 (Phase 5); orders admin UX; OpenAPI; signing; financial E2E; Stage 1 acceptance |
+| Blocked | Xero DEMO / Stripe test / EAS+store creds; MSVC linker; AWS spend not approved; API production `tsc` emit |
+| Not started | All v3.1 §14.7–14.13 (Phase 5); orders admin UX; OpenAPI; signing; financial E2E; Stage 1 acceptance; production deploy |
 
 ### PROMPT 11 merge execution log (4 Dec 2026)
 
@@ -195,6 +196,20 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor`
 | `cargo check` | BLOCKED — need Visual Studio Build Tools |
 | Xero / Stripe live | BLOCKED — env vars empty |
 | Docs added | `END-TO-END-TEST-REPORT.md`, `DEVELOPMENT-ENVIRONMENT.md`, `INTEGRATION-TESTING.md` |
+
+### PROMPT 13 Phase 3 infra readiness (4 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Desktop toolchain | rustc/cargo **1.100.1**; **MSVC `link.exe` / VS Build Tools MISSING** — desktop **not complete** |
+| Xero DEMO | Code present; **BLOCKED** — client/secret/tenant/webhook unset in `.env` |
+| Stripe test | Code present; **BLOCKED** — `sk_test_` / `pk_test_` / webhook unset; no PAN/CVV in PG verified |
+| Vercel | `apps/web/vercel.json` + `docs/VERCEL-DEPLOYMENT.md` — **no prod domain / no prod deploy** |
+| AWS Sydney staging | `docs/AWS-STAGING-ARCHITECTURE.md` plan only (~AUD 110–250/mo) — **no paid resources** |
+| Expo EAS | `docs/EXPO-EAS-SETUP.md` — Apple/Google/EAS tokens missing; **no device claim** |
+| Live E2E extended | **14 pass / 0 fail / 5 blocked** (`e2e-http.mjs`; unique ABN per run) |
+| Docs created | DESKTOP-BUILD, XERO, STRIPE, VERCEL, AWS-STAGING, EXPO-EAS setup |
+| Guardrails | No merge to `main`; no production deploy; no invented secrets |
 
 ### Phase 1 validation log (4 Dec 2026)
 

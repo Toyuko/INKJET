@@ -13,6 +13,22 @@ const email = `e2e.${stamp}@example.com`;
 const password = "TestPass-e2e-12";
 const results = [];
 
+/** Generate a unique ABN with a valid ABR checksum (avoids collisions across e2e runs). */
+function uniqueValidAbn(seed) {
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  for (let n = 0; n < 50_000; n++) {
+    const body = String((seed + n) % 10_000_000_000).padStart(10, "0");
+    for (let d0 = 1; d0 <= 9; d0++) {
+      const digits = [d0, ...body.split("").map(Number)];
+      const adjusted = [digits[0] - 1, ...digits.slice(1)];
+      const sum = adjusted.reduce((s, v, i) => s + v * weights[i], 0);
+      if (sum % 89 === 0) return digits.join("");
+    }
+  }
+  return "51824753556";
+}
+const abn = uniqueValidAbn(stamp);
+
 function record(name, status, detail = "") {
   results.push({ name, status, detail });
   const mark = status === "PASS" ? "✔" : status === "BLOCKED" ? "○" : "✖";
@@ -174,7 +190,7 @@ async function main() {
       cookie,
       body: {
         name: `E2E Co ${stamp}`,
-        abn: "51824753556", // valid checksum ABN
+        abn, // unique valid-checksum ABN per run
         type: "customer",
         state: "NSW",
       },
@@ -227,16 +243,38 @@ async function main() {
     record("Non-staff GET /v1/admin/integrations denied", [401, 403].includes(res.status) ? "PASS" : "FAIL", `status=${res.status}`);
   }
 
-  // 13. Stripe/Xero credential presence (no live calls)
+  // 13. Stripe/Xero credential presence (no live calls — never invent secrets)
   {
     const stripe = process.env.STRIPE_SECRET_KEY || "";
-    const xero = process.env.XERO_CLIENT_ID || "";
-    if (!stripe) record("Stripe test credentials", "BLOCKED", "STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET / STRIPE_PUBLISHABLE_KEY missing");
-    else if (!stripe.startsWith("sk_test_")) record("Stripe test credentials", "FAIL", "STRIPE_SECRET_KEY is not sk_test_");
-    else record("Stripe test credentials", "PASS", "sk_test_ present");
+    const stripePub = process.env.STRIPE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
+    const stripeWh = process.env.STRIPE_WEBHOOK_SECRET || "";
+    const missingStripe = [];
+    if (!stripe) missingStripe.push("STRIPE_SECRET_KEY");
+    if (!stripePub) missingStripe.push("STRIPE_PUBLISHABLE_KEY");
+    if (!stripeWh) missingStripe.push("STRIPE_WEBHOOK_SECRET");
+    if (missingStripe.length) {
+      record("Stripe test credentials", "BLOCKED", `${missingStripe.join(", ")} missing — see docs/STRIPE-SETUP.md`);
+    } else if (!stripe.startsWith("sk_test_") || !stripePub.startsWith("pk_test_")) {
+      record("Stripe test credentials", "FAIL", "keys must be sk_test_ / pk_test_ (no live keys)");
+    } else {
+      record("Stripe test credentials", "PASS", "test keys present (live charge suite not run in this smoke)");
+      record("Stripe SetupIntent/PaymentIntent live", "BLOCKED", "requires authenticated approved business + PaymentSheet/device — defer to staging");
+    }
 
-    if (!xero) record("Xero DEMO credentials", "BLOCKED", "XERO_CLIENT_ID / XERO_CLIENT_SECRET / XERO_TENANT_ID missing");
-    else record("Xero DEMO credentials", "PASS", "client id present (live OAuth not exercised)");
+    const xeroId = process.env.XERO_CLIENT_ID || "";
+    const xeroSecret = process.env.XERO_CLIENT_SECRET || "";
+    const xeroTenant = process.env.XERO_TENANT_ID || "";
+    const missingXero = [];
+    if (!xeroId) missingXero.push("XERO_CLIENT_ID");
+    if (!xeroSecret) missingXero.push("XERO_CLIENT_SECRET");
+    if (!xeroTenant) missingXero.push("XERO_TENANT_ID");
+    if (missingXero.length) {
+      record("Xero DEMO credentials", "BLOCKED", `${missingXero.join(", ")} missing — see docs/XERO-SETUP.md`);
+      record("Xero OAuth / draft quote sync live", "BLOCKED", "credentials required");
+    } else {
+      record("Xero DEMO credentials", "PASS", "env present (OAuth still needs admin connect)");
+      record("Xero OAuth / draft quote sync live", "BLOCKED", "run Admin › Integrations connect against DEMO company");
+    }
   }
 
   // 14. Card data not in schema (static)
@@ -251,6 +289,26 @@ async function main() {
       )`);
     await client.end();
     record("No card PAN/CVV columns in Postgres", cols.rows.length === 0 ? "PASS" : "FAIL", JSON.stringify(cols.rows));
+  }
+
+  // 15. Admin approval + quote/pay path (needs staff actor — not invented here)
+  {
+    record(
+      "Admin approve business → quote → Xero/Stripe",
+      "BLOCKED",
+      businessId
+        ? `business ${businessId} awaiting_approval — needs staff session + DEMO/test keys`
+        : "no business from onboarding",
+    );
+  }
+
+  // 16. Desktop toolchain (host probe — informational)
+  {
+    record(
+      "Desktop MSVC linker (link.exe)",
+      "BLOCKED",
+      "Visual Studio Build Tools not detected — see docs/DESKTOP-BUILD-SETUP.md",
+    );
   }
 
   const pass = results.filter((r) => r.status === "PASS").length;

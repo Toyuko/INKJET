@@ -3,10 +3,11 @@
 **Purpose:** Central coordination for parallel Agents 01–09.  
 **Base commit:** `b396fec` (Phase 1 bootstrap complete)  
 **Coordination branch:** `cursor/master-architecture-prompt-00`  
-**Updated:** 4 December 2026 — **PROMPT 12 stabilisation + E2E validation**  
+**Updated:** 4 December 2026 — **PROMPT 13 Phase 3 infra readiness**  
 
 **Rules:** No commits to `main` until coordination lands. Shared schema/auth/migrations → Agent 01 only.  
-**Merge gate:** PROMPT 11 merges completed into the coordination branch. No force-push. No branch deletion.
+**Merge gate:** PROMPT 11 merges completed into the coordination branch. No force-push. No branch deletion.  
+**PROMPT 13:** Staging/integration docs + extended E2E; no AWS spend; no prod deploy; integrations **BLOCKED** without secrets.
 
 ---
 
@@ -15,16 +16,18 @@
 | Agent | PR | Status | Merge commit | Local tests after merge | Outstanding |
 |---|---|---|---|---|---|
 | **01** Backend security | [#1](https://github.com/Toyuko/INKJET/pull/1) | **Merged** | `d181be1` | `security.test` 5/5; migration `0001` applied | Post-merge smoke on staging when billing unlocks |
-| **04** Commerce | [#4](https://github.com/Toyuko/INKJET/pull/4) | **Merged** | `943f59a` | shared 25; security 5/5; conflicts resolved | Xero DEMO tokens; Stripe `sk_test_` |
-| **09** QA | [#9](https://github.com/Toyuko/INKJET/pull/9) | **Merged** | `5e61ff8` | typecheck 8/8; API tests 18 pass / 5 skip (live HTTP) | **GitHub Actions billing lock**; live HTTP |
+| **04** Commerce | [#4](https://github.com/Toyuko/INKJET/pull/4) | **Merged** | `943f59a` | shared 25; security 5/5; conflicts resolved | **BLOCKED** Xero DEMO + Stripe test env (see setup docs) |
+| **09** QA | [#9](https://github.com/Toyuko/INKJET/pull/9) | **Merged** | `5e61ff8` | typecheck 8/8; live E2E **14 pass / 5 blocked** | Staging deploy; financial E2E after keys |
 | **08** Admin | [#8](https://github.com/Toyuko/INKJET/pull/8) | **Merged** | `e60e6a1` | web + api typecheck | Settings UI polish; Area Map Phase 5 |
 | **03** Website | [#3](https://github.com/Toyuko/INKJET/pull/3) | **Merged** | `472d10e` | web typecheck; web build OK | Lighthouse/content |
 | **06** Support | [#6](https://github.com/Toyuko/INKJET/pull/6) | **Merged** | `2935c7b` | web/shared/api typecheck; account page combined | Decision 49 PDF; SMTP |
 | **02** Mobile | [#2](https://github.com/Toyuko/INKJET/pull/2) | **Merged** | `dad9d7d` | mobile typecheck | Device/dev build; Stripe PaymentSheet |
 | **07** Agent portal | [#7](https://github.com/Toyuko/INKJET/pull/7) | **Merged** | `027f223` | api/mobile/web typecheck; **no v3.1 schema** | **v3.1 Phase 5 only** |
-| **05** Printer / desktop | [#5](https://github.com/Toyuko/INKJET/pull/5) | **Merged (TS slice)** | `b56ddd0` | protocol 13/13; desktop typecheck; mobile fix | **Rust/`cargo`, Soft AP password (47), SPH lab (39), signing (48)** — desktop **not complete** |
+| **05** Printer / desktop | [#5](https://github.com/Toyuko/INKJET/pull/5) | **Merged (TS slice)** | `b56ddd0` | protocol 13/13; desktop typecheck; mobile fix | rustc OK; **MSVC linker MISSING**; Soft AP (47), SPH (39), signing (48) — desktop **not complete** |
 
 **GitHub CI:** Billing lock cleared during PROMPT 11 push. Coordination CI run https://github.com/Toyuko/INKJET/actions/runs/47374790047 **success** (typecheck + test).
+
+**PROMPT 13 docs:** `DESKTOP-BUILD-SETUP.md`, `XERO-SETUP.md`, `STRIPE-SETUP.md`, `VERCEL-DEPLOYMENT.md`, `AWS-STAGING-ARCHITECTURE.md`, `EXPO-EAS-SETUP.md` + `apps/web/vercel.json`.
 
 **Conflict resolutions recorded:**
 - `#1↔#4` `sales.ts` / `stripe.ts` / `admin.ts` — kept #1 atomic accept/decline + OAuth state; kept #4 review path + readiness helpers.

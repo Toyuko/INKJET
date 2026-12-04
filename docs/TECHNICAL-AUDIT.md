@@ -1,11 +1,11 @@
 # Technical audit — INKJETPRINT platform
 
-**Date:** 4 December 2026 (updated after PROMPT 12 stabilisation)  
+**Date:** 4 December 2026 (updated after PROMPT 13 Phase 3 infra readiness)  
 **Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
 **Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
-**Auditor role:** PROMPT 00–12 — Master Architect / Integration / QA  
+**Auditor role:** PROMPT 00–13 — Master Architect / Integration / DevOps  
 
-**Verdict:** Phase 2 integrated on `cursor/master-architecture-prompt-00`. PROMPT 12 found and fixed a **runtime blocker**: Better Auth expected `two_factor.verified` / `failed_verification_count` / `locked_until` (migration **0002**) — without it every `/v1/*` call 500’d. Live HTTP E2E now **14 pass / 2 blocked** (Stripe test + Xero DEMO credentials missing). Desktop: rustup installed; **`cargo check` still blocked** on missing MSVC `link.exe`. v3.1 §14.7–14.13 remains Phase 5. **Not** production-ready; **not** merged to `main`.
+**Verdict:** Phase 2 integrated on `cursor/master-architecture-prompt-00`. Runtime auth schema fixed (**migration 0002**). PROMPT 13 prepared staging/integration pack (Desktop/Xero/Stripe/Vercel/AWS/EAS docs + `vercel.json` + extended E2E). Live HTTP: **14 pass / 5 blocked**. Desktop still **incomplete** (MSVC). Xero DEMO + Stripe test **BLOCKED** (no credentials in env). AWS staging **plan only** (~AUD 110–250/mo). **Not** Stage 1A pilot-ready; **not** merged to `main`; **no** production deploy.
 
 ---
 
@@ -64,12 +64,13 @@ Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **witho
 
 | Area | Gap |
 |---|---|
-| Tooling | `pnpm install`, `expo install --fix`, `pnpm typecheck`, `pnpm test` **proven**. `cargo check` still blocked (no Rust on bootstrap host). API `tsc` production emit still broken (NodeNext + `.ts` workspace exports) |
-| Database | First migration + seed **proven** on local Docker Postgres (host port **5433**) |
-| Local Docker | MinIO official image removed from Docker Hub → compose uses `pgsty/silo`. Windows host PostgreSQL service occupied 5432 |
-| Integrations | Xero demo, Stripe test, SMTP, ABR GUID, YouTube API, EAS push all need real credentials |
-| Mobile native | `printer-net` needs development build + device testing; iOS multicast entitlement pending |
-| Desktop release | Code signing, notarisation, auto-updater (decision 48) not started; Rust toolchain not installed here |
+| Tooling | `pnpm` / typecheck / test / web build **proven**. Rustc/cargo installed; **`cargo check` blocked** — no MSVC `link.exe` / VS Build Tools. API `tsc` production emit still broken (NodeNext + `.ts` workspace exports) |
+| Database | Migrations `0000`+`0001`+`0002` + seed **proven** (67 tables; host port **5433**) |
+| Local Docker | MinIO → `pgsty/silo`; host PG occupied 5432 |
+| Integrations | Xero DEMO / Stripe test **BLOCKED** (missing env); SMTP, ABR, YouTube, EAS push still need credentials |
+| Mobile native | EAS docs ready; Apple/Google/EAS tokens missing; device testing **not claimed** |
+| Desktop release | Docs `DESKTOP-BUILD-SETUP.md`; signing/notarisation (48) not started; MSVC required first |
+| Hosting | Vercel config prepared; AWS Sydney staging architecture documented — **no paid AWS resources created** |
 | Stripe UI | PaymentSheet wiring unfinished on mobile |
 | Orders UX | Orders created on quote accept; no customer order list API/page; no admin orders/dispatch/tracking screens (§15) |
 | Dependency audit | `pnpm audit --prod`: 5 high (drizzle-orm SQL identifier GHSA; nodemailer). better-auth peer wants drizzle-orm `^0.45.2` — Agent 01 to upgrade carefully |

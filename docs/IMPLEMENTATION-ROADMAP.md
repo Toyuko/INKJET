@@ -51,16 +51,29 @@ Parallel after Phase 1; integrated 4 Dec 2026 into `cursor/master-architecture-p
 
 ---
 
-## Phase 3 — Stage 1A harden + commerce · Weeks 3–6
+## Phase 3 — Stage 1A harden + commerce · Weeks 3–6 · **Infra prep in progress (PROMPT 13)**
 
-- Auto-quote rules remain off or limited until pricing confidence (1B)  
-- Warranty certificate PDF generation proven  
-- Stripe SetupIntent + accept-with-saved-card on test mode  
-- Library downloads with signed URLs + watermark  
-- Mailing list double opt-in  
-- Admin catalogue/pricing CRUD audited  
+**PROMPT 13 (4 Dec 2026) — infrastructure & integration readiness (docs + probes only):**
 
-**Exit:** Stage 1A pilot complete; defects triaged; no public price leaks.
+| Workstream | Status |
+|---|---|
+| Desktop MSVC / Tauri | Docs `DESKTOP-BUILD-SETUP.md`; **BLOCKED** on Visual Studio Build Tools |
+| Xero DEMO | Docs `XERO-SETUP.md`; **BLOCKED** — credentials missing |
+| Stripe test | Docs `STRIPE-SETUP.md`; **BLOCKED** — test keys missing |
+| Vercel web | `apps/web/vercel.json` + `VERCEL-DEPLOYMENT.md` — preview/staging ready to configure; **no prod** |
+| AWS Sydney staging | Plan `AWS-STAGING-ARCHITECTURE.md` — **awaiting spend approval** |
+| Expo EAS | Docs `EXPO-EAS-SETUP.md`; Apple/Google/EAS credentials missing |
+| Live E2E | Extended probes — **14 pass / 5 blocked** |
+
+Still required for Phase 3 exit:
+
+- Install MSVC; `cargo check` + Tauri package green  
+- Supply DEMO Xero + Stripe test secrets; run live commerce E2E  
+- Approve + create AWS staging (or alternate host); wire Vercel preview → staging API  
+- EAS development builds + device smoke  
+- Auto-quote limits, warranty PDF proof, signed library downloads, admin catalogue audit  
+
+**Exit:** Stage 1A pilot complete; defects triaged; no public price leaks. **Not met** — Stage 1A pilot still blocked on credentials + staging.
 
 ---
 
