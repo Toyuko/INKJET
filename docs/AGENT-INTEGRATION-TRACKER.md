@@ -13,7 +13,7 @@
 
 | Agent | Branch | Worktree path | Status |
 |---|---|---|---|
-| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | **In progress** (launched) |
+| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | **PR open** — [#1](https://github.com/Toyuko/INKJET/pull/1) · **merge first** (incl. migration `0001`) |
 | 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | **PR open** — [#2](https://github.com/Toyuko/INKJET/pull/2) |
 | 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | **PR open** — [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | **PR open** — [#4](https://github.com/Toyuko/INKJET/pull/4) |
@@ -49,7 +49,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 
 | Agent | Current focus | Completed | Outstanding | Depends on | Conflicts / notes | Tests | PR |
 |---|---|---|---|---|---|---|---|
-| **01** | Security batch: quote accept/decline idempotency; admin settings `requireAdmin`; Xero OAuth `state`; mailing-list re-opt-in; trusted-proxy IP; printer claim squat; RBAC hardening | — | All listed Blocked rows in master tracker | — | Touches sales/growth/printers — coordinate 04/05/06/08 | typecheck + targeted API tests | — |
+| **01** | Security batch: quote accept/decline idempotency; admin settings `requireAdmin`; Xero OAuth `state`; mailing-list re-opt-in; trusted-proxy IP; printer claim squat; RBAC hardening | Atomic accept + Stripe idempotency; decline RBAC/status; settings `requireAdmin`; Xero state CSRF; mailing-list re-DOI; trusted IP; claim deferred `businessId` (`0001`) | Downstream smoke after merge | — | **Merge before #4** on `sales.ts`; migration `0001` required for 05 | typecheck + targeted API tests | [#1](https://github.com/Toyuko/INKJET/pull/1) |
 | **02** | Sign-up/ABN, shop browse, quote request, printer register UI; dead deep-link routes | Phase 2 mobile UX + deep links (`chat`, `s/`, `r/`, `reset`, `software`) | Device/dev build; Stripe PaymentSheet | 01 claim squat; 05 console native; 06 care/rewards | Avoid `printer-net` unless with 05 | mobile typecheck green | [#2](https://github.com/Toyuko/INKJET/pull/2) |
 | **03** | Public site no prices; SEO; embed framing; account portal polish | Price-privacy guard; clean WEB_URL SEO; `/embed` framing; `/account` polish | Content/lighthouse; 09 scrape suite; iframe/account spot-checks | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + build green | [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | Review/auto routing; Xero DRAFT/SENT readiness; Stripe test helpers; leak stubs for 09 | Xero DEMO OAuth tokens; Stripe `sk_test_` + webhook | 01 accept/decline atomicity | `sales.ts`: 04 only added Stripe `idempotencyKey`; 01 owns accept/decline | financial + leak tests | [#4](https://github.com/Toyuko/INKJET/pull/4) |
@@ -75,7 +75,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
-| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | — | **In progress** |
+| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06/08) | Merge #1 first; then 04 rebase on `sales.ts`; 05 migrate `0001`; 06 unsub→resub; 08 staff vs admin settings | **PR #1** — awaiting integration |
 | 2 | Price-privacy automated suite | 09 | API up + 01/04 paths; live HTTP still open | **PR #9** (harness/CI) |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred; merge-order with #1 on `sales.ts` | **PR #4** |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | 02 **PR #2**; 03 **PR #3** |
