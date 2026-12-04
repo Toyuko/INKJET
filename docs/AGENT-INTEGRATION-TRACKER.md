@@ -57,7 +57,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
-| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Shared matrix + API contract/static suites; `.github/workflows/ci.yml`; RUNBOOK staging/EAS/release gaps | Live HTTP cases need `IJP_API_BASE_URL`; security-pack asserts blocked on Agent 01 batch | Features from 01–08 | Gate merges on critical tests; no prod-ready claim | shared matrix + api static/skips; baseline still green | _(PR pending)_ |
+| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Shared matrix + API contract/static suites; `.github/workflows/ci.yml`; RUNBOOK staging/EAS/release gaps | Live HTTP cases need `IJP_API_BASE_URL`; security-pack asserts blocked on Agent 01 batch | Features from 01–08 | Gate merges on critical tests; no prod-ready claim | shared matrix + api static/skips; baseline still green | [#9](https://github.com/Toyuko/INKJET/pull/9) |
 
 ---
 
