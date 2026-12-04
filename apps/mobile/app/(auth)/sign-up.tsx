@@ -46,8 +46,13 @@ export default function SignUp() {
       if (params.invite) await api.onboarding.join(params.invite);
       else await api.onboarding.business({ abn, name: biz?.name ?? name, type, mobile, referralCode: params.ref, marketingOptIn: marketing, site: postcode ? { name: "Main site", postcode } : undefined });
       await queryClient.invalidateQueries();
-      Alert.alert("Check your email", "Confirm your email to finish. We'll approve your account shortly — you can request quotes, trials and sample prints now.");
-      router.replace("/(tabs)");
+      if (type === "agent" && !params.invite) {
+        Alert.alert("Check your email", "Confirm your email, then finish the agent application and agreement in the app.");
+        router.replace("/agent/apply");
+      } else {
+        Alert.alert("Check your email", "Confirm your email to finish. We'll approve your account shortly — you can request quotes, trials and sample prints now.");
+        router.replace("/(tabs)");
+      }
     } catch (e) {
       setError(e);
     } finally {

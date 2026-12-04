@@ -118,8 +118,8 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Apply / dashboard / leads / commissions (v3.0) | 14.1–14.5 | 07 | Testing | Auth | agent_* | agents | e2e | — |
-| Website kit attribution | 14.6 | 07/03 | Testing | — | leads/links | growth/embed | e2e | — |
+| Apply / dashboard / leads / commissions (v3.0) | 14.1–14.5 | 07 | In progress | Auth | agent_* | agents | typecheck | Agreement seed formalisation with 01 |
+| Website kit attribution | 14.6 | 07/03 | In progress | — | leads/links | growth/embed | typecheck | Conflict parity done; e2e later |
 | Allocated companies | 14.7 | 07 | Not started | Schema | allocations | agents/admin | e2e | Decisions 58–61, 72 |
 | Consumables credit | 14.7 | 07/04 | Not started | Paid invoices | commission_entries | workers | financial | Rate (58) |
 | Consumables discount requests | 14.8 | 07/04 | Not started | Allocations | discount_requests | agents/admin | e2e | Admin-only (67) |

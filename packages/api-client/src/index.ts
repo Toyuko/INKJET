@@ -157,12 +157,88 @@ export function createClient(o: ClientOptions) {
       get: (id: string) => get<Record<string, unknown>>(`/v1/support/tickets/${id}`),
     },
     agents: {
-      apply: (b: Record<string, unknown>) => post("/v1/agents/apply", b),
-      dashboard: () => get<Record<string, unknown>>("/v1/agents/dashboard"),
-      leads: () => get<Record<string, unknown>[]>("/v1/agents/leads"),
-      addLead: (b: Record<string, unknown>) => post<{ id: string; status: string; message: string }>("/v1/agents/leads", b),
-      commissions: () => get<Record<string, unknown>[]>("/v1/agents/commissions"),
-      news: () => get<Record<string, unknown>[]>("/v1/agents/news"),
+      agreement: () => get<{ version: string; text: string; publishedAt: string }>("/v1/agents/agreement"),
+      status: () =>
+        get<{
+          businessType: string | null;
+          businessApproved: boolean;
+          needsApplication: boolean;
+          profile: { status: string; tier: string; agreementVersion: string | null; approvedAt: string | null } | null;
+          agreementVersion: string;
+          link: { code: string; url: string } | null;
+        }>("/v1/agents/status"),
+      apply: (b: {
+        answers: {
+          businessType: string;
+          industries: string[];
+          regions: string[];
+          sells: string;
+          codingBrands?: string;
+          expectedPrinterSales?: string;
+          workMode: "refer_only" | "buy_and_resell";
+          website?: string;
+          referees?: string;
+          gstRegistered: boolean;
+          declarations: string[];
+        };
+        agreement: { version: string; name: string; position: string };
+      }) => post<{ status: string }>("/v1/agents/apply", b),
+      dashboard: () =>
+        get<{
+          profile: { status: string; tier: string; agreementVersion: string | null } | null;
+          needsApplication: boolean;
+          summary: { leadTotal: number; openQuotes: number; activeTrials: number };
+          leads: { status: string; n: number }[];
+          quotes: { status: string; n: number; total: number }[];
+          commission: { status: string; total: number }[];
+          activeTrials: number;
+          news: { id: string; title: string; body: string; link: string | null }[];
+          link: { code: string; url: string; clicks: number; signups: number } | null;
+        }>("/v1/agents/dashboard"),
+      leads: () =>
+        get<
+          {
+            id: string;
+            businessName: string;
+            abn: string | null;
+            contactName: string | null;
+            email: string | null;
+            phone: string | null;
+            industry: string | null;
+            need: string | null;
+            source: string;
+            status: string;
+            protectedUntil: string | null;
+            acceptedAt: string | null;
+            createdAt: string;
+          }[]
+        >("/v1/agents/leads"),
+      addLead: (b: {
+        businessName: string;
+        abn?: string;
+        contactName?: string;
+        email?: string;
+        phone?: string;
+        industry?: string;
+        need?: string;
+        photoKeys?: string[];
+        source?: "agent" | "store_walk" | "event" | "agent_site";
+      }) => post<{ id: string; status: string; message: string }>("/v1/agents/leads", b),
+      commissions: () =>
+        get<
+          {
+            id: string;
+            amountCents: number;
+            rate: string;
+            status: string;
+            payableFrom: string | null;
+            statementMonth: string | null;
+            createdAt: string;
+            quoteId: string | null;
+            orderId: string | null;
+          }[]
+        >("/v1/agents/commissions"),
+      news: () => get<{ id: string; title: string; body: string; link: string | null; publishedAt: string | null }[]>("/v1/agents/news"),
     },
     mailingList: {
       get: () => get<{ subscribed: boolean; pending: boolean; consentText: string; interests: string[] }>("/v1/me/mailing-list"),

@@ -34,7 +34,7 @@ export function EnquiryForm({ code, products }: { code: string; products: string
     }
   }
 
-  if (done) return <div className="note">Thanks — we've got it (ref {done}). We'll be in touch within one business day. Urgent? Call 0402 028 140.</div>;
+  if (done) return <div className="note">Thanks — we've got it (ref {done}). Your enquiry is attributed to this agent&rsquo;s showcase. We&rsquo;ll be in touch within one business day. Urgent? Call 0402 028 140.</div>;
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
       <div className="grid2">

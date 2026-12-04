@@ -7,17 +7,33 @@ type Props = { params: Promise<{ code: string }> };
 
 export default async function Referral({ params }: Props) {
   const { code } = await params;
-  const r = await publicGet<{ referredBy: string; kind: string; event: string | null }>(`/v1/r/${encodeURIComponent(code)}`, 0);
+  const r = await publicGet<{ referredBy: string; kind: string; event: string | null; code?: string }>(`/v1/r/${encodeURIComponent(code)}`, 0);
+  const displayCode = (r?.code ?? code).toUpperCase();
+  const isAgent = r?.kind === "agent";
   return (
     <Page>
       <div className="narrow">
         <div className="card">
           {r ? (
             <>
-              <h1 style={{ marginTop: 0, fontSize: 24 }}>{r.event ? `Welcome from ${r.event}` : `${r.referredBy} invited you to INKJETPRINT`}</h1>
-              <p>Get the app, create your account with your ABN, and enter this code when asked:</p>
-              <p className="mono" style={{ fontSize: 22, letterSpacing: "0.1em" }}>{code.toUpperCase()}</p>
-              <p className="small muted">Credit applies once your first order is paid. It's never used on ink or cartridges.</p>
+              <h1 style={{ marginTop: 0, fontSize: 24 }}>
+                {r.event
+                  ? `Welcome from ${r.event}`
+                  : isAgent
+                    ? `${r.referredBy} introduced you to INKJETPRINT`
+                    : `${r.referredBy} invited you to INKJETPRINT`}
+              </h1>
+              <p>
+                {isAgent
+                  ? "Get the app, create your account with your ABN, and enter this agent referral code when asked so we can credit your agent:"
+                  : "Get the app, create your account with your ABN, and enter this code when asked:"}
+              </p>
+              <p className="mono" style={{ fontSize: 22, letterSpacing: "0.1em" }}>{displayCode}</p>
+              <p className="small muted">
+                {isAgent
+                  ? "Your agent may receive commission on paid printer and machine sales — never on ink or cartridges."
+                  : "Credit applies once your first order is paid. It's never used on ink or cartridges."}
+              </p>
             </>
           ) : (
             <>
@@ -29,8 +45,8 @@ export default async function Referral({ params }: Props) {
             <StoreButtons desktop={false} />
           </div>
           <div className="row">
-            <a className="btn primary" href={`inkjetprint://r/${code}`}>Open in the app</a>
-            <Link className="btn" href={`/sign-in?ref=${encodeURIComponent(code)}`}>Use the website</Link>
+            <a className="btn primary" href={`inkjetprint://r/${displayCode}`}>Open in the app</a>
+            <Link className="btn" href={`/sign-in?ref=${encodeURIComponent(displayCode)}`}>Use the website</Link>
           </div>
         </div>
       </div>

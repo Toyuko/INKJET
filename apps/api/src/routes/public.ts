@@ -113,10 +113,11 @@ publicRoutes.get("/share/:code", async (c) => {
 });
 
 publicRoutes.get("/r/:code", async (c) => {
-  const [l] = await db.select({ id: t.referralLinks.id, kind: t.referralLinks.kind, owner: t.businesses.name, event: t.referralLinks.eventName }).from(t.referralLinks).innerJoin(t.businesses, eq(t.businesses.id, t.referralLinks.ownerBusinessId)).where(eq(t.referralLinks.code, c.req.param("code")));
+  const code = c.req.param("code").toUpperCase();
+  const [l] = await db.select({ id: t.referralLinks.id, kind: t.referralLinks.kind, owner: t.businesses.name, event: t.referralLinks.eventName }).from(t.referralLinks).innerJoin(t.businesses, eq(t.businesses.id, t.referralLinks.ownerBusinessId)).where(eq(t.referralLinks.code, code));
   if (!l) notFound("Link not found");
   await db.update(t.referralLinks).set({ clicks: sql`${t.referralLinks.clicks} + 1` }).where(eq(t.referralLinks.id, l.id));
-  return c.json({ referredBy: l.owner, kind: l.kind, event: l.event });
+  return c.json({ referredBy: l.owner, kind: l.kind, event: l.event, code });
 });
 
 publicRoutes.get("/brand", (c) => c.json({ name: BRAND.name, tagline: BRAND.tagline, colours: BRAND.colours }));
