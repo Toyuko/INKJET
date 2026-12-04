@@ -82,6 +82,8 @@ export interface ConsolePrinter {
   checkedBy: "phone" | "tablet" | "desktop" | "gateway" | null;
   gatewayId: string | null;
   firmwareUpdateAvailable: string | null;
+  /** True when a Soft AP password was stored for this printer (decision 47). Never includes the secret. */
+  hasWifiPassword?: boolean;
 }
 
 export interface GatewaySummary {

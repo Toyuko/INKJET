@@ -2,10 +2,15 @@
  * Site Gateway (v3 09.6). This PC checks the business's printers on a timer and reports status to the API,
  * so the owner can see them from anywhere. Status only — the gateway never starts or stops a printer.
  *
+ * Hard rule (Agent 05): this module must only call AnserClient.snapshot + gateway config/report.
+ * Never import or call setPrinting / 46h. Nothing in the cloud starts or stops a printer.
+ * Never store Xonnect / Net Commander licence keys.
+ *
  * Network set-ups:
- *  - Site Wi-Fi / Ethernet printers: reached directly by IP (found by MAC if the IP moved).
+ *  - Site Wi-Fi / Ethernet printers: reached directly by IP (found by MAC if the IP moved) — no Soft AP password.
  *  - Printer Wi-Fi (NEX-<MAC>) printers: only when "Visit printer Wi-Fi" is on. The PC's Wi-Fi joins each printer
- *    in turn and goes back to the site network. Best with the PC wired to the site by Ethernet so internet stays up.
+ *    in turn (open Soft AP or stored password) and goes back to the site network. Best with the PC wired to the
+ *    site by Ethernet so internet stays up.
  */
 import { createGatewayClient } from "@ijp/api-client";
 import { deriveStatus, SOFT_AP_IP, STATUS_LABEL, type PrinterSnapshot } from "@ijp/shared";

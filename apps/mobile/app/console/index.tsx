@@ -1,8 +1,9 @@
 /**
  * Printer Console — v3 09.5. Every saved printer by Wi-Fi MAC, its status, and one tap to connect.
- *  - Set-up A (printer's own Wi-Fi): "Check all" joins each NEX-<MAC> in turn.
- *  - Set-up B (site Wi-Fi / Ethernet): refreshed live every 15 s while the screen is open.
+ *  - Set-up A (printer's own Wi-Fi): "Check all" joins each NEX-<MAC> in turn (open Soft AP needs no password).
+ *  - Set-up B (site Wi-Fi / Ethernet): refreshed live every 15 s while the screen is open — no Soft AP password.
  *  - Site Gateway: status reported by the desktop app on a site PC — so managers can check from anywhere.
+ *  - This screen never sends start/stop; detail screen does that only with Control printers permission.
  */
 import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
@@ -49,17 +50,26 @@ export default function Console() {
   const [error, setError] = useState<unknown>(null);
   const printers = q.data?.printers ?? [];
   const softAp = printers.filter((p) => p.connectionType === "printer_wifi");
-  const lan = printers.filter((p) => p.connectionType !== "printer_wifi" && p.ipAddress);
+  // Site Wi-Fi / Ethernet — read-only status without Soft AP password (IP optional: we scan by MAC).
+  const lan = printers.filter((p) => p.connectionType !== "printer_wifi");
 
-  // Set-up B: refresh LAN printers every 15 s while this screen is open.
+  // Set-up B: refresh LAN printers every 15 s while this screen is open (no Soft AP join).
   useFocusEffect(
     React.useCallback(() => {
       if (!lan.length || !PrinterNet.available) return;
       let stop = false;
+      let scanCache: Awaited<ReturnType<typeof anser.scan>> | null = null;
       const tick = async () => {
         for (const p of lan) {
           if (stop) return;
-          const s = await anser.snapshot(p.ipAddress!);
+          let host = p.ipAddress;
+          if (!host) {
+            scanCache ??= await anser.scan().catch(() => []);
+            host = scanCache.find((f) => f.mac === p.mac)?.ip;
+            if (host) void api.console.update(p.id, { ipAddress: host }).catch(() => undefined);
+          }
+          if (!host) continue;
+          const s = await anser.snapshot(host);
           setLive((x) => ({ ...x, [p.id]: s }));
           await api.console.snapshots([{ printerId: p.id, snapshot: s }]).catch(() => undefined);
         }
@@ -70,7 +80,7 @@ export default function Console() {
         stop = true;
         clearInterval(t);
       };
-    }, [lan.map((p) => p.id).join(",")]),
+    }, [lan.map((p) => `${p.id}:${p.ipAddress ?? ""}`).join(",")]),
   );
 
   useEffect(() => {
@@ -107,10 +117,11 @@ export default function Console() {
       ) : null}
 
       <Row>
-        {softAp.length ? <View style={{ flex: 1 }}><Button title={checking ? "Checking…" : `Check all (${softAp.length})`} onPress={runCheckAll} loading={checking} kind="dark" /></View> : null}
+        {softAp.length ? <View style={{ flex: 1 }}><Button title={checking ? "Checking…" : `Check Soft AP (${softAp.length})`} onPress={runCheckAll} loading={checking} kind="dark" /></View> : null}
         {q.data?.canManage ? <View style={{ flex: 1 }}><Button title="Add a printer" onPress={() => router.push("/console/add")} /></View> : null}
       </Row>
-      {softAp.length ? <P muted small>Check all joins each printer's own Wi-Fi in turn, reads it, then rejoins your Wi-Fi. A few seconds per printer.</P> : null}
+      {lan.length ? <P muted small>Site Wi-Fi / Ethernet printers refresh automatically here — no Soft AP password needed. Soft AP printers show last Site Gateway / phone status until you check them.</P> : null}
+      {softAp.length ? <P muted small>Check Soft AP joins each NEX-… network in turn (open Soft AP needs no password), reads status, then rejoins your Wi-Fi. A few seconds per printer.</P> : null}
 
       {!printers.length ? (
         <Empty title="No printers saved yet" body="Add each printer once by its Wi-Fi MAC (on the dongle label). Your whole team sees it on every phone, tablet and PC." />
