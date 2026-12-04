@@ -21,7 +21,7 @@
 | 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **In progress** (launched) |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | **In progress** (launched) |
 | 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **In progress** (launched) |
-| 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | **In progress** (launched) |
+| 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | **PR open** — [#9](https://github.com/Toyuko/INKJET/pull/9) |
 
 Full paths under: `C:\Users\touy_\Documents\GitHub\inkjet-worktrees\`
 
@@ -57,7 +57,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
-| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | — | Bootstrap proven; expand coverage | Features from 01–08 | Gate merges on critical tests | `pnpm test` baseline 35/35 | — |
+| **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Harness + CI typecheck/test + RUNBOOK gaps | Live HTTP price-privacy; financial/E2E; staging accounts; 01 security batch | Features from 01–08 | No prod-ready until critical+security+financial green | baseline tests + new harness | [#9](https://github.com/Toyuko/INKJET/pull/9) |
 
 ---
 
@@ -76,7 +76,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
 | 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | — | **In progress** |
-| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Queued |
+| 2 | Price-privacy automated suite | 09 | API up + 01/04 paths; live HTTP still open | **PR #9** (harness/CI) |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | 02 **PR #2**; 03 **PR #3** |
 | 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | Soft parallel |
