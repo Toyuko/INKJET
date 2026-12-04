@@ -18,7 +18,7 @@
 | 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | **PR open** — [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | **In progress** (launched) |
 | 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | **In progress** (launched; Rust may block cargo) |
-| 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **In progress** (launched) |
+| 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **PR open** — [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | **In progress** (launched) |
 | 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **In progress** (launched) |
 | 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | **PR open** — [#9](https://github.com/Toyuko/INKJET/pull/9) |
@@ -54,7 +54,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **03** | Public site no prices; SEO; embed framing; account portal polish | Price-privacy guard; clean WEB_URL SEO; `/embed` framing; `/account` polish | Content/lighthouse; 09 scrape suite; iframe/account spot-checks | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + build green | [#3](https://github.com/Toyuko/INKJET/pull/3) |
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | — | Demo Xero credentials; Stripe test keys | 01 for accept/decline atomicity | Shared `sales.ts` / pricing — sync with 01 | financial + leak tests | — |
 | **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
-| **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
+| **06** | Care guide screens; support ticket create; notification template seed | Care-guide ack (web+mobile); web tickets; notify N042–N050; mailing-list DOI UX | Decision 49 PDF wording; SMTP; 01 re-opt-in `confirmedAt` | 01 mailing-list API fix | Coordinate subscribe with 03 | e2e later | [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
 | **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Harness + CI typecheck/test + RUNBOOK gaps | Live HTTP price-privacy; financial/E2E; staging accounts; 01 security batch | Features from 01–08 | No prod-ready until critical+security+financial green | baseline tests + new harness | [#9](https://github.com/Toyuko/INKJET/pull/9) |
@@ -80,7 +80,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | 02 **PR #2**; 03 **PR #3** |
 | 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | Soft parallel |
-| 6 | Support/care/notify | 06 | 01 mailing-list fix for re-opt-in | Soft parallel |
+| 6 | Support/care/notify | 06 | 01 mailing-list fix for re-opt-in | **PR #6** |
 | 7 | Agent apply/leads only | 07 | — | Can parallel |
 | 8 | Printer console read-only | 05 | Rust toolchain | Blocked locally |
 | 9 | v3.1 allocations/pins/campaigns | 01+07+08 | Phase 5; contracts | **Do not start** |
