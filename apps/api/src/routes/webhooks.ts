@@ -5,6 +5,7 @@ import { db, t } from "../db";
 import { requireAdmin, type AppEnv } from "../lib/context";
 import { enqueue } from "../lib/queue";
 import { notify, businessManagers } from "../lib/notify";
+import { getSetting, safeEqual } from "../lib/util";
 import { getInvoice, verifyXeroWebhook, xeroExchangeCode } from "../services/xero";
 import { savePaymentMethod, verifyStripeWebhook } from "../services/stripe";
 import { env } from "../env";
@@ -70,7 +71,13 @@ webhookRoutes.get("/integrations/xero/callback", async (c) => {
   const a = c.get("actor");
   requireAdmin(a);
   const code = c.req.query("code");
-  if (!code) return c.text("Missing code", 400);
+  const state = c.req.query("state");
+  if (!code || !state) return c.text("Missing OAuth code or state", 400);
+  const saved = await getSetting<{ state: string; expiresAt: number } | null>("xero_oauth_state", null);
+  if (!saved?.state || saved.expiresAt < Date.now() || !safeEqual(saved.state, state)) {
+    return c.text("Invalid or expired OAuth state. Start Connect Xero again from Admin › Integrations.", 400);
+  }
+  await db.delete(t.settings).where(eq(t.settings.key, "xero_oauth_state"));
   await xeroExchangeCode(code);
   return c.redirect(`${env.WEB_URL}/admin/integrations?xero=connected`);
 });

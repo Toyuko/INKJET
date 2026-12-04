@@ -51,18 +51,28 @@ export async function savePaymentMethod(businessId: string, paymentMethodId: str
 }
 
 /** Charge a saved method when the customer accepts a quote (their consent is the Accept tap). */
-export async function chargeSaved(businessId: string, paymentMethodId: string, amountCents: number, description: string, metadata: Record<string, string>) {
+export async function chargeSaved(
+  businessId: string,
+  paymentMethodId: string,
+  amountCents: number,
+  description: string,
+  metadata: Record<string, string>,
+  opts?: { idempotencyKey?: string },
+) {
   const customer = await ensureStripeCustomer(businessId);
-  return need().paymentIntents.create({
-    amount: amountCents,
-    currency: "aud",
-    customer,
-    payment_method: paymentMethodId,
-    off_session: true,
-    confirm: true,
-    description,
-    metadata,
-  });
+  return need().paymentIntents.create(
+    {
+      amount: amountCents,
+      currency: "aud",
+      customer,
+      payment_method: paymentMethodId,
+      off_session: true,
+      confirm: true,
+      description,
+      metadata,
+    },
+    opts?.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined,
+  );
 }
 
 export function verifyStripeWebhook(raw: string, sig: string | undefined) {

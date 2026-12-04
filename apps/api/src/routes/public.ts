@@ -7,6 +7,7 @@ import { and, asc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { BRAND, lookupU2Code, sphLights, type ProductCard, type ProductDetail } from "@ijp/shared";
 import { db, t } from "../db";
 import type { AppEnv } from "../lib/context";
+import { clientIp } from "../lib/security";
 import { imageUrl } from "../lib/storage";
 import { hit } from "../lib/queue";
 import { bad, notFound } from "../lib/util";
@@ -96,10 +97,9 @@ publicRoutes.get("/errors/u2/:code", (c) => {
 });
 publicRoutes.get("/errors/sph", (c) => c.json(sphLights()));
 
-/** ABN check at sign-up — rate limited per IP. */
+/** ABN check at sign-up — rate limited per trusted platform IP (not client X-Forwarded-For). */
 publicRoutes.get("/abn/:abn", async (c) => {
-  const ip = c.req.header("x-forwarded-for")?.split(",")[0] ?? "local";
-  if (!(await hit(`abn:${ip}`, 30, 3600))) bad("Too many lookups. Try again in an hour.");
+  if (!(await hit(`abn:${clientIp(c)}`, 30, 3600))) bad("Too many lookups. Try again in an hour.");
   const r = await lookupAbn(c.req.param("abn"));
   return r ? c.json(r) : c.json({ message: "That ABN isn't valid or wasn't found." }, 404);
 });

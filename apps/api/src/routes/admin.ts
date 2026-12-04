@@ -13,6 +13,7 @@ import { requireAdmin, requireStaff, type AppEnv } from "../lib/context";
 import { notify } from "../lib/notify";
 import { enqueue } from "../lib/queue";
 import { presignUpload, signedGet } from "../lib/storage";
+import { isAdminSecretSetting } from "../lib/security";
 import { audit, bad, getSetting, notFound, token } from "../lib/util";
 import { putObject, qrSheet } from "../services/documents";
 import { xeroConnectUrl } from "../services/xero";
@@ -100,9 +101,20 @@ adminRoutes.post("/approvals/registration/:id", zValidator("json", z.object({ de
   const product = e!.productId ? (await db.select().from(t.products).where(eq(t.products.id, e!.productId)))[0] : undefined;
   const owners = e!.businessId ? (await db.select({ u: t.members.userId }).from(t.members).where(eq(t.members.businessId, e!.businessId))).map((x) => x.u) : [];
 
+  const claimBusinessId = r.businessId ?? e!.businessId;
+  const notifyUsers = owners.length
+    ? owners
+    : r.registeredByUserId
+      ? [r.registeredByUserId]
+      : [];
+
   if (b.decision === "decline") {
     await db.update(t.warrantyRegistrations).set({ status: "declined", declineReason: b.declineReason, decidedByUserId: a.userId, decidedAt: new Date() }).where(eq(t.warrantyRegistrations.id, r.id));
-    await notify(owners, "N048", { model: e!.model, serial: e!.serial, reason: b.declineReason ?? "Call us on 0402 028 140." });
+    // Preloaded claim squat fix: release the printer if businessId was never bound.
+    if (!e!.businessId && e!.status === "claim_pending") {
+      await db.update(t.equipment).set({ status: "preloaded", siteId: null, lineId: null, installDate: null }).where(eq(t.equipment.id, e!.id));
+    }
+    await notify(notifyUsers, "N048", { model: e!.model, serial: e!.serial, reason: b.declineReason ?? "Call us on 0402 028 140." });
     await audit(a.userId, "registration_decline", "warranty_registration", r.id, null, b);
     return c.json({ ok: true });
   }
@@ -124,8 +136,15 @@ adminRoutes.post("/approvals/registration/:id", zValidator("json", z.object({ de
     start = new Date();
     end = addMonths(start, months);
   }
+  if (!e!.businessId && !claimBusinessId) bad("This claim has no business to bind. Ask the customer to register again.");
   await db.update(t.warrantyRegistrations).set({ status: "approved", kind, warrantyYears: years, warrantyMonths: months, startDate: start, endDate: end, decidedByUserId: a.userId, decidedAt: new Date() }).where(eq(t.warrantyRegistrations.id, r.id));
-  await db.update(t.equipment).set({ status: "active", warrantyEndsOn: end, ...(kind === "app_extension" ? { appExtensionGivenAt: new Date() } : {}) }).where(eq(t.equipment.id, r.equipmentId));
+  // Bind businessId only on staff approval for preloaded claims (decision E7).
+  await db.update(t.equipment).set({
+    status: "active",
+    warrantyEndsOn: end,
+    ...(e!.businessId ? {} : { businessId: claimBusinessId! }),
+    ...(kind === "app_extension" ? { appExtensionGivenAt: new Date() } : {}),
+  }).where(eq(t.equipment.id, r.equipmentId));
   await enqueue("documents", { kind: "warranty_certificate", registrationId: r.id });
   await audit(a.userId, `registration_approve_${kind}`, "warranty_registration", r.id, null, b);
   return c.json({ ok: true, endDate: end });
@@ -388,18 +407,24 @@ adminRoutes.patch("/support/:id", zValidator("json", z.object({ status: z.enum([
 
 // ---------------------------- Rewards, vouchers, commission ----------------------------
 
-adminRoutes.get("/settings/:key", async (c) => c.json(await getSetting(c.req.param("key"), null)));
+adminRoutes.get("/settings/:key", async (c) => {
+  const a = c.get("actor");
+  const key = c.req.param("key");
+  if (isAdminSecretSetting(key)) requireAdmin(a);
+  return c.json(await getSetting(key, null));
+});
 adminRoutes.put("/settings/:key", async (c) => {
   const a = c.get("actor");
   requireAdmin(a);
+  const key = c.req.param("key");
   const value = await c.req.json();
-  if (c.req.param("key") === "rewards") {
+  if (key === "rewards") {
     const errs = validateRewardSettings({ ...DEFAULT_REWARD_SETTINGS, ...(value as Partial<RewardSettings>) });
     if (errs.length) bad(errs.join(" "));
   }
-  const before = await getSetting(c.req.param("key"), null);
-  await db.insert(t.settings).values({ key: c.req.param("key"), value, updatedByUserId: a.userId }).onConflictDoUpdate({ target: t.settings.key, set: { value, updatedByUserId: a.userId, updatedAt: new Date() } });
-  await audit(a.userId, "settings_update", "settings", c.req.param("key"), before, value);
+  const before = await getSetting(key, null);
+  await db.insert(t.settings).values({ key, value, updatedByUserId: a.userId }).onConflictDoUpdate({ target: t.settings.key, set: { value, updatedByUserId: a.userId, updatedAt: new Date() } });
+  await audit(a.userId, "settings_update", "settings", key, before, value);
   return c.json({ ok: true });
 });
 
@@ -487,10 +512,16 @@ adminRoutes.get("/audit", async (c) => {
 });
 
 adminRoutes.get("/integrations", async (c) => {
-  requireAdmin(c.get("actor"));
+  const a = c.get("actor");
+  requireAdmin(a);
   const xero = await getSetting<{ expires_at: number } | null>("xero_tokens", null);
+  const state = token(24);
+  await db
+    .insert(t.settings)
+    .values({ key: "xero_oauth_state", value: { state, expiresAt: Date.now() + 10 * 60_000 }, updatedByUserId: a.userId })
+    .onConflictDoUpdate({ target: t.settings.key, set: { value: { state, expiresAt: Date.now() + 10 * 60_000 }, updatedByUserId: a.userId, updatedAt: new Date() } });
   return c.json({
-    xero: { connected: Boolean(xero), connectUrl: xeroConnectUrl(token(12)) },
+    xero: { connected: Boolean(xero), connectUrl: xeroConnectUrl(state) },
     stripe: { configured: Boolean(env.STRIPE_SECRET_KEY) },
     abn: { configured: Boolean(env.ABR_GUID) },
     youtube: { configured: Boolean(env.YOUTUBE_API_KEY && env.YOUTUBE_CHANNEL_ID) },

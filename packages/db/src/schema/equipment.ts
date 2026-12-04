@@ -39,6 +39,8 @@ export const equipment = pgTable("equipment", {
 export const warrantyRegistrations = pgTable("warranty_registrations", {
   id: uuid("id").primaryKey().defaultRandom(),
   equipmentId: uuid("equipment_id").notNull().references(() => equipment.id, { onDelete: "cascade" }),
+  /** Claiming / registering business. Set even when equipment.businessId stays null until staff approve a preloaded claim. */
+  businessId: uuid("business_id").references(() => businesses.id),
   registeredByUserId: text("registered_by_user_id").references(() => user.id),
   registeredAt: ts("registered_at").notNull().defaultNow(),
   /** Serial number exactly as the customer typed it, plus the required photo of the serial label. */

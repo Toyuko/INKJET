@@ -12,6 +12,11 @@ const Env = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().default("http://localhost:8787"),
   TRUSTED_ORIGINS: z.string().default(""),
+  /** When true, trust X-Real-IP / final X-Forwarded-For hop (edge must overwrite client values). */
+  TRUST_PROXY: z
+    .string()
+    .default("false")
+    .transform((v) => ["1", "true", "yes", "on"].includes(v.toLowerCase())),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default("ap-southeast-2"),
   S3_BUCKET: z.string().default("ijp-files"),

@@ -8,6 +8,13 @@
       "when": 1796396737094,
       "tag": "0000_striped_maximus",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796399000000,
+      "tag": "0001_warranty_claim_business",
+      "breakpoints": true
     }
   ]
 }

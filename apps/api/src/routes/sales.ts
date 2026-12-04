@@ -8,6 +8,7 @@ import { db, t } from "../db";
 import { requireApproved, requireBusiness, requireCan, requireUser, type AppEnv, type Caller } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
 import { enqueue, hit } from "../lib/queue";
+import { isQuoteOpenStatus } from "../lib/security";
 import { ownsUploadKey, presignUpload, signedGet } from "../lib/storage";
 import { audit, bad, getSetting, nextNumber, notFound } from "../lib/util";
 import { priceQuote, priceViews } from "../services/pricing";
@@ -135,9 +136,14 @@ salesRoutes.post(
     requireApproved(a);
     requireCan(a, "accept_and_pay");
     const b = c.req.valid("json");
-    const [q] = await db.select().from(t.quotes).where(and(eq(t.quotes.id, c.req.param("id")), eq(t.quotes.businessId, a.businessId)));
+    const quoteId = c.req.param("id");
+    const [q] = await db.select().from(t.quotes).where(and(eq(t.quotes.id, quoteId), eq(t.quotes.businessId, a.businessId)));
     if (!q) notFound();
-    if (!["sent", "viewed"].includes(q.status)) bad("This quote can't be accepted now.");
+    if (q.status === "accepted" || q.status === "invoiced" || q.status === "paid") {
+      const [existing] = await db.select().from(t.orders).where(eq(t.orders.quoteId, q.id)).orderBy(desc(t.orders.createdAt)).limit(1);
+      if (existing) return c.json({ ok: true, orderId: existing.id, idempotent: true });
+    }
+    if (!isQuoteOpenStatus(q.status)) bad("This quote can't be accepted now.");
     if (q.expiresAt && q.expiresAt < new Date()) bad("This quote has expired. Tap Re-request for current pricing.");
     if (b.poFileKey && !ownsUploadKey(b.poFileKey, a.userId)) bad("Upload the PO again.");
     const [biz] = await db.select().from(t.businesses).where(eq(t.businesses.id, a.businessId));
@@ -147,38 +153,73 @@ salesRoutes.post(
     const rewards = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
     if (b.pay === "card" && total > (biz!.cardLimitCents ?? rewards.cardLimitCents)) bad("Over the card limit for one order. Please pay by BECS direct debit, bank transfer or PO.");
 
-    await db.update(t.quotes).set({ status: "accepted", acceptedAt: new Date(), acceptedByName: b.name, acceptedPosition: b.position, poNumber: b.poNumber, poFileKey: b.poFileKey, updatedAt: new Date() }).where(eq(t.quotes.id, q.id));
-    if (q.voucherIds.some(Boolean)) {
-      const vs = await db.select().from(t.vouchers).where(inArray(t.vouchers.id, q.voucherIds));
-      if (vs.some((v) => v.type === "loyalty_printer")) await db.update(t.loyaltyCounters).set({ lastRedemptionQuarter: quarterKey(new Date()) }).where(eq(t.loyaltyCounters.businessId, a.businessId));
+    // Atomic transition: only one concurrent accept wins the status change.
+    const accepted = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(t.quotes)
+        .set({ status: "accepted", acceptedAt: new Date(), acceptedByName: b.name, acceptedPosition: b.position, poNumber: b.poNumber, poFileKey: b.poFileKey, updatedAt: new Date() })
+        .where(and(eq(t.quotes.id, q.id), inArray(t.quotes.status, ["sent", "viewed"])))
+        .returning();
+      if (!row) return null;
+      if (q.voucherIds.some(Boolean)) {
+        const vs = await tx.select().from(t.vouchers).where(inArray(t.vouchers.id, q.voucherIds));
+        if (vs.some((v) => v.type === "loyalty_printer")) {
+          await tx.update(t.loyaltyCounters).set({ lastRedemptionQuarter: quarterKey(new Date()) }).where(eq(t.loyaltyCounters.businessId, a.businessId));
+        }
+      }
+      const [order] = await tx.insert(t.orders).values({ quoteId: q.id, businessId: a.businessId, paymentMethod: b.pay }).returning();
+      return { quote: row, order: order! };
+    });
+
+    if (!accepted) {
+      const [existing] = await db.select().from(t.orders).where(eq(t.orders.quoteId, q.id)).orderBy(desc(t.orders.createdAt)).limit(1);
+      if (existing) return c.json({ ok: true, orderId: existing.id, idempotent: true });
+      bad("This quote can't be accepted now.");
     }
-    const [order] = await db.insert(t.orders).values({ quoteId: q.id, businessId: a.businessId, paymentMethod: b.pay }).returning();
+
     await enqueue("xero", { kind: "accept_quote", quoteId: q.id });
 
     if (b.pay === "card" || b.pay === "becs") {
       const [pm] = b.paymentMethodId ? await db.select().from(t.paymentMethods).where(and(eq(t.paymentMethods.id, b.paymentMethodId), eq(t.paymentMethods.businessId, a.businessId))) : [];
       if (!pm) bad("Choose a saved card or bank account.");
       try {
-        const pi = await chargeSaved(a.businessId, pm.stripePaymentMethodId, total, `${q.xeroQuoteNumber ?? q.requestNo} — ${biz!.name}`, { quoteId: q.id, orderId: order!.id });
-        await db.update(t.orders).set({ stripePaymentIntentId: pi.id, status: pi.status === "succeeded" ? "paid" : "awaiting_payment" }).where(eq(t.orders.id, order!.id));
+        const pi = await chargeSaved(
+          a.businessId,
+          pm.stripePaymentMethodId,
+          total,
+          `${q.xeroQuoteNumber ?? q.requestNo} — ${biz!.name}`,
+          { quoteId: q.id, orderId: accepted.order.id },
+          { idempotencyKey: `quote-accept:${q.id}` },
+        );
+        await db.update(t.orders).set({ stripePaymentIntentId: pi.id, status: pi.status === "succeeded" ? "paid" : "awaiting_payment" }).where(eq(t.orders.id, accepted.order.id));
       } catch {
-        await db.update(t.orders).set({ status: "payment_failed" }).where(eq(t.orders.id, order!.id));
+        await db.update(t.orders).set({ status: "payment_failed" }).where(eq(t.orders.id, accepted.order.id));
         await notify([a.userId], "N010", { INV: q.xeroQuoteNumber ?? q.requestNo });
-        return c.json({ ok: false, orderId: order!.id, message: "The card couldn't be charged. We'll send the invoice link instead." }, 402);
+        return c.json({ ok: false, orderId: accepted.order.id, message: "The card couldn't be charged. We'll send the invoice link instead." }, 402);
       }
     }
     await notify(await staffUserIds("quotes"), "N008", { business: biz!.name, QU: q.xeroQuoteNumber ?? q.requestNo, po: b.poNumber ?? "—" });
-    return c.json({ ok: true, orderId: order!.id });
+    return c.json({ ok: true, orderId: accepted.order.id });
   },
 );
 
 salesRoutes.post("/quotes/:id/decline", zValidator("json", z.object({ reason: z.enum(["price", "timing", "product", "elsewhere", "other"]), note: z.string().optional() })), async (c) => {
   const a = c.get("actor");
-  requireBusiness(a);
+  requireApproved(a);
+  requireCan(a, "accept_and_pay");
   const b = c.req.valid("json");
   const [q] = await db.select().from(t.quotes).where(and(eq(t.quotes.id, c.req.param("id")), eq(t.quotes.businessId, a.businessId)));
   if (!q) notFound();
-  await db.update(t.quotes).set({ status: "declined", declineReason: b.reason, declineNote: b.note }).where(eq(t.quotes.id, q.id));
+  if (!isQuoteOpenStatus(q.status)) bad("This quote can't be declined now.");
+
+  const [declined] = await db
+    .update(t.quotes)
+    .set({ status: "declined", declineReason: b.reason, declineNote: b.note, updatedAt: new Date() })
+    .where(and(eq(t.quotes.id, q.id), inArray(t.quotes.status, ["sent", "viewed"])))
+    .returning();
+  if (!declined) bad("This quote can't be declined now.");
+
+  // Only release vouchers when we successfully declined an open quote (never on accepted/paid).
   if (q.voucherIds.length) await db.update(t.vouchers).set({ usedOnQuoteId: null, usedAt: null }).where(inArray(t.vouchers.id, q.voucherIds));
   if (b.reason === "price") await notify(await staffUserIds("quotes"), "N-DECLINE-PRICE", { business: a.businessName, QU: q.xeroQuoteNumber }, { fallback: { title: "Call {business}", text: "Declined {QU} on price.", channels: "Push" } });
   return c.json({ ok: true });
