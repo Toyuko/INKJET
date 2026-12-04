@@ -1,7 +1,7 @@
 /** Resolve a clean absolute origin for metadataBase / canonical URLs. */
 import { BRAND } from "@ijp/shared";
 
-export function cleanWebUrl(raw?: string | null, fallback = BRAND.appUrl): string {
+export function cleanWebUrl(raw?: string | null, fallback: string = BRAND.appUrl): string {
   const candidate = (raw ?? "").trim() || fallback;
   try {
     const u = new URL(candidate);
@@ -26,10 +26,13 @@ export function resolveSiteUrl(): string {
 
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
     const host = process.env.VERCEL_URL?.trim();
-    if (host) return cleanWebUrl(`https://${host}`, `https://${host}`);
+    if (host) {
+      const preview = `https://${host}`;
+      return cleanWebUrl(preview, preview);
+    }
   }
 
-  return cleanWebUrl(BRAND.appUrl);
+  return cleanWebUrl(undefined, BRAND.appUrl);
 }
 
 export const SITE_URL = resolveSiteUrl();
