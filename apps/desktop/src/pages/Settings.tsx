@@ -30,7 +30,7 @@ export function SettingsPage({ me, onSignOut }: { me: Me | null; onSignOut: () =
             <input type="checkbox" checked={mail.data?.subscribed ?? false} disabled={setMail.isPending} onChange={(e) => setMail.mutate(e.target.checked)} />
             Email me INKJETPRINT news and special offers
           </label>
-          <p className="small muted">{mail.data?.pending ? "Check your email to confirm." : "Unsubscribe any time. Order and support emails always come through."}</p>
+          <p className="small muted">{mail.data?.pending ? "Check your email and tap the confirm link before we send offers." : "Unsubscribe any time. Order and support emails always come through."}</p>
           <p className="small muted">This app shows Windows / Mac notifications for order updates, printer alarms from your Site Gateway, and offers you've said yes to.</p>
           <p className="small"><a href={CONTACT.googleReviewUrl}>Rate us on Google</a></p>
         </Card>

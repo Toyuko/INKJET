@@ -105,12 +105,12 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
 | Support tickets / returns | 10 | 06 | Testing | — | support_tickets | support | e2e | — |
-| Care guide + ack | 10.1 | 06 | Testing | — | members.careGuideAckAt | account | UI | Guide PDF wording (49) |
+| Care guide + ack | 10.1 | 06 | Testing | — | members.careGuideAckAt | account | UI | Guide PDF wording (49); web + mobile ack shipped |
 | Downloads library access | 10.3 | 06 | Testing | S3 assets | documents | library | access tests | SDS (22); assets:upload |
 | Video upload + rewards | 11–12 | 06 | Testing | Video host | videos/vouchers | videos/rewards | e2e | Hosting creds |
 | Loyalty / referral credit | 12.2–12.3 | 06 | Testing | Paid invoices | loyalty_*, credit_ledger | workers | financial | Xero paid events |
-| Push + inbox + email templates | 13 | 06 | Testing | EAS/SMTP | notifications | notify | device | Tokens |
-| Mailing list double opt-in | 13.4 | 06/03 | Testing | SMTP | mailing_list | growth | e2e | — |
+| Push + inbox + email templates | 13 | 06 | Testing | EAS/SMTP | notifications | notify | device | Tokens; seed covers N001–N050 + staff ops codes |
+| Mailing list double opt-in | 13.4 | 06/03 | Testing | SMTP | mailing_list | growth | e2e | UI aligned; API re-opt-in clear → Agent 01 |
 
 ---
 

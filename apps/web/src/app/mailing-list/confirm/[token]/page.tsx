@@ -17,9 +17,10 @@ export default function MailingListConfirm({ params }: { params: Promise<{ token
     <div className="narrow">
       <div className="card">
         <div className="logo" style={{ color: "var(--black)" }}>INKJET<span>PRINT</span></div>
-        <h1 style={{ fontSize: 22 }}>Email updates</h1>
-        <p className={state && !state.ok ? "err" : undefined}>{state?.text ?? "One moment…"}</p>
-        <Link className="btn" href="/">INKJETPRINT app</Link>
+        <h1 style={{ fontSize: 22 }}>Confirm email updates</h1>
+        <p className={state && !state.ok ? "err" : undefined}>{state?.text ?? "Confirming your double opt-in…"}</p>
+        {state?.ok ? <p className="small muted">You&apos;re confirmed. You can unsubscribe from any marketing email in one tap.</p> : null}
+        <Link className="btn" href="/">Back to INKJETPRINT</Link>
       </div>
     </div>
   );

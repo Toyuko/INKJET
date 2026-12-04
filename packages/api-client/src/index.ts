@@ -152,7 +152,7 @@ export function createClient(o: ClientOptions) {
       send: (type: string, id: string, b: { body?: string; attachmentKeys?: string[] }) => post(`/v1/chat/${type}/${id}`, b),
     },
     support: {
-      create: (b: { problemType: string; urgency: string; description: string; equipmentId?: string; consolePrinterId?: string; errorCode?: string; cartridgeSerialPhotoKey?: string; testPrintPhotoKey?: string; mediaKeys?: string[] }) => post<{ id: string; ticketNo: string }>("/v1/support/tickets", b),
+      create: (b: { problemType: string; urgency: string; description: string; equipmentId?: string; consolePrinterId?: string; errorCode?: string; cartridgeSerialPhotoKey?: string; testPrintPhotoKey?: string; mediaKeys?: string[] }) => post<{ id: string; ticketNo: string; careGuideReminder?: boolean }>("/v1/support/tickets", b),
       list: () => get<Record<string, unknown>[]>("/v1/support/tickets"),
       get: (id: string) => get<Record<string, unknown>>(`/v1/support/tickets/${id}`),
     },

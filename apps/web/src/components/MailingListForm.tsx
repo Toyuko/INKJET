@@ -1,10 +1,15 @@
 "use client";
-/** Website mailing list sign-up. Double opt-in: we email a confirm link. Consent box is unticked by default. */
+/**
+ * Website mailing list sign-up (decision 54).
+ * Double opt-in: we email a confirm link. Consent box is never pre-ticked.
+ * Re-subscribe after unsubscribe also requires confirm once Agent 01's Spam Act fix lands.
+ */
 import { useState, type FormEvent } from "react";
+import { MAILING_CONSENT } from "@ijp/shared";
 import { api } from "@/lib/api";
 import { Problem } from "@/components/ui";
 
-export function MailingListForm({ dark = false }: { dark?: boolean }) {
+export function MailingListForm({ dark = false, source = "website", agentCode }: { dark?: boolean; source?: "website" | "agent_site" | "event"; agentCode?: string }) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
@@ -16,15 +21,24 @@ export function MailingListForm({ dark = false }: { dark?: boolean }) {
     setState("busy");
     setError(null);
     try {
-      const r = await api.mailingList.subscribe({ email, name: name || undefined, consent: true, source: "website" });
+      const r = await api.mailingList.subscribe({ email, name: name || undefined, consent: true, source, agentCode });
       setState(r.status);
     } catch (err) {
       setError(err);
       setState("idle");
     }
   }
-  if (state === "check_email") return <div className="note" style={{ color: "var(--ink)" }}>Check your email and tap the link to confirm.</div>;
-  if (state === "already_subscribed") return <div className="note" style={{ color: "var(--ink)" }}>You're already on the list. Thanks!</div>;
+  if (state === "check_email") {
+    return (
+      <div className="note" style={{ color: "var(--ink)" }}>
+        <b>Check your email</b>
+        <p style={{ margin: "6px 0 0" }}>Tap the confirm link we just sent. Until you confirm, you won&apos;t get marketing emails (Spam Act double opt-in). Order and support emails are separate.</p>
+      </div>
+    );
+  }
+  if (state === "already_subscribed") {
+    return <div className="note" style={{ color: "var(--ink)" }}>You&apos;re already on the confirmed list. Thanks!</div>;
+  }
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: 8, maxWidth: 520 }}>
       <div className="row">
@@ -33,8 +47,11 @@ export function MailingListForm({ dark = false }: { dark?: boolean }) {
         <button className="btn primary" disabled={state === "busy"}>Subscribe</button>
       </div>
       <label className="check small" style={{ color: dark ? "#ccc" : "var(--grey)" }}>
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> Yes, email me INKJETPRINT news, special offers and product updates. Unsubscribe any time.
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> {MAILING_CONSENT}
       </label>
+      <p className="small muted" style={{ margin: 0, color: dark ? "#aaa" : undefined }}>
+        We&apos;ll email a confirm link. No marketing until you tap it.
+      </p>
       <Problem error={error} />
     </form>
   );

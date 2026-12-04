@@ -56,7 +56,7 @@ export default function Account() {
           <Row style={{ justifyContent: "space-between" }}>
             <View style={{ flex: 1, paddingRight: S.md }}>
               <Text style={{ fontWeight: "700" }}>Email me news and special offers</Text>
-              <P muted small>{mail.data?.pending ? "Check your email to confirm." : "New products, app-only deals and events. Unsubscribe any time."}</P>
+              <P muted small>{mail.data?.pending ? "Check your email and tap the confirm link before we send offers." : "New products, app-only deals and events. Unsubscribe any time."}</P>
             </View>
             <Switch value={mail.data?.subscribed ?? false} onValueChange={(v) => setMail.mutate(v)} trackColor={{ true: C.green }} />
           </Row>
