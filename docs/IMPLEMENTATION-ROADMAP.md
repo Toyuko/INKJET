@@ -45,7 +45,9 @@ Parallel after Phase 1; integrated 4 Dec 2026 into `cursor/master-architecture-p
 | 07 | Agent apply + leads (v3.0); **no v3.1 tables** | **Merged #7** |
 | 05 | Console read-only + protocol lab (TS) | **Merged #5 TS** — Rust/`cargo`/SPH/signing still open |
 
-**Exit (1A pilot readiness):** still requires staging + demo Xero / test Stripe + CI unlock. Coordination branch is buildable locally (`typecheck`/`test`/web build).
+**Exit (1A pilot readiness):** still requires staging + demo Xero / test Stripe + MSVC for desktop + device builds.  
+
+**PROMPT 12 (stabilisation):** Live API E2E green after migration `0002` (Better Auth two-factor columns). Catalogue price privacy verified over HTTP. See `docs/END-TO-END-TEST-REPORT.md`. Coordination branch remains the integration line — **do not merge to `main` yet**.
 
 ---
 

@@ -3,7 +3,7 @@
 **Purpose:** Central coordination for parallel Agents 01–09.  
 **Base commit:** `b396fec` (Phase 1 bootstrap complete)  
 **Coordination branch:** `cursor/master-architecture-prompt-00`  
-**Updated:** 4 December 2026 — **PROMPT 11 controlled merge execution**  
+**Updated:** 4 December 2026 — **PROMPT 12 stabilisation + E2E validation**  
 
 **Rules:** No commits to `main` until coordination lands. Shared schema/auth/migrations → Agent 01 only.  
 **Merge gate:** PROMPT 11 merges completed into the coordination branch. No force-push. No branch deletion.
@@ -89,18 +89,17 @@ PR #7 = v3.0 apply/dashboard/website-kit only. No incomplete schema introduced.
 
 ## Recommended next actions
 
-1. ~~Clear Toyuko GitHub billing~~ — CI green on coordination (run 47374790047).  
-2. Install Rust toolchain → `cargo check` in `apps/desktop/src-tauri`.  
-3. Provide Xero DEMO + Stripe test credentials for commerce smoke.  
-4. Do **not** start Phase 5 v3.1 schema until contracts locked.  
-5. Keep branches; do not delete.
-
----
-
+1. ~~Clear Toyuko GitHub billing~~ — CI green on coordination (run 47374790047).
+2. **PROMPT 12:** Migration `0002` (Better Auth two-factor) applied — without it all `/v1/*` 500.
+3. Live HTTP E2E: **14 pass / 0 fail / 2 blocked** (Stripe + Xero). See `docs/END-TO-END-TEST-REPORT.md`.
+4. Install **MSVC Build Tools** (`link.exe`) then `cargo check` in `apps/desktop/src-tauri`.
+5. Add Stripe test + Xero DEMO secrets to local `.env`; re-run `docs/INTEGRATION-TESTING.md`.
+6. Phase 5 v3.1 remains deferred. Do **not** merge to `main` / deploy production without approval.
 ## Merge policy
 
 - Target PRs at `cursor/master-architecture-prompt-00` (or `main` only after that lands).  
 - Agent 01 migrations must land before dependents.  
 - **No force-push. No branch deletion. No prod deploy from this prompt.**
+
 
 

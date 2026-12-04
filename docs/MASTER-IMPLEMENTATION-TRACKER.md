@@ -1,11 +1,12 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 4 December 2026 (PROMPT 11 controlled merges into coordination branch)  
+**Updated:** 4 December 2026 (PROMPT 12 stabilisation + live HTTP E2E)  
 **Spec:** v3.1  
-**Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`
+**Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
+**E2E report:** `docs/END-TO-END-TEST-REPORT.md`
 
-Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-00` (local validation; GitHub Actions still billing-locked). v3.1 agent features (§14.7–14.13) remain **Not started** / Phase 5. Desktop Rust/signing still incomplete.
+Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12 fixed Better Auth `two_factor` schema (**migration 0002**) and ran live API E2E (**14 pass / 2 blocked** on Stripe/Xero creds). v3.1 §14.7–14.13 **Not started**. Desktop native still blocked on MSVC linker.
 
 ---
 
@@ -16,7 +17,7 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | Monorepo sync to GitHub | — | 00 | Completed | — | — | — | — | — |
 | Architecture / ownership / contracts docs | — | 00 | Completed | — | — | — | — | — |
 | `pnpm install` + typecheck | 18 | 01 / 09 | Completed | Sync | — | — | typecheck green (8/8) | Peer warnings remain (see audit) |
-| First Drizzle migration + seed | 19 | 01 | Completed | Install | `drizzle/0000_*.sql` + 67 tables | — | migrate/seed green | Commit migration files |
+| First Drizzle migration + seed | 19 | 01 | Completed | Install | `0000`+`0001`+`0002` + 67 tables | — | migrate/seed + clean `ijp_e2e` | `0002` Better Auth 2FA columns (PROMPT 12) |
 | Local Docker stack (Postgres/Valkey/MinIO/Mailpit) | 18 | 01 / 09 | Completed | Install | — | `/health` `{"ok":true}` | smoke | Host PG on 5432 → compose uses **5433**; MinIO image → `pgsty/silo` |
 
 ---
@@ -178,8 +179,22 @@ Legend: Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-0
 | Migration `0001` | Applied on local Docker PG (`warranty_registrations.business_id`) |
 | Local gate | `pnpm typecheck` 8/8; `pnpm test` pass (18 API + shared/protocol; 5 live HTTP skipped); web build OK |
 | GitHub Actions | Run 47374790047 **success** after push (billing cleared) |
-| Agent 05 | TS/protocol merged; desktop **not complete** (no cargo/SPH/signing) |
+| Agent 05 | TS/protocol merged; rustup installed; **`cargo check` blocked** (no MSVC `link.exe`); SPH/signing open |
 | Agent 07 v3.1 | Remains **Not started** / Phase 5 |
+
+### PROMPT 12 stabilisation log (4 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Live catalogue before `0002` | **FAIL** — Better Auth schema mismatch → all `/v1/*` 500 |
+| Migration `0002_better_auth_two_factor_fields` | **Applied** on `ijp` + clean `ijp_e2e` |
+| Live HTTP `e2e-http.mjs` | **14 pass / 0 fail / 2 blocked** (Stripe, Xero) |
+| Auth → business onboarding | PASS (`awaiting_approval`) |
+| Price privacy (catalogue) | PASS |
+| Admin secret deny (anonymous) | PASS (403) |
+| `cargo check` | BLOCKED — need Visual Studio Build Tools |
+| Xero / Stripe live | BLOCKED — env vars empty |
+| Docs added | `END-TO-END-TEST-REPORT.md`, `DEVELOPMENT-ENVIRONMENT.md`, `INTEGRATION-TESTING.md` |
 
 ### Phase 1 validation log (4 Dec 2026)
 

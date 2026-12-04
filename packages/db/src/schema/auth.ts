@@ -5,7 +5,7 @@
  * and diff against this file in case the installed version adds columns.
  * App data (business, role, permissions) lives in `members`, not here.
  */
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -59,4 +59,8 @@ export const twoFactor = pgTable("two_factor", {
   secret: text("secret").notNull(),
   backupCodes: text("backup_codes").notNull(),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  // Better Auth two-factor plugin fields (required by installed better-auth schema check).
+  verified: boolean("verified").default(true),
+  failedVerificationCount: integer("failed_verification_count").default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
 });

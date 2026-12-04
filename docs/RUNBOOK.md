@@ -74,14 +74,15 @@ Use this as the Stage 1 gate list. Items marked **blocked** wait on other agents
 - [ ] Secrets only in host secret store (none in git)
 - [ ] Outstanding defects listed (no silent deferrals)
 
-### Security pack — **blocked on Agent 01** (with 04/05/06 as noted)
-- [ ] Quote accept atomicity + Stripe idempotency key (01 / 04)
-- [ ] Quote decline: status allow-list + capability check + no voucher reuse on bad declines (01 / 04)
-- [ ] `GET /v1/admin/settings/:key` requires `requireAdmin` (blocks `xero_tokens` leak) (01 / 08)
-- [ ] Xero OAuth callback `state` verification (01 / 04)
-- [ ] Mailing-list re-subscribe enforces double opt-in (01 / 06)
-- [ ] Preloaded printer claim cannot squat `businessId` before approval (01 / 05)
-- [ ] Rate limits use trusted-proxy IP, not raw client `X-Forwarded-For` (01)
+### Security pack — code landed in PROMPT 11; staging proof still open
+- [x] Quote accept atomicity + Stripe idempotency key (01 / 04) — code on coordination; need staging concurrency
+- [x] Quote decline: status allow-list + capability check (01 / 04)
+- [x] `GET /v1/admin/settings/:key` requires `requireAdmin` (01 / 08)
+- [x] Xero OAuth callback `state` verification (01 / 04) — live DEMO OAuth still needs credentials
+- [x] Mailing-list re-subscribe enforces double opt-in (01 / 06)
+- [x] Preloaded printer claim cannot squat `businessId` before approval (01 / 05) + migration `0001`
+- [x] Rate limits use trusted-proxy IP, not raw client `X-Forwarded-For` (01)
+- [x] Better Auth `two_factor` columns match plugin (migration `0002`, PROMPT 12)
 - [ ] Staff/admin 2FA enforced where promised (01)
 - [ ] `staffAreas` enforced on admin routes (01 / 08)
 

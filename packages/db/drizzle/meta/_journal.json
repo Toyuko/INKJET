@@ -15,6 +15,13 @@
       "when": 1796399000000,
       "tag": "0001_warranty_claim_business",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0002_better_auth_two_factor_fields",
+      "breakpoints": true
     }
   ]
 }

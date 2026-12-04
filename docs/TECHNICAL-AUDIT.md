@@ -1,11 +1,11 @@
 # Technical audit — INKJETPRINT platform
 
-**Date:** 4 December 2026 (updated after PROMPT 11 controlled merges)  
+**Date:** 4 December 2026 (updated after PROMPT 12 stabilisation)  
 **Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
 **Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
-**Auditor role:** PROMPT 00–11 — Master Architect / Integration Manager  
+**Auditor role:** PROMPT 00–12 — Master Architect / Integration / QA  
 
-**Verdict:** Phase 1 bootstrap **complete**. Phase 2 PRs **#1–#9 merged** into `cursor/master-architecture-prompt-00` with local typecheck/test/web-build validation. GitHub Actions remain **billing-locked** (do not claim CI green). High-risk security batch from audit §4 addressed in code on the coordination branch. Desktop Rust/`cargo`/SPH/signing still incomplete. v3.1 §14.7–14.13 remains Phase 5.
+**Verdict:** Phase 2 integrated on `cursor/master-architecture-prompt-00`. PROMPT 12 found and fixed a **runtime blocker**: Better Auth expected `two_factor.verified` / `failed_verification_count` / `locked_until` (migration **0002**) — without it every `/v1/*` call 500’d. Live HTTP E2E now **14 pass / 2 blocked** (Stripe test + Xero DEMO credentials missing). Desktop: rustup installed; **`cargo check` still blocked** on missing MSVC `link.exe`. v3.1 §14.7–14.13 remains Phase 5. **Not** production-ready; **not** merged to `main`.
 
 ---
 
@@ -96,8 +96,10 @@ Deep audit (4 Dec 2026). **PROMPT 11 status** on coordination branch:
 | Console authorize ticket advisory only | 05 | Medium | **Still open** |
 | Dead mobile deep links (`chat`, `s/`, `r/`, `reset`, `software`) | 02 | Medium | **Routes added** in #2 — device smoke still open |
 | Public ABR failure modes | 01 | Low | **Still open** |
-| GitHub Actions billing lock | 09 | Ops | Jobs do not start — **not** a code failure |
-| Desktop Rust / Soft AP / SPH / signing | 05 / 09 | Release | TS console merged; **native desktop incomplete** |
+| GitHub Actions billing lock | 09 | Ops | **Cleared** — coordination CI green (run 47374790047) |
+| Desktop Rust / Soft AP / SPH / signing | 05 / 09 | Release | rustup OK; **MSVC linker missing**; Soft AP/SPH/signing still open |
+| Better Auth `two_factor` schema drift | 01 | High → fixed | Migration `0002` (PROMPT 12); regenerate after better-auth upgrades |
+| Stripe / Xero sandbox credentials | 04 / 09 | Ops | **Empty locally** — live payment/OAuth tests blocked |
 
 ---
 
