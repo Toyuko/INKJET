@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, StoreButtons } from "@/components/site";
 import { MailingListForm } from "@/components/MailingListForm";
+
+export const metadata: Metadata = {
+  title: { absolute: "INKJETPRINT — More Than Ink." },
+  description:
+    "Order ink and parts, register ANSER printers, check printer status and get support — on iPhone, Android, Windows and Mac. Sign in for your business price; public pages never show prices.",
+  alternates: { canonical: "/" },
+};
 
 const FEATURES = [
   { t: "Your price, your account", d: "Sign in to see your business's prices. Quotes come back from our team as a Xero quote you can accept in the app." },

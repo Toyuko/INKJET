@@ -8,7 +8,17 @@ import { EnquiryForm } from "./EnquiryForm";
 type Props = { params: Promise<{ code: string }> };
 type Showcase = { agent: string; products: { slug: string; name: string; category: string; shortDescription: string; imageUrl: string | null; warrantyText: string | null }[] };
 
-export const metadata: Metadata = { title: "ANSER coding and marking", robots: { index: false } };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { code } = await params;
+  const s = await publicGet<Showcase>(`/v1/embed/${encodeURIComponent(code)}`, 600);
+  return {
+    title: s ? `ANSER products · ${s.agent}` : "ANSER coding and marking",
+    description: s
+      ? `ANSER coding and marking through ${s.agent}. Enquire for a quote — prices are never shown in this embed.`
+      : "ANSER coding and marking. Enquire for a quote — prices are never shown in this embed.",
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function Embed({ params }: Props) {
   const { code } = await params;

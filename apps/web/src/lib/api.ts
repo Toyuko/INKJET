@@ -3,7 +3,9 @@
 import { createAuthClient } from "better-auth/react";
 import { twoFactorClient } from "better-auth/client/plugins";
 import { QueryClient } from "@tanstack/react-query";
-import { createClient } from "@ijp/api-client";
+import { ApiError, createClient } from "@ijp/api-client";
+
+export { ApiError };
 
 export const authClient = createAuthClient({ plugins: [twoFactorClient()] });
 
