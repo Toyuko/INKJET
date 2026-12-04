@@ -20,7 +20,7 @@
 | 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | **In progress** (launched; Rust may block cargo) |
 | 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **PR open** — [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | **In progress** (launched) |
-| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **In progress** (launched) |
+| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **PR open** — [#8](https://github.com/Toyuko/INKJET/pull/8) |
 | 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | **PR open** — [#9](https://github.com/Toyuko/INKJET/pull/9) |
 
 Full paths under: `C:\Users\touy_\Documents\GitHub\inkjet-worktrees\`
@@ -56,7 +56,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **05** | Console read-only status plan; protocol lab; desktop when Rust available | — | Install Rust; Soft AP / SPH | 01 claim fix; real SPH (dec 39) | `cargo check` blocked on host | protocol tests already green | — |
 | **06** | Care guide screens; support ticket create; notification template seed | Care-guide ack (web+mobile); web tickets; notify N042–N050; mailing-list DOI UX | Decision 49 PDF wording; SMTP; 01 re-opt-in `confirmedAt` | 01 mailing-list API fix | Coordinate subscribe with 03 | e2e later | [#6](https://github.com/Toyuko/INKJET/pull/6) |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
-| **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
+| **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | Approvals inbox; quote queue; `/approvals/business`; live dashboard counts | Settings/secrets UI deferred | 01 `requireAdmin` on settings | No demos; no Area Map yet | UI + API | [#8](https://github.com/Toyuko/INKJET/pull/8) |
 | **09** | Permission + price-privacy suite skeleton; CI staging skeleton | Harness + CI typecheck/test + RUNBOOK gaps | Live HTTP price-privacy; financial/E2E; staging accounts; 01 security batch | Features from 01–08 | No prod-ready until critical+security+financial green | baseline tests + new harness | [#9](https://github.com/Toyuko/INKJET/pull/9) |
 
 ---
@@ -79,7 +79,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | 2 | Price-privacy automated suite | 09 | API up + 01/04 paths; live HTTP still open | **PR #9** (harness/CI) |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | 02 **PR #2**; 03 **PR #3** |
-| 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | Soft parallel |
+| 5 | Admin approvals + real metrics | 08 | 01 settings fix for secrets | **PR #8** (settings UI still waits on 01) |
 | 6 | Support/care/notify | 06 | 01 mailing-list fix for re-opt-in | **PR #6** |
 | 7 | Agent apply/leads only | 07 | — | Can parallel |
 | 8 | Printer console read-only | 05 | Rust toolchain | Blocked locally |
