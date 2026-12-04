@@ -1,13 +1,34 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { BRAND } from "@ijp/shared";
+import { SITE_URL } from "@/lib/site-url";
 import { Providers } from "./providers";
 import "./globals.css";
 
+const DESCRIPTION =
+  "Order ink, register your ANSER printers, check printer status and get support — for INKJETPRINT customers in Australia. Sign in for your account price; public pages never show prices.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.WEB_URL ?? BRAND.appUrl),
+  metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND.name} — ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
-  description: "Order ink, register your ANSER printers, check printer status and get support — for INKJETPRINT customers in Australia.",
+  description: DESCRIPTION,
+  applicationName: BRAND.name,
+  authors: [{ name: BRAND.legalName }],
+  openGraph: {
+    type: "website",
+    locale: "en_AU",
+    url: SITE_URL,
+    siteName: BRAND.name,
+    title: `${BRAND.name} — ${BRAND.tagline}`,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: `${BRAND.name} — ${BRAND.tagline}`,
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = { themeColor: BRAND.colours.black, width: "device-width", initialScale: 1 };

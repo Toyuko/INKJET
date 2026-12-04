@@ -64,10 +64,10 @@ Legend: Stage 1A code is **written**; runtime bootstrap now proven locally. Rema
 
 | Feature | Spec | Owner | Status | Dependencies | Database | API | Testing | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Public site pages + SEO | 02, 07 web | 03 | Testing | Catalogue | products | public | lighthouse | Content |
-| Price privacy on web | 04.1, 05 | 03/09 | Testing | — | — | public | scrape tests | Must never leak |
-| Customer `/account` | portal | 03 | Testing | Auth | — | account/sales | e2e | Ordering mainly in app |
-| Agent embed `/embed/[code]` | 14.6 | 03/07 | Testing | Growth API | referral/leads | growth | embed | Spam controls |
+| Public site pages + SEO | 02, 07 web | 03 | Testing | Catalogue | products | public | lighthouse | Content; metadataBase uses clean `WEB_URL` |
+| Price privacy on web | 04.1, 05 | 03/09 | In progress | — | — | public | scrape tests | Guard on `publicGet`; scrape suite still Agent 09 |
+| Customer `/account` | portal | 03 | Testing | Auth | — | account/sales | e2e | Quotes + printers + console + rewards; ordering in app |
+| Agent embed `/embed/[code]` | 14.6 | 03/07 | Testing | Growth API | referral/leads | growth | embed | `frame-ancestors *`; noindex; Spam controls |
 | `.well-known` AASA / assetlinks | — | 03 | Testing | — | — | static | — | Apple Team ID / SHA-256 |
 
 ---

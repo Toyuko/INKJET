@@ -10,8 +10,17 @@ import { publicGet } from "@/lib/server";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await publicGet<ProductDetail>(`/v1/catalogue/products/${encodeURIComponent((await params).slug)}`);
-  return p ? { title: p.name, description: p.shortDescription, openGraph: { title: p.name, description: p.shortDescription, images: p.imageUrl ? [p.imageUrl] : [] } } : { title: "Product" };
+  const slug = (await params).slug;
+  const p = await publicGet<ProductDetail>(`/v1/catalogue/products/${encodeURIComponent(slug)}`);
+  if (!p) return { title: "Product", robots: { index: false } };
+  const description = `${p.shortDescription} Sign in for your account price — prices are never shown on this public page.`;
+  return {
+    title: p.name,
+    description,
+    alternates: { canonical: `/p/${p.slug}` },
+    openGraph: { title: p.name, description, images: p.imageUrl ? [p.imageUrl] : [], type: "website" },
+    // Never put dollar amounts in metadata — catalogue API is price-free by contract.
+  };
 }
 
 export default async function ProductPage({ params }: Props) {

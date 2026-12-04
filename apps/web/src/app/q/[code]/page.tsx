@@ -1,7 +1,14 @@
 /** QR sticker on a printer. With the app installed the phone opens it directly; this page is the fallback. */
+import type { Metadata } from "next";
 import { Page, StoreButtons } from "@/components/site";
 
 type Props = { params: Promise<{ code: string }> };
+
+export const metadata: Metadata = {
+  title: "Printer QR",
+  description: "Link this ANSER printer to your INKJETPRINT account. Open the app to register, check status or get help.",
+  robots: { index: false, follow: false },
+};
 
 export default async function PrinterQr({ params }: Props) {
   const { code } = await params;

@@ -19,10 +19,21 @@ const config: NextConfig = {
     return [
       {
         // Everything except the agent showcase (/embed/…) refuses to be framed.
+        // Keep this negative look-ahead in sync with Agent 01 auth rewrite expectations —
+        // /embed must stay publicly frameable; /account and /admin stay first-party only.
         source: "/((?!embed/).*)",
         headers: [{ key: "X-Frame-Options", value: "DENY" }],
       },
-      { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
+      {
+        // Agent website kit (v3 decision 55): allow any parent site to iframe the showcase.
+        // Do not set X-Frame-Options here — CSP frame-ancestors is the modern allow signal.
+        source: "/embed/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer-when-downgrade" },
+        ],
+      },
       {
         source: "/:path*",
         headers: [

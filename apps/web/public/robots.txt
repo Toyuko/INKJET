@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /admin
 Disallow: /account
+Disallow: /embed
 Disallow: /join
 Disallow: /q
 Disallow: /s

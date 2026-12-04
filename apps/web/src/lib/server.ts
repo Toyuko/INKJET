@@ -1,5 +1,6 @@
 /** Server-side fetch for public pages (no session). Prices never come through here. */
 import "server-only";
+import { assertNoPublicPrices } from "./price-privacy";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8787";
 
@@ -7,7 +8,15 @@ export async function publicGet<T>(path: string, revalidate = 300): Promise<T | 
   try {
     const res = await fetch(`${API_URL}${path}`, { next: { revalidate }, headers: { accept: "application/json" } });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    const data = (await res.json()) as T;
+    try {
+      assertNoPublicPrices(data);
+    } catch (err) {
+      // Fail closed: never render a public page that received money fields.
+      console.error(`[price-privacy] blocked ${path}:`, err instanceof Error ? err.message : err);
+      return null;
+    }
+    return data;
   } catch {
     return null;
   }

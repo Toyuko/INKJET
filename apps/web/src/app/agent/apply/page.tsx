@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, StoreButtons } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "Become an agent",
+  description: "Refer manufacturers who need coding and marking. Get a referral link, lead protection and commission on paid printer and machine sales. Apply in the INKJETPRINT app.",
+  alternates: { canonical: "/agent/apply" },
+};
 
 export default function AgentApply() {
   return (
