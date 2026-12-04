@@ -8,8 +8,10 @@ import { Field, Problem } from "@/components/ui";
 
 function SignInForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next") || "/account";
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const params = useSearchParams();
+  const next = params.get("next") || "/account";
+  const initialMode = params.get("mode") === "up" ? "up" : "in";
+  const [mode, setMode] = useState<"in" | "up">(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

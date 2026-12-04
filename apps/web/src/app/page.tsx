@@ -1,44 +1,110 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Page, StoreButtons } from "@/components/site";
+import { CONTACT, WORDING } from "@ijp/shared";
+import { Page, StoreButtons, CtaBand } from "@/components/site";
+import { ProductCard, CatalogueNotice } from "@/components/ProductCard";
 import { MailingListForm } from "@/components/MailingListForm";
+import { FEATURED_SLUGS, getProduct, listCategories } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: { absolute: "INKJETPRINT — More Than Ink." },
   description:
-    "Order ink and parts, register ANSER printers, check printer status and get support — on iPhone, Android, Windows and Mac. Sign in for your business price; public pages never show prices.",
+    "Industrial coding and marking for Australian manufacturers. ANSER printers, ink, end-of-line equipment, support and the INKJETPRINT app. Sign in for your account price.",
   alternates: { canonical: "/" },
 };
 
-const FEATURES = [
-  { t: "Your price, your account", d: "Sign in to see your business's prices. Quotes come back from our team as a Xero quote you can accept in the app." },
-  { t: "Register printers", d: "Type the serial number and snap the label. 7-year warranty on SPH and NexGen printers. Older ANSER printer out of warranty? Register it working and we add 12 months." },
-  { t: "Printer Console", d: "Save each printer by its MAC address. Check ink, alarms and status from your phone, tablet or PC — and open its Web Console in one tap." },
-  { t: "Site Gateway", d: "Leave the desktop app running on a site PC and see your printers' status from anywhere. Status only — nothing remote can start or stop a printer." },
-  { t: "Xonnect and NexLink", d: "The app checks your PC or tablet first, then gives you the right version — Xonnect for Windows, NexLink 64-bit or 32-bit for Android tablets." },
-  { t: "Support that knows your printer", d: "Raise a ticket with photos and the printer's last status attached. Line stopped? Call 0402 028 140." },
-  { t: "Team requests", d: "Operators ask for ink, parts or help. Owners approve. Team chat stays private to your business." },
-  { t: "Manuals and guides", d: "Every quick-start guide, manual and brochure for the printers you own, in one place." },
+const WHY = [
+  { t: "Account pricing", d: "Public pages never show prices. Sign in to see your business price and request a Xero quote you can accept in the app." },
+  { t: "ANSER specialists", d: "SPH, X1, A1 and U2 printers supplied and supported by INKJETPRINT Pty Ltd from Lane Cove West, NSW." },
+  { t: WORDING.printerWarranty.split("(")[0]!.trim(), d: WORDING.printerWarrantyExtension },
+  { t: "App + Printer Console", d: "Register printers, check status, raise tickets and manage team requests on iPhone, Android, Windows and Mac." },
 ];
 
-export default function Home() {
+const INDUSTRIES = [
+  { t: "Food and beverage", d: "Date codes, batch marks and cartons on production and packing lines." },
+  { t: "Packaging and fulfilment", d: "Case coding, labelling and end-of-line carton systems." },
+  { t: "Industrial manufacturing", d: "Parts marking, drums, pallets and bulk packaging." },
+  { t: "Contract packing", d: "Flexible coding setups that move with your SKUs and shifts." },
+];
+
+export default async function Home() {
+  const { source, categories } = await listCategories();
+  const featured = (
+    await Promise.all(FEATURED_SLUGS.map(async (slug) => (await getProduct(slug))?.product ?? null))
+  ).filter(Boolean);
+
   return (
     <Page>
       <section className="hero">
         <div className="wrap">
+          <p className="eyebrow">Australian coding and marking</p>
           <h1>
-            Your coding and marking, <em>in one app.</em>
+            Industrial printing solutions, <em>built around your line.</em>
           </h1>
-          <p>Order ink and parts, register your ANSER printers, check every printer's status and get support from INKJETPRINT — on iPhone, Android, Windows and Mac.</p>
-          <StoreButtons />
+          <p>
+            ANSER printers, ink and cartridges, end-of-line equipment and support — with an app that keeps your fleet, quotes and tickets in one place.
+          </p>
+          <div className="row">
+            <Link className="btn primary" href="/products">Browse products</Link>
+            <Link className="btn" href="/contact">Request a quote</Link>
+            <Link className="btn" href="/sign-in">Sign in</Link>
+          </div>
+          <div style={{ marginTop: 22 }}>
+            <StoreButtons />
+          </div>
         </div>
       </section>
+
       <section className="section">
         <div className="wrap">
-          <h2>What's in it</h2>
-          <p className="lead">Built for Australian manufacturers running ANSER SPH, X1, A1 and U2 printers.</p>
+          <h2>Featured products</h2>
+          <p className="lead">Verified catalogue items from the INKJETPRINT range. Sign in for your account price — public pages never show prices.</p>
+          <CatalogueNotice source={source} />
+          <div className="product-grid">
+            {featured.map((p) => (p ? <ProductCard key={p.slug} product={p} /> : null))}
+          </div>
+          <div className="row" style={{ marginTop: 22 }}>
+            <Link className="btn primary" href="/products">View full catalogue</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="wrap">
+          <h2>Product categories</h2>
+          <p className="lead">Explore the ranges we supply and support.</p>
           <div className="features">
-            {FEATURES.map((f) => (
+            {categories.filter((c) => c.productCount > 0).map((c) => (
+              <Link key={c.slug} href={`/products?category=${encodeURIComponent(c.slug)}`} className="feature" style={{ textDecoration: "none", color: "inherit" }}>
+                <h3>{c.name}</h3>
+                <p>{c.productCount} products</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>Applications and industries</h2>
+          <p className="lead">Coding and marking for manufacturers who need reliable marks on the line.</p>
+          <div className="industry-grid">
+            {INDUSTRIES.map((i) => (
+              <div className="industry" key={i.t}>
+                <h3>{i.t}</h3>
+                <p>{i.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="wrap">
+          <h2>Why choose INKJETPRINT</h2>
+          <p className="lead">Practical support from a local team — not a brochure of invented claims.</p>
+          <div className="features">
+            {WHY.map((f) => (
               <div className="feature" key={f.t}>
                 <h3>{f.t}</h3>
                 <p>{f.d}</p>
@@ -47,22 +113,42 @@ export default function Home() {
           </div>
         </div>
       </section>
+
       <section className="section">
-        <div className="wrap">
-          <h2>Get special offers by email</h2>
-          <p className="lead">New ANSER products, app-only deals and event invites. We email a confirm link first (double opt-in). Unsubscribe any time.</p>
-          <MailingListForm />
+        <div className="wrap row between" style={{ alignItems: "flex-start", gap: 28 }}>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <h2>Customer support</h2>
+            <p className="lead">Line stopped? Call {CONTACT.supportPhone}. For tickets with photos and printer status, use the app or your signed-in account.</p>
+            <div className="row">
+              <a className="btn primary" href={`tel:${CONTACT.supportPhoneIntl}`}>Call support</a>
+              <Link className="btn" href="/support">Support options</Link>
+              <Link className="btn" href="/account/support">Open a ticket</Link>
+            </div>
+          </div>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <h2>Get special offers by email</h2>
+            <p className="lead">Double opt-in. Unsubscribe any time.</p>
+            <MailingListForm />
+          </div>
         </div>
       </section>
+
+      <CtaBand
+        title="Become an INKJETPRINT agent"
+        lead="Refer manufacturers who need coding and marking. Referral link, lead protection and commission on paid printer and machine sales."
+        primary={<Link className="btn primary" href="/agent">Learn about becoming an agent</Link>}
+        secondary={<Link className="btn" href="/contact">Talk to us</Link>}
+      />
+
       <section className="section alt">
         <div className="wrap row between">
           <div>
-            <h2>Already a customer?</h2>
-            <p className="lead" style={{ margin: 0 }}>Create your account with your ABN. We approve new businesses within one business day.</p>
+            <h2>Ready for a quote?</h2>
+            <p className="lead" style={{ margin: 0 }}>Tell us about your product, substrate and line. We&apos;ll come back with the right coding setup.</p>
           </div>
           <div className="row">
-            <Link className="btn primary" href="/sign-in">Sign in</Link>
-            <Link className="btn" href="/agent/apply">Become an agent</Link>
+            <Link className="btn primary" href="/contact">Contact / enquire</Link>
+            <Link className="btn" href="/sign-in">Customer sign in</Link>
           </div>
         </div>
       </section>
