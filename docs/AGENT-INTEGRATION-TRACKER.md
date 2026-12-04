@@ -17,7 +17,7 @@
 | 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | Ready |
 | 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | Ready |
 | 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | Ready — coordinate with 01 |
-| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | Phase 2 in progress — Rust still missing |
+| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | Phase 2 PR open — **Rust/`cargo` still missing** |
 | 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | Ready |
 | 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | Ready — no v3.1 schema yet |
 | 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | Ready |
@@ -53,7 +53,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 | **02** | Sign-up/ABN, shop browse, quote request, printer register UI; dead deep-link routes | — | Device/dev build; Stripe sheet later | 01 APIs; 05 console native; 06 content | Avoid `printer-net` unless with 05 | `pnpm --filter @ijp/mobile typecheck` | — |
 | **03** | Public site no prices; SEO; embed framing; account portal polish | — | Content; lighthouse | Public catalogue APIs; 01 auth rewrites | Never expose prices | web typecheck + scrape checks with 09 | — |
 | **04** | Quote **review** path; Xero **demo** drafts; price-leak tests with 09 | — | Demo Xero credentials; Stripe test keys | 01 for accept/decline atomicity | Shared `sales.ts` / pricing — sync with 01 | financial + leak tests | — |
-| **05** | LAN/Soft-AP-open read-only status; protocol lab notes; gateway status-only verified | Protocol lab + desktop/mobile status UX; `hasWifiPassword` flag; claim API docs for 01 | Install Rust; Soft AP password (47); real SPH (39); signing (48) | 01 claim squat fix; SPH hardware | `cargo` absent — no invent signing | `pnpm --filter @ijp/protocol test` 13/13; desktop typecheck | (pending) |
+| **05** | LAN/Soft-AP-open read-only status; protocol lab notes; gateway status-only verified | Protocol lab + desktop/mobile status UX; `hasWifiPassword` flag; claim API docs for 01 | **Blocker:** Rust/`cargo` missing on host (`cargo check` blocked); Soft AP password (47); real SPH (39); signing (48) | 01 claim squat fix; SPH hardware | `cargo` absent — no invent signing | `pnpm --filter @ijp/protocol test` 13/13; desktop typecheck | [#5](https://github.com/Toyuko/INKJET/pull/5) |
 | **06** | Care guide screens; support ticket create; notification template seed | — | Guide PDF wording (49); SMTP | 01 mailing-list fix for Spam Act | Coordinate subscribe with 03 | e2e later | — |
 | **07** | Agent apply + leads (existing v3.0); website kit attribution | — | **No v3.1 tables** until 01 schema | Existing agents API | Do not invent `agent_campaigns` yet | e2e later | — |
 | **08** | Approvals inbox; quote queue; real dashboard metrics; customer approval | — | No hardcoded demos | 01 admin settings lockdown | Admin settings secrets → wait for 01 | UI + API | — |
