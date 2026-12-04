@@ -13,15 +13,15 @@
 
 | Agent | Branch | Worktree path | Status |
 |---|---|---|---|
-| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | Ready — **start first** |
-| 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | Ready |
-| 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | Ready |
-| 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | Ready — coordinate with 01 |
-| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | Ready — needs Rust |
-| 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | Ready |
-| 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | Ready — no v3.1 schema yet |
-| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | Ready |
-| 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | Ready — continuous tests |
+| 01 Backend / DB / Auth | `agent/01-backend-security` | `…/inkjet-worktrees/agent-01-backend` | **In progress** (launched) |
+| 02 Customer mobile | `agent/02-customer-mobile` | `…/inkjet-worktrees/agent-02-mobile` | **In progress** (launched) |
+| 03 Website / catalogue | `agent/03-website-catalogue` | `…/inkjet-worktrees/agent-03-web` | **In progress** (launched) |
+| 04 Commerce / Xero / Stripe | `agent/04-commerce-payments` | `…/inkjet-worktrees/agent-04-commerce` | **In progress** (launched) |
+| 05 Printer / desktop | `agent/05-printer-desktop` | `…/inkjet-worktrees/agent-05-printer` | **In progress** (launched; Rust may block cargo) |
+| 06 Support / rewards | `agent/06-support-rewards` | `…/inkjet-worktrees/agent-06-support` | **In progress** (launched) |
+| 07 Agent portal | `agent/07-agent-portal` | `…/inkjet-worktrees/agent-07-agents` | **In progress** (launched) |
+| 08 Admin dashboard | `agent/08-admin-dashboard` | `…/inkjet-worktrees/agent-08-admin` | **In progress** (launched) |
+| 09 QA / release | `agent/09-qa-release` | `…/inkjet-worktrees/agent-09-qa` | **In progress** (launched) |
 
 Full paths under: `C:\Users\touy_\Documents\GitHub\inkjet-worktrees\`
 
@@ -75,7 +75,7 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 
 | Order | Item | Owner | Waiting on | State |
 |---|---|---|---|---|
-| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | Launch approval | Queued |
+| 1 | Security batch (accept/decline, settings, OAuth state, mailing-list, XFF, claim) | 01 (+04/05/06) | — | **In progress** |
 | 2 | Price-privacy automated suite | 09 | API up + 01/04 paths | Queued |
 | 3 | Quote review + Xero demo | 04 | 01 accept/decline fix preferred | Queued |
 | 4 | Public web no-price + mobile shop/register | 03 / 02 | Existing contracts OK | Can parallel |
@@ -106,4 +106,4 @@ Hard locks (Agent 01 merge only): `packages/db/src/schema/**`, `apps/api/src/aut
 6. Update this tracker + `MASTER-IMPLEMENTATION-TRACKER.md`  
 7. Open PR; link here  
 
-**Coordinator gate:** Agents are **not** auto-started until launch is approved. Recommended first wave: **01** (security) + **09** (test harness) + **03/02/07** (client work on existing contracts).
+**Coordinator gate:** All Agents 01–09 launched 4 Dec 2026 for Phase 2. Update this file + open PRs when each finishes its slice.
