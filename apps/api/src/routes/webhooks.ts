@@ -1,6 +1,6 @@
 /** Xero and Stripe webhooks, and the Xero connect flow. Raw bodies are verified before anything is trusted. */
 import { Hono } from "hono";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db, t } from "../db";
 import { requireAdmin, type AppEnv } from "../lib/context";
 import { enqueue } from "../lib/queue";
@@ -16,9 +16,18 @@ export const webhookRoutes = new Hono<AppEnv>();
 webhookRoutes.post("/webhooks/xero", async (c) => {
   const raw = await c.req.text();
   if (!verifyXeroWebhook(raw, c.req.header("x-xero-signature"))) return c.body(null, 401);
-  const body = JSON.parse(raw) as { events: { resourceId: string; eventCategory: string; eventType: string }[] };
+  let body: { events: { resourceId: string; eventCategory: string; eventType: string }[] };
+  try {
+    body = JSON.parse(raw) as typeof body;
+  } catch {
+    return c.body(null, 400);
+  }
   for (const ev of body.events ?? []) {
     if (ev.eventCategory !== "INVOICE") continue;
+    const evtKey = `xero_evt:${ev.eventCategory}:${ev.eventType}:${ev.resourceId}`;
+    const seen = await getSetting<{ at: number } | null>(evtKey, null);
+    if (seen) continue;
+
     const [order] = await db.select().from(t.orders).where(eq(t.orders.xeroInvoiceId, ev.resourceId));
     let inv: Awaited<ReturnType<typeof getInvoice>>;
     try {
@@ -39,6 +48,7 @@ webhookRoutes.post("/webhooks/xero", async (c) => {
       const lines = inv.LineItems.map((l) => ({ productId: prods.find((p) => p.code && p.code === l.ItemCode)?.id ?? "", qty: l.Quantity })).filter((l) => l.productId);
       if (lines.length && biz.type === "customer") await enqueue("rewards", { kind: "loyalty_from_invoice", xeroInvoiceId: inv.InvoiceID, businessId: biz.id, lines, credit: false }, { jobId: `loyalty-${inv.InvoiceID}` });
     }
+    await db.insert(t.settings).values({ key: evtKey, value: { at: Date.now() } }).onConflictDoNothing();
   }
   return c.body(null, 200);
 });
@@ -51,6 +61,12 @@ webhookRoutes.post("/webhooks/stripe", async (c) => {
   } catch {
     return c.body(null, 400);
   }
+  // Idempotency: Stripe may retry the same event id.
+  const evtKey = `stripe_evt:${ev.id}`;
+  const seen = await getSetting<{ at: number } | null>(evtKey, null);
+  if (seen) return c.json({ received: true, duplicate: true });
+  await db.insert(t.settings).values({ key: evtKey, value: { at: Date.now(), type: ev.type } }).onConflictDoNothing();
+
   if (ev.type === "setup_intent.succeeded") {
     const si = ev.data.object as { payment_method: string | null; metadata: { businessId?: string } };
     if (si.payment_method && si.metadata.businessId) await savePaymentMethod(si.metadata.businessId, si.payment_method, null);
@@ -59,9 +75,21 @@ webhookRoutes.post("/webhooks/stripe", async (c) => {
     const pi = ev.data.object as { id: string; metadata: { orderId?: string } };
     if (pi.metadata.orderId) {
       const ok = ev.type === "payment_intent.succeeded";
-      const [o] = await db.update(t.orders).set({ status: ok ? "paid" : "payment_failed", paidAt: ok ? new Date() : null }).where(and(eq(t.orders.id, pi.metadata.orderId), eq(t.orders.stripePaymentIntentId, pi.id))).returning();
-      if (o && ok) await enqueue("xero", { kind: "record_payment", orderId: o.id });
+      const nextStatus = ok ? "paid" : "payment_failed";
+      // Only enqueue Xero payment when status actually transitions (avoids duplicate Payments on redelivery).
+      const [o] = await db
+        .update(t.orders)
+        .set({ status: nextStatus, paidAt: ok ? new Date() : null })
+        .where(and(eq(t.orders.id, pi.metadata.orderId), eq(t.orders.stripePaymentIntentId, pi.id), ne(t.orders.status, nextStatus)))
+        .returning();
+      if (o && ok) await enqueue("xero", { kind: "record_payment", orderId: o.id }, { jobId: `xero-pay-${o.id}` });
       if (o && !ok) await notify(await businessManagers(o.businessId), "N010", { INV: o.xeroInvoiceNumber ?? "" });
+    }
+  }
+  if (ev.type === "charge.refunded") {
+    const ch = ev.data.object as { payment_intent?: string | null };
+    if (ch.payment_intent) {
+      await db.update(t.orders).set({ status: "refunded" }).where(eq(t.orders.stripePaymentIntentId, ch.payment_intent));
     }
   }
   return c.json({ received: true });

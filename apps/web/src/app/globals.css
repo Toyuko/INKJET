@@ -122,6 +122,15 @@ img { max-width: 100%; }
   .wrap { padding: 0 14px; }
   .btn { padding: 8px 12px; }
 }
+/* Narrow phones (e.g. 360px) — keep account / auth forms usable */
+@media (max-width: 360px) {
+  .narrow { padding: 0 12px; }
+  .card { padding: 14px; }
+  .row { gap: 8px; }
+  .btn { width: 100%; white-space: normal; }
+  .btn.sm { width: auto; }
+  .topbar nav .hide-sm { display: none; }
+}
 .product img { border-radius: var(--radius); border: 1px solid var(--line); background: var(--soft); width: 100%; aspect-ratio: 1; object-fit: contain; }
 .specs { white-space: pre-line; color: var(--grey); }
 

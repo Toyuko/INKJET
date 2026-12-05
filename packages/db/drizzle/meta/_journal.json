@@ -22,6 +22,20 @@
       "when": 1796400000000,
       "tag": "0002_better_auth_two_factor_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796410000000,
+      "tag": "0003_orders_quote_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796420000000,
+      "tag": "0004_agent_v31",
+      "breakpoints": true
     }
   ]
 }

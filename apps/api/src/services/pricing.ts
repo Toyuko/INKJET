@@ -4,7 +4,7 @@
  */
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import {
-  areaCheckStub, buildQuote, canRedeemLoyalty, freightFor, priceViewFor, quoteRoute, resolveQuoteRoute, resolveUnitPrice, DEFAULT_REWARD_SETTINGS,
+  buildQuote, canRedeemLoyalty, freightFor, priceViewFor, quoteRoute, resolveQuoteRoute, resolveUnitPrice, DEFAULT_REWARD_SETTINGS,
   type BuiltQuote, type PriceResponse, type ProductKind, type QuoteLineInput, type RewardSettings, type Voucher, type VoucherType,
 } from "@ijp/shared";
 import { db, t } from "../db";
@@ -131,8 +131,8 @@ export async function priceQuote(i: PriceQuoteInput): Promise<PricedQuote> {
 
   const built = missingPrice ? null : buildQuote({ lines: lineInputs, vouchers, tradeIn, referralCreditCents: credit, referralCreditIds: creditIds, freightCents: freight, gstRate: i.isExport ? 0 : 0.1 });
 
-  // v3.1 area-check gate (stub until Agents 01/07 ship area_checks + allocations). Keep this call site.
-  const area = areaCheckStub({
+  const { runAreaCheck } = await import("../lib/area-check");
+  const area = await runAreaCheck({
     source: i.source === "get_my_price" ? "get_my_price" : "quote",
     businessId: i.businessId,
     postcode: i.postcode,

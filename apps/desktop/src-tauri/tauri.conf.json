@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' ipc: http://ipc.localhost http://localhost:8787 https://api.inkjetprint.com.au https://staging-api.inkjetprint.com.au; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' ipc: http://ipc.localhost http://localhost:8787 https://inkjetprint-api-staging.ijp-touy.workers.dev https://api.inkjetprint.com.au https://staging-api.inkjetprint.com.au; style-src 'self' 'unsafe-inline'"
     }
   },
   "bundle": {

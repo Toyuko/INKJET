@@ -25,6 +25,15 @@ type CfEnv = {
   EMAIL_FROM?: string;
   RESEND_API_KEY?: string;
   EMAIL_VERIFY_EXPIRES_HOURS?: string;
+  XERO_CLIENT_ID?: string;
+  XERO_CLIENT_SECRET?: string;
+  XERO_TENANT_ID?: string;
+  XERO_WEBHOOK_KEY?: string;
+  XERO_REDIRECT_URI?: string;
+  XERO_TRACKING_CATEGORY?: string;
+  XERO_TRACKING_OPTION?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
   MEDIA_BUCKET?: MediaBucket;
   RATE_LIMIT_KV?: { get: (k: string) => Promise<string | null>; put: (k: string, v: string, opts?: { expirationTtl?: number }) => Promise<void> };
   QUEUE_EMAIL?: { send: (body: unknown) => Promise<unknown> };
@@ -53,6 +62,15 @@ function applyEnv(env: CfEnv) {
     EMAIL_FROM: env.EMAIL_FROM,
     RESEND_API_KEY: env.RESEND_API_KEY,
     EMAIL_VERIFY_EXPIRES_HOURS: env.EMAIL_VERIFY_EXPIRES_HOURS,
+    XERO_CLIENT_ID: env.XERO_CLIENT_ID,
+    XERO_CLIENT_SECRET: env.XERO_CLIENT_SECRET,
+    XERO_TENANT_ID: env.XERO_TENANT_ID,
+    XERO_WEBHOOK_KEY: env.XERO_WEBHOOK_KEY,
+    XERO_REDIRECT_URI: env.XERO_REDIRECT_URI,
+    XERO_TRACKING_CATEGORY: env.XERO_TRACKING_CATEGORY,
+    XERO_TRACKING_OPTION: env.XERO_TRACKING_OPTION,
+    STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: env.STRIPE_WEBHOOK_SECRET,
     APP_ENV: "staging",
     TRUST_PROXY: "true",
   };
@@ -70,6 +88,35 @@ function applyEnv(env: CfEnv) {
     QUEUE_CONSOLE: env.QUEUE_CONSOLE,
     QUEUE_SCHEDULE: env.QUEUE_SCHEDULE,
   });
+}
+
+async function handleQueue(
+  batch: { queue: string; messages: { body: unknown; ack: () => void; retry: () => void }[] },
+  env: CfEnv,
+) {
+  applyEnv(env);
+  for (const msg of batch.messages) {
+    const name = batch.queue.toLowerCase();
+    try {
+      if (name.includes("xero")) {
+        const { processXeroJob } = await import("./workers/xero-jobs");
+        await processXeroJob(msg.body as import("./lib/jobs").Jobs["xero"]);
+      } else if (name.includes("document")) {
+        const { processDocumentJob } = await import("./workers/document-jobs");
+        await processDocumentJob(msg.body as import("./lib/jobs").Jobs["documents"]);
+      } else if (name.includes("email")) {
+        const { sendEmail } = await import("./services/email");
+        const body = msg.body as { to: string; subject: string; text: string; html?: string };
+        await sendEmail({ to: body.to, subject: body.subject, text: body.text, html: body.html });
+      } else {
+        console.log(`[cf-queue:${batch.queue}] ack (handler pending)`, JSON.stringify(msg.body).slice(0, 200));
+      }
+      msg.ack();
+    } catch (e) {
+      console.error(`[cf-queue:${batch.queue}]`, e);
+      msg.retry();
+    }
+  }
 }
 
 export default {
@@ -94,15 +141,6 @@ export default {
     const { app } = await import("./app");
     return app.fetch(request);
   },
+  /** Must live on the default export — Workers ignore a top-level named `queue` export. */
+  queue: handleQueue,
 };
-
-export async function queue(
-  batch: { queue: string; messages: { body: unknown; ack: () => void; retry: () => void }[] },
-  env: CfEnv,
-) {
-  applyEnv(env);
-  for (const msg of batch.messages) {
-    console.log(`[cf-queue:${batch.queue}]`, JSON.stringify(msg.body).slice(0, 240));
-    msg.ack();
-  }
-}

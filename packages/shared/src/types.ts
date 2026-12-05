@@ -5,10 +5,10 @@ import type { ConnectionType } from "./mac";
 import type { ConsoleStatus, PrinterSnapshot } from "./printerStatus";
 
 export interface Me {
-  user: { id: string; name: string; email: string; mobile?: string | null };
+  user: { id: string; name: string; email: string; emailVerified: boolean; mobile?: string | null };
   member: { id: string; role: Role; settings: MemberSettings; careGuideAckAt: string | null } | null;
   business: { id: string; name: string; abn: string | null; type: "customer" | "agent" | "distributor" | "partner"; approved: boolean; sharesPrinterStatus: boolean } | null;
-  staff: { isStaff: boolean; isAdmin: boolean };
+  staff: { isStaff: boolean; isAdmin: boolean; twoFactorEnabled: boolean };
 }
 
 export interface CategorySummary {

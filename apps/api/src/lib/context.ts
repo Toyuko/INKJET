@@ -8,12 +8,14 @@ import { and, eq } from "drizzle-orm";
 import { can, DEFAULT_SETTINGS, type Actor, type Capability, type Role } from "@ijp/shared";
 import { auth } from "../auth";
 import { db, t } from "../db";
+import { env } from "../env";
 
 export interface Caller extends Actor {
   userId: string | null;
   email: string | null;
   name: string | null;
   emailVerified: boolean;
+  twoFactorEnabled: boolean;
   memberId: string | null;
   businessName: string | null;
   businessType: "customer" | "agent" | "distributor" | "partner" | null;
@@ -26,7 +28,7 @@ export type AppEnv = { Variables: { actor: Caller; gateway?: typeof t.gateways.$
 
 const PUBLIC: Caller = {
   role: "public", approved: false, businessId: null, settings: DEFAULT_SETTINGS.public,
-  userId: null, email: null, name: null, emailVerified: false, memberId: null, businessName: null, businessType: null, isStaff: false, isAdmin: false, staffAreas: [],
+  userId: null, email: null, name: null, emailVerified: false, twoFactorEnabled: false, memberId: null, businessName: null, businessType: null, isStaff: false, isAdmin: false, staffAreas: [],
 };
 
 /** Loads the caller. A user can belong to several businesses; the app sends X-Business-Id to choose. */
@@ -38,12 +40,13 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
   }
   const u = session.user;
   const emailVerified = Boolean(u.emailVerified);
+  const twoFactorEnabled = Boolean((u as { twoFactorEnabled?: boolean }).twoFactorEnabled);
   const [staffRow] = await db.select().from(t.staff).where(eq(t.staff.userId, u.id)).limit(1);
   if (staffRow) {
     const role: Role = staffRow.role === "admin" ? "admin" : "staff";
     c.set("actor", {
-      ...PUBLIC, role, approved: true, settings: DEFAULT_SETTINGS[role], userId: u.id, email: u.email, name: u.name, emailVerified,
-      isStaff: true, isAdmin: staffRow.role === "admin", staffAreas: staffRow.areas,
+      ...PUBLIC, role, approved: true, settings: DEFAULT_SETTINGS[role], userId: u.id, email: u.email, name: u.name, emailVerified, twoFactorEnabled,
+      isStaff: true, isAdmin: staffRow.role === "admin", staffAreas: staffRow.areas ?? [],
     });
     return next();
   }
@@ -55,7 +58,7 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
     .where(and(eq(t.members.userId, u.id), eq(t.members.status, "active")));
   const pick = rows.find((r) => r.b.id === wanted) ?? rows[0];
   if (!pick) {
-    c.set("actor", { ...PUBLIC, role: "awaiting_approval", userId: u.id, email: u.email, name: u.name, emailVerified });
+    c.set("actor", { ...PUBLIC, role: "awaiting_approval", userId: u.id, email: u.email, name: u.name, emailVerified, twoFactorEnabled });
     return next();
   }
   const approved = pick.b.accessLevel === "approved";
@@ -78,6 +81,7 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
     email: u.email,
     name: u.name,
     emailVerified,
+    twoFactorEnabled,
     memberId: pick.m.id,
     isStaff: false,
     isAdmin: false,
@@ -110,11 +114,23 @@ export function requireCan(a: Caller, cap: Capability) {
   if (!can(a, cap)) throw new HTTPException(403, { message: "You don't have permission to do that." });
 }
 
+/**
+ * Staff gate. Optional `area` is enforced when the staff row has a non-empty areas list
+ * (empty areas = unscoped access for that staff member). Admins always pass area checks.
+ */
 export function requireStaff(a: Caller, area?: string): asserts a is Caller & { userId: string } {
   if (!a.isStaff) throw new HTTPException(403, { message: "INKJETPRINT staff only." });
-  if (area && !a.isAdmin && !a.staffAreas.includes(area)) throw new HTTPException(403, { message: "Not assigned to you." });
+  if (env.REQUIRE_STAFF_2FA && !a.twoFactorEnabled) {
+    throw new HTTPException(403, { message: "Turn on two-factor authentication before using the admin portal." });
+  }
+  if (area && !a.isAdmin && a.staffAreas.length > 0 && !a.staffAreas.includes(area)) {
+    throw new HTTPException(403, { message: "Not assigned to you." });
+  }
 }
 
 export function requireAdmin(a: Caller): asserts a is Caller & { userId: string } {
   if (!a.isAdmin) throw new HTTPException(403, { message: "INKJETPRINT admin only." });
+  if (env.REQUIRE_STAFF_2FA && !a.twoFactorEnabled) {
+    throw new HTTPException(403, { message: "Turn on two-factor authentication before using the admin portal." });
+  }
 }

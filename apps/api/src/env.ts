@@ -17,6 +17,14 @@ const Env = z.object({
     .string()
     .default("false")
     .transform((v) => ["1", "true", "yes", "on"].includes(v.toLowerCase())),
+  /**
+   * When true, staff/admin must have Better Auth 2FA enabled to call /v1/admin/*.
+   * Default false so staging staff are not locked out until 2FA is enrolled (owner enables for pilot).
+   */
+  REQUIRE_STAFF_2FA: z
+    .string()
+    .default("false")
+    .transform((v) => ["1", "true", "yes", "on"].includes(v.toLowerCase())),
   /** node-postgres (default) | neon-http (Cloudflare Workers / Neon serverless). */
   DB_DRIVER: z.enum(["node-postgres", "neon-http", "neon"]).default("node-postgres"),
   /** bullmq (default, needs Redis) | cloudflare (CF Queues bindings). */

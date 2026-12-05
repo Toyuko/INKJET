@@ -1,12 +1,12 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 5 December 2026 (PROMPT 21–22 staging live; PROMPT 23 email verification prepared)  
+**Updated:** 5 December 2026 (PROMPT 26 commerce harden + orders UX; Gate D / ABR / Stripe / Xero still open)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
-**Reports:** `docs/PROMPT-19-AWS-STAGING-ACTIVATION-REPORT.md` · `docs/PROMPT-20-ZERO-COST-MIGRATION-REPORT.md` · `docs/ZERO-COST-ARCHITECTURE.md`
+**Reports:** `docs/PROMPT-21-ZERO-COST-ACTIVATION-REPORT.md` · `docs/PROMPT-22-R2-ACTIVATION-REPORT.md` · `docs/PROMPT-23-EMAIL-VERIFICATION-REPORT.md` · `docs/PROMPT-24-MASTER-GAP-ANALYSIS.md` · `docs/PROMPT-25-STAGE-1A-COMPLETION-REPORT.md` · `docs/PROMPT-26-COMMERCE-INTEGRATION-REPORT.md` · `docs/FEATURE-COMPLETION-MATRIX.md` · `docs/DEVELOPMENT-ROADMAP.md`
 
-Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 19 AWS activation **stopped** (no spend approval). PROMPT 20: **zero-cost** path (Vercel Pro web + CF Workers + Neon + R2 + Queues) — adapters prepared; **Cloudflare/Neon not authenticated; no deploy**. Xero DEMO / Stripe test / MSVC still **Blocked**. **Not** merged to `main`.
+Legend: Phase 2 PRs **#1–#9 merged**. Staging API live on Cloudflare Workers + Neon (PROMPT 21); R2 media live (PROMPT 22); Resend verification wired, inbox E2E pending approval (PROMPT 23). Commerce code + orders UX (PROMPT 26); Xero DEMO / Stripe test / MSVC still **Blocked**. v3.1 §14.7–14.13 **Not started**. **Not** merged to `main`.
 
 ---
 
@@ -82,9 +82,9 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 19 AWS activation **stopped** (no
 | Pricing engine | 05.3 | 04 | Testing | Price tables | catalogue price_* | `/prices` | unit (shared) | Demo company |
 | Quote workflow + follow-ups | 05, 05.7 | 04 | Awaiting integration | PR #4 (after #1) | quotes | sales | integration | Review route in #4; accept race fixed in #1 |
 | RFQ / PO attach | 05.4–05.5 | 04 | Testing | Storage/Xero | rfqs/quotes | sales | integration | — |
-| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | Blocked | Docs `XERO-SETUP.md` | settings + ids | integrations | webhook tests | **BLOCKED** — `XERO_CLIENT_ID/SECRET/TENANT_ID/WEBHOOK_KEY` missing |
-| Stripe saved cards / BECS / webhooks | 06 | 04 | Blocked | Docs `STRIPE-SETUP.md` | payment_methods | payments | webhook tests | **BLOCKED** — `sk_test_` / `pk_test_` / webhook secret missing |
-| Orders list + dispatch/tracking | 15 | 04/08 | Not started | Orders | orders fields | GET orders / admin | e2e | Missing UX |
+| Xero contacts/quotes/invoices/webhooks | 05.6 | 04 | Blocked | Docs `XERO-SETUP.md` | settings + ids | integrations + CF queue consumer | commerce static + webhook | **BLOCKED** live — `XERO_*` missing; code + `processXeroJob` ready |
+| Stripe saved cards / BECS / webhooks | 06 | 04 | Blocked | Docs `STRIPE-SETUP.md` | payment_methods | payments | commerce static + webhook idempotency | **BLOCKED** live — `sk_test_` / `pk_test_` / webhook secret missing |
+| Orders list + dispatch/tracking | 15 | 04/08 | Testing | Orders | orders fields | GET customer + admin patch/refund | commerce.test | Admin + web account UX; mobile screen open; live E2E needs keys |
 | Consumables discount block + v3.1 exceptions | 12, 14.8, 14.11 | 04 | Not started | Allocations | contract_prices | pricing | financial tests | v3.1 schema |
 | Area-check before quote | 05.2, 14.12 | 04/07 | Not started | Area service | — | sales | tests | 01/07 |
 

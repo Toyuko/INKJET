@@ -10,6 +10,7 @@ export type Jobs = {
     | { kind: "create_quote"; quoteId: string }
     | { kind: "send_quote"; quoteId: string }
     | { kind: "accept_quote"; quoteId: string }
+    | { kind: "decline_quote"; quoteId: string }
     | { kind: "record_payment"; orderId: string }
     | { kind: "sync_items" }
     | { kind: "sync_contact"; businessId: string };

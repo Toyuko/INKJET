@@ -1,12 +1,13 @@
 /**
- * Sign up with an ABN (ABN Lookup fills the business name). New businesses wait for approval but can request
- * quotes, trials and sample prints straight away. Staff joining an existing business use their invite link.
+ * Sign up with an ABN (ABN Lookup fills the business name).
+ * Email must be verified before POST /v1/onboarding/business — we stash the payload and finish on the verify screen.
  */
 import { useState } from "react";
 import { Alert, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { formatAbn, isValidAbn, isValidAuPostcode, normaliseAuMobile } from "@ijp/shared";
 import { api, authClient, queryClient } from "@/lib/api";
+import { savePendingOnboarding } from "@/lib/pending-onboarding";
 import { C } from "@/lib/theme";
 import { Button, Card, Choice, ErrorNote, Field, P, Screen, Section } from "@/components/ui";
 
@@ -70,31 +71,37 @@ export default function SignUp() {
         if (postcode && !isValidAuPostcode(postcode)) throw new Error("Postcode must be 4 digits.");
         if (mobile && !normaliseAuMobile(mobile)) throw new Error("Use an Australian mobile starting with 04.");
       }
-      const r = await authClient.signUp.email({ name: name.trim(), email: email.trim().toLowerCase(), password });
+      const trimmedEmail = email.trim().toLowerCase();
+      const r = await authClient.signUp.email({
+        name: name.trim(),
+        email: trimmedEmail,
+        password,
+        callbackURL: "inkjetprint://verify-email",
+      });
       if (r.error) throw new Error(r.error.message ?? "Couldn't create your login");
-      if (params.invite) await api.onboarding.join(params.invite);
-      else {
+
+      if (params.invite) {
+        await savePendingOnboarding({ kind: "invite", token: String(params.invite) });
+      } else {
         const digits = abn.replace(/\D/g, "");
-        await api.onboarding.business({
-          abn: digits,
-          name: biz?.name ?? name.trim(),
-          type,
-          mobile: mobile.trim() || undefined,
-          position: position.trim() || undefined,
-          state: biz?.state ?? undefined,
-          referralCode: params.ref,
-          marketingOptIn: marketing,
-          site: postcode ? { name: "Main site", postcode: postcode.trim(), state: biz?.state ?? undefined } : undefined,
+        await savePendingOnboarding({
+          kind: "business",
+          payload: {
+            abn: digits,
+            name: biz?.name ?? name.trim(),
+            type,
+            mobile: mobile.trim() || undefined,
+            position: position.trim() || undefined,
+            state: biz?.state ?? undefined,
+            referralCode: params.ref ? String(params.ref) : undefined,
+            marketingOptIn: marketing,
+            site: postcode ? { name: "Main site", postcode: postcode.trim(), state: biz?.state ?? undefined } : undefined,
+          },
         });
       }
       await queryClient.invalidateQueries();
-      if (type === "agent" && !params.invite) {
-        Alert.alert("Check your email", "Confirm your email, then finish the agent application and agreement in the app.");
-        router.replace("/agent/apply");
-      } else {
-        Alert.alert("Check your email", "Confirm your email to finish. We'll approve your account shortly — you can request quotes, trials and sample prints now.");
-        router.replace("/(tabs)");
-      }
+      Alert.alert("Check your email", "Confirm your email, then we'll finish registering your business.");
+      router.replace({ pathname: "/(auth)/verify-email", params: { email: trimmedEmail } });
     } catch (e) {
       setError(e);
     } finally {

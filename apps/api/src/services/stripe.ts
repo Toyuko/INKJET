@@ -86,6 +86,8 @@ export async function savePaymentMethod(businessId: string, paymentMethodId: str
 export interface ChargeSavedOpts {
   /** Agent 01 accept path should pass `quote-accept:${quoteId}` (or similar) for Stripe idempotency. */
   idempotencyKey?: string;
+  /** When charging a saved AU BECS debit method. */
+  paymentMethodTypes?: ("card" | "au_becs_debit")[];
 }
 
 /** Charge a saved method when the customer accepts a quote (their consent is the Accept tap). */
@@ -99,6 +101,7 @@ export async function chargeSaved(
 ) {
   const customer = await ensureStripeCustomer(businessId);
   const requestOpts = opts?.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined;
+  const types = opts?.paymentMethodTypes;
   return need().paymentIntents.create(
     {
       amount: amountCents,
@@ -109,6 +112,7 @@ export async function chargeSaved(
       confirm: true,
       description,
       metadata,
+      ...(types?.length ? { payment_method_types: types } : {}),
     },
     requestOpts,
   );
@@ -116,4 +120,14 @@ export async function chargeSaved(
 
 export function verifyStripeWebhook(raw: string, sig: string | undefined) {
   return need().webhooks.constructEvent(raw, sig ?? "", env.STRIPE_WEBHOOK_SECRET);
+}
+
+/** Refund a PaymentIntent (test mode). Never logs PAN/CVC — only PI id and amount. */
+export async function refundPaymentIntent(paymentIntentId: string, amountCents?: number, reason?: "duplicate" | "fraudulent" | "requested_by_customer") {
+  if (!paymentIntentId.startsWith("pi_")) throw new Error("Only Stripe PaymentIntent IDs (pi_…) may be refunded.");
+  return need().refunds.create({
+    payment_intent: paymentIntentId,
+    ...(amountCents != null ? { amount: amountCents } : {}),
+    ...(reason ? { reason } : {}),
+  });
 }

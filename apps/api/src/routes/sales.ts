@@ -10,9 +10,20 @@ import { notify, staffUserIds } from "../lib/notify";
 import { enqueue, hit } from "../lib/queue";
 import { isQuoteOpenStatus } from "../lib/security";
 import { ownsUploadKey, presignUpload, signedGet } from "../lib/storage";
+import { withDbTransaction } from "../lib/db-tx";
 import { audit, bad, getSetting, nextNumber, notFound } from "../lib/util";
 import { priceQuote, priceViews } from "../services/pricing";
 import { chargeSaved, createSetupIntent, savePaymentMethod, stripeReadiness } from "../services/stripe";
+
+function trackingUrl(carrier: string | null | undefined, trackingNo: string | null | undefined): string | null {
+  if (!carrier || !trackingNo) return null;
+  const c = carrier.toLowerCase();
+  const n = encodeURIComponent(trackingNo);
+  if (c.includes("australia post") || c === "auspost") return `https://auspost.com.au/mypost/track/details/${n}`;
+  if (c.includes("startrack")) return `https://startrack.com.au/track/details/${n}`;
+  if (c.includes("tnt")) return `https://www.tnt.com/express/en_au/site/shipping-tools/tracking.html?searchType=con&cons=${n}`;
+  return null;
+}
 
 export const salesRoutes = new Hono<AppEnv>();
 
@@ -149,7 +160,20 @@ salesRoutes.get("/quotes/:id", async (c) => {
 /** Accept: name, position, PO number and/or PO file, then pay (saved card, BECS, Xero link or account terms). */
 salesRoutes.post(
   "/quotes/:id/accept",
-  zValidator("json", z.object({ name: z.string().min(2), position: z.string().min(2), poNumber: z.string().optional(), poFileKey: z.string().optional(), pay: z.enum(["card", "becs", "xero_link", "terms"]), paymentMethodId: z.uuid().optional() })),
+  zValidator(
+    "json",
+    z.object({
+      name: z.string().min(2),
+      position: z.string().min(2),
+      poNumber: z.string().optional(),
+      poFileKey: z.string().optional(),
+      /** Customer-entered PO total (inc GST cents). Warns when it differs from quote total. */
+      poAmountCents: z.number().int().nonnegative().optional(),
+      acknowledgePoMismatch: z.boolean().optional(),
+      pay: z.enum(["card", "becs", "xero_link", "terms"]),
+      paymentMethodId: z.uuid().optional(),
+    }),
+  ),
   async (c) => {
     const a = c.get("actor");
     requireApproved(a);
@@ -168,12 +192,24 @@ salesRoutes.post(
     const [biz] = await db.select().from(t.businesses).where(eq(t.businesses.id, a.businessId));
     if (!biz!.paymentMethodsAllowed.includes(b.pay === "becs" ? "becs" : b.pay)) bad("That payment method isn't set up for your account.");
     const total = q.totalCents ?? 0;
+    if (b.poAmountCents != null && total > 0 && Math.abs(b.poAmountCents - total) > 1 && !b.acknowledgePoMismatch) {
+      return c.json(
+        {
+          ok: false,
+          code: "po_total_mismatch",
+          message: "The PO total doesn't match this quote. Check the figures, or confirm you want to continue.",
+          quoteTotalCents: total,
+          poAmountCents: b.poAmountCents,
+        },
+        409,
+      );
+    }
     if ((b.pay === "card" || b.pay === "becs") && a.settings.payLimitCents != null && total > a.settings.payLimitCents) bad("This is over your pay limit. It's been sent to your manager.");
     const rewards = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
     if (b.pay === "card" && total > (biz!.cardLimitCents ?? rewards.cardLimitCents)) bad("Over the card limit for one order. Please pay by BECS direct debit, bank transfer or PO.");
 
-    // Atomic transition: only one concurrent accept wins the status change.
-    const accepted = await db.transaction(async (tx) => {
+    // Atomic-ish transition (true SQL tx on node-pg; optimistic status guard on neon-http).
+    const accepted = await withDbTransaction(async (tx) => {
       const [row] = await tx
         .update(t.quotes)
         .set({ status: "accepted", acceptedAt: new Date(), acceptedByName: b.name, acceptedPosition: b.position, poNumber: b.poNumber, poFileKey: b.poFileKey, updatedAt: new Date() })
@@ -208,7 +244,10 @@ salesRoutes.post(
           total,
           `${q.xeroQuoteNumber ?? q.requestNo} — ${biz!.name}`,
           { quoteId: q.id, orderId: accepted.order.id },
-          { idempotencyKey: `quote-accept:${q.id}` },
+          {
+            idempotencyKey: `quote-accept:${q.id}`,
+            paymentMethodTypes: b.pay === "becs" ? ["au_becs_debit"] : ["card"],
+          },
         );
         await db.update(t.orders).set({ stripePaymentIntentId: pi.id, status: pi.status === "succeeded" ? "paid" : "awaiting_payment" }).where(eq(t.orders.id, accepted.order.id));
       } catch {
@@ -218,9 +257,29 @@ salesRoutes.post(
       }
     }
     await notify(await staffUserIds("quotes"), "N008", { business: biz!.name, QU: q.xeroQuoteNumber ?? q.requestNo, po: b.poNumber ?? "—" });
+    await audit(a.userId, "quote_accept", "quote", q.id, null, { pay: b.pay, orderId: accepted.order.id, poNumber: b.poNumber ?? null });
     return c.json({ ok: true, orderId: accepted.order.id });
   },
 );
+
+salesRoutes.post("/quotes/:id/cancel", zValidator("json", z.object({ reason: z.string().min(2).max(500) })), async (c) => {
+  const a = c.get("actor");
+  requireApproved(a);
+  requireCan(a, "request_quote");
+  const [q] = await db.select().from(t.quotes).where(and(eq(t.quotes.id, c.req.param("id")), eq(t.quotes.businessId, a.businessId)));
+  if (!q) notFound();
+  if (!["requested", "draft", "sent", "viewed"].includes(q.status)) bad("This quote can't be cancelled now.");
+  const [cancelled] = await db
+    .update(t.quotes)
+    .set({ status: "cancelled", declineNote: c.req.valid("json").reason, updatedAt: new Date() })
+    .where(and(eq(t.quotes.id, q.id), inArray(t.quotes.status, ["requested", "draft", "sent", "viewed"])))
+    .returning();
+  if (!cancelled) bad("This quote can't be cancelled now.");
+  if (q.voucherIds.length) await db.update(t.vouchers).set({ usedOnQuoteId: null, usedAt: null }).where(inArray(t.vouchers.id, q.voucherIds));
+  if (q.xeroQuoteId) await enqueue("xero", { kind: "decline_quote", quoteId: q.id }, { jobId: `xero-decline-${q.id}` });
+  await audit(a.userId, "quote_cancel", "quote", q.id, null, c.req.valid("json"));
+  return c.json({ ok: true });
+});
 
 salesRoutes.post("/quotes/:id/decline", zValidator("json", z.object({ reason: z.enum(["price", "timing", "product", "elsewhere", "other"]), note: z.string().optional() })), async (c) => {
   const a = c.get("actor");
@@ -240,6 +299,7 @@ salesRoutes.post("/quotes/:id/decline", zValidator("json", z.object({ reason: z.
 
   // Only release vouchers when we successfully declined an open quote (never on accepted/paid).
   if (q.voucherIds.length) await db.update(t.vouchers).set({ usedOnQuoteId: null, usedAt: null }).where(inArray(t.vouchers.id, q.voucherIds));
+  if (q.xeroQuoteId) await enqueue("xero", { kind: "decline_quote", quoteId: q.id }, { jobId: `xero-decline-${q.id}` });
   if (b.reason === "price") await notify(await staffUserIds("quotes"), "N-DECLINE-PRICE", { business: a.businessName, QU: q.xeroQuoteNumber }, { fallback: { title: "Call {business}", text: "Declined {QU} on price.", channels: "Push" } });
   return c.json({ ok: true });
 });
@@ -259,6 +319,7 @@ salesRoutes.post(
   zValidator("json", z.object({ category: z.string(), description: z.string().min(5), fields: z.record(z.string(), z.string()).default({}), fileKeys: z.array(z.string()).max(30).default([]), poWithoutQuote: z.boolean().default(false), forBusinessId: z.uuid().optional() })),
   async (c) => {
     const a = c.get("actor");
+    requireVerifiedEmail(a);
     requireBusiness(a);
     const b = c.req.valid("json");
     if (b.fileKeys.some((k) => !ownsUploadKey(k, a.userId))) bad("Upload the files again.");
@@ -271,19 +332,42 @@ salesRoutes.post(
 
 salesRoutes.get("/rfqs", async (c) => {
   const a = c.get("actor");
+  requireVerifiedEmail(a);
   requireBusiness(a);
   return c.json(await db.select().from(t.rfqs).where(eq(t.rfqs.businessId, a.businessId)).orderBy(desc(t.rfqs.createdAt)));
 });
 
 // ---------------------------- Trials, sample prints, printer requests ------
 
+salesRoutes.get("/trials", async (c) => {
+  const a = c.get("actor");
+  requireVerifiedEmail(a);
+  requireBusiness(a);
+  const rows = await db.select().from(t.trials).where(eq(t.trials.businessId, a.businessId)).orderBy(desc(t.trials.createdAt));
+  return c.json(
+    rows.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      status: r.status,
+      productId: r.productId,
+      unitSerial: r.unitSerial,
+      startsOn: r.startsOn?.toISOString() ?? null,
+      dueOn: r.dueOn?.toISOString() ?? null,
+      createdAt: r.createdAt.toISOString(),
+      details: r.details,
+    })),
+  );
+});
+
 salesRoutes.post(
   "/trials",
   zValidator("json", z.object({ kind: z.enum(["printer_request", "trial", "sample_print"]), productId: z.uuid().optional(), details: z.record(z.string(), z.string()).default({}), mediaKeys: z.array(z.string()).default([]), agreementVersion: z.string().optional() })),
   async (c) => {
     const a = c.get("actor");
+    requireVerifiedEmail(a);
     requireBusiness(a);
     const b = c.req.valid("json");
+    if (b.mediaKeys.some((k) => !ownsUploadKey(k, a.userId))) bad("Upload the files again.");
     if (b.kind === "trial") {
       if (!b.agreementVersion) bad("Please accept the trial agreement.");
       const active = await db.select().from(t.trials).where(and(eq(t.trials.businessId, a.businessId), eq(t.trials.kind, "trial"), inArray(t.trials.status, ["requested", "approved", "dispatched", "active", "due"])));
@@ -291,6 +375,7 @@ salesRoutes.post(
     }
     const [r] = await db.insert(t.trials).values({ businessId: a.businessId, requesterUserId: a.userId, ...b }).returning();
     await notify(await staffUserIds("trials"), "N-TRIAL", { business: a.businessName, kind: b.kind.replace("_", " ") }, { fallback: { title: "New {kind}", text: "{business} — check the approvals inbox.", channels: "Push" } });
+    await audit(a.userId, "trial_request", "trial", r!.id, null, { kind: b.kind });
     return c.json(r, 201);
   },
 );
@@ -339,4 +424,58 @@ salesRoutes.delete("/payments/methods/:id", async (c) => {
   requireCan(a, "manage_saved_cards");
   await db.delete(t.paymentMethods).where(and(eq(t.paymentMethods.id, c.req.param("id")), eq(t.paymentMethods.businessId, a.businessId)));
   return c.json({ ok: true });
+});
+
+// ---------------------------- Orders (from accepted quotes) ----------------
+
+salesRoutes.get("/orders", async (c) => {
+  const a = c.get("actor");
+  requireVerifiedEmail(a);
+  requireBusiness(a);
+  const rows = await db
+    .select({ o: t.orders, q: t.quotes })
+    .from(t.orders)
+    .innerJoin(t.quotes, eq(t.quotes.id, t.orders.quoteId))
+    .where(eq(t.orders.businessId, a.businessId))
+    .orderBy(desc(t.orders.createdAt))
+    .limit(100);
+  const showMoney = maySeeQuoteMoney(a);
+  return c.json(
+    rows.map(({ o, q }) => ({
+      id: o.id,
+      status: o.status,
+      paymentMethod: o.paymentMethod,
+      requestNo: q.requestNo,
+      xeroQuoteNumber: q.xeroQuoteNumber,
+      xeroInvoiceNumber: o.xeroInvoiceNumber,
+      xeroOnlineInvoiceUrl: o.xeroOnlineInvoiceUrl,
+      totalCents: showMoney ? q.totalCents : null,
+      paidAt: o.paidAt?.toISOString() ?? null,
+      dispatchedAt: o.dispatchedAt?.toISOString() ?? null,
+      carrier: o.carrier,
+      trackingNo: o.trackingNo,
+      trackingUrl: trackingUrl(o.carrier, o.trackingNo),
+      createdAt: o.createdAt.toISOString(),
+      agentBusinessId: q.agentBusinessId,
+    })),
+  );
+});
+
+salesRoutes.get("/orders/:id", async (c) => {
+  const a = c.get("actor");
+  requireVerifiedEmail(a);
+  requireBusiness(a);
+  const [row] = await db
+    .select({ o: t.orders, q: t.quotes })
+    .from(t.orders)
+    .innerJoin(t.quotes, eq(t.quotes.id, t.orders.quoteId))
+    .where(and(eq(t.orders.id, c.req.param("id")), eq(t.orders.businessId, a.businessId)));
+  if (!row) notFound();
+  const showMoney = maySeeQuoteMoney(a);
+  return c.json({
+    ...row.o,
+    quote: showMoney ? row.q : { ...redactMoneyFields(row.q), lines: null },
+    trackingUrl: trackingUrl(row.o.carrier, row.o.trackingNo),
+    totalCents: showMoney ? row.q.totalCents : null,
+  });
 });

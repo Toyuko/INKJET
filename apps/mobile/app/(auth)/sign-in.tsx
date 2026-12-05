@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { authClient, queryClient } from "@/lib/api";
+import { api, authClient, queryClient } from "@/lib/api";
 import { Button, ErrorNote, Field, P, Screen } from "@/components/ui";
 
 export default function SignIn() {
@@ -15,10 +15,24 @@ export default function SignIn() {
   async function go() {
     setBusy(true);
     setError(null);
-    const r = await authClient.signIn.email({ email: email.trim().toLowerCase(), password });
+    const trimmed = email.trim().toLowerCase();
+    const r = await authClient.signIn.email({ email: trimmed, password });
     setBusy(false);
     if (r.error) return setError(new Error(r.error.message ?? "Couldn't sign in"));
     await queryClient.invalidateQueries();
+    try {
+      const me = await api.me.get();
+      if (me && !me.user.emailVerified) {
+        router.replace({ pathname: "/(auth)/verify-email", params: { email: trimmed } });
+        return;
+      }
+      if (me && me.user.emailVerified && !me.business) {
+        router.replace("/account/add-business");
+        return;
+      }
+    } catch {
+      /* session may still settle — land on tabs */
+    }
     router.replace("/(tabs)");
   }
 

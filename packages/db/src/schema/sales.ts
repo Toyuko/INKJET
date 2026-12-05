@@ -1,5 +1,5 @@
 /** Quotes, RFQs, orders, payments, trials, sample prints and trade-ins — plan 05, 06, 07.3, 07.4. */
-import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { QuoteLine } from "@ijp/shared";
 import { user } from "./auth";
 import { businesses, sites } from "./core";
@@ -66,22 +66,26 @@ export const rfqs = pgTable("rfqs", {
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
-export const orders = pgTable("orders", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  quoteId: uuid("quote_id").notNull().references(() => quotes.id),
-  businessId: uuid("business_id").notNull().references(() => businesses.id),
-  xeroInvoiceId: text("xero_invoice_id"),
-  xeroInvoiceNumber: text("xero_invoice_number"),
-  xeroOnlineInvoiceUrl: text("xero_online_invoice_url"),
-  paymentMethod: text("payment_method").notNull(), // card | becs | xero_link | terms
-  stripePaymentIntentId: text("stripe_payment_intent_id"),
-  status: text("status").notNull().default("awaiting_payment"), // awaiting_payment | paid | payment_failed | dispatched | delivered | refunded
-  paidAt: ts("paid_at"),
-  dispatchedAt: ts("dispatched_at"),
-  carrier: text("carrier"),
-  trackingNo: text("tracking_no"),
-  createdAt: ts("created_at").notNull().defaultNow(),
-});
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quoteId: uuid("quote_id").notNull().references(() => quotes.id),
+    businessId: uuid("business_id").notNull().references(() => businesses.id),
+    xeroInvoiceId: text("xero_invoice_id"),
+    xeroInvoiceNumber: text("xero_invoice_number"),
+    xeroOnlineInvoiceUrl: text("xero_online_invoice_url"),
+    paymentMethod: text("payment_method").notNull(), // card | becs | xero_link | terms
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    status: text("status").notNull().default("awaiting_payment"), // awaiting_payment | paid | payment_failed | dispatched | delivered | refunded
+    paidAt: ts("paid_at"),
+    dispatchedAt: ts("dispatched_at"),
+    carrier: text("carrier"),
+    trackingNo: text("tracking_no"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (tbl) => [uniqueIndex("orders_quote_id_unique").on(tbl.quoteId)],
+);
 
 /** Card numbers are NEVER stored. Stripe holds the card. */
 export const paymentMethods = pgTable("payment_methods", {

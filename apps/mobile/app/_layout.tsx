@@ -57,6 +57,7 @@ function Root() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="account/add-business" options={{ title: "Add your business", presentation: "modal" }} />
         <Stack.Screen name="console/index" options={{ title: "Printer Console" }} />
         <Stack.Screen name="console/add" options={{ title: "Add a printer", presentation: "modal" }} />
         <Stack.Screen name="console/[id]" options={{ title: "Printer" }} />

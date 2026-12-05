@@ -13,10 +13,21 @@ export interface AbnResult {
   postcode: string | null;
 }
 
+export class AbrNotConfiguredError extends Error {
+  constructor() {
+    super("ABR_GUID not configured");
+    this.name = "AbrNotConfiguredError";
+  }
+}
+
+export function abrConfigured(): boolean {
+  return Boolean(env.ABR_GUID?.trim());
+}
+
 export async function lookupAbn(abn: string): Promise<AbnResult | null> {
   const clean = abn.replace(/\s/g, "");
   if (!isValidAbn(clean)) return null;
-  if (!env.ABR_GUID) throw new Error("ABR_GUID not configured");
+  if (!abrConfigured()) throw new AbrNotConfiguredError();
   const res = await fetch(`https://abr.business.gov.au/json/AbnDetails.aspx?abn=${clean}&guid=${env.ABR_GUID}&callback=cb`);
   const text = await res.text();
   const json = JSON.parse(text.replace(/^cb\(/, "").replace(/\);?\s*$/, "")) as {

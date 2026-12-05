@@ -81,12 +81,21 @@ export function createClient(o: ClientOptions) {
       get: (id: string) => get<Record<string, unknown> & { pdfUrl: string | null }>(`/v1/quotes/${id}`),
       request: (b: { source: "catalogue" | "reorder" | "team_request" | "agent"; items: { productId: string; qty: number }[]; siteId?: string; voucherIds?: string[]; tradeInId?: string; useReferralCredit?: boolean; notes?: string; forBusinessId?: string }) => post<{ id: string; requestNo: string; route: "auto" | "review"; totalCents: number | null }>("/v1/quotes", b),
       getMyPrice: (productId: string, siteId?: string) => post<{ id: string; requestNo: string; route: "auto" | "review" }>("/v1/quotes/get-my-price", { productId, siteId }),
-      accept: (id: string, b: { name: string; position: string; poNumber?: string; poFileKey?: string; pay: "card" | "becs" | "xero_link" | "terms"; paymentMethodId?: string }) => post<{ ok: boolean; orderId: string }>(`/v1/quotes/${id}/accept`, b),
+      accept: (id: string, b: { name: string; position: string; poNumber?: string; poFileKey?: string; poAmountCents?: number; acknowledgePoMismatch?: boolean; pay: "card" | "becs" | "xero_link" | "terms"; paymentMethodId?: string }) =>
+        post<{ ok: boolean; orderId?: string; code?: string; message?: string; quoteTotalCents?: number; poAmountCents?: number }>(`/v1/quotes/${id}/accept`, b),
       decline: (id: string, reason: "price" | "timing" | "product" | "elsewhere" | "other", note?: string) => post(`/v1/quotes/${id}/decline`, { reason, note }),
+      cancel: (id: string, reason: string) => post(`/v1/quotes/${id}/cancel`, { reason }),
       rerequest: (id: string) => post(`/v1/quotes/${id}/rerequest`),
     },
+    orders: {
+      list: () => get<{ id: string; status: string; requestNo: string; totalCents: number | null; carrier: string | null; trackingNo: string | null; trackingUrl: string | null; createdAt: string }[]>("/v1/orders"),
+      get: (id: string) => get<Record<string, unknown>>(`/v1/orders/${id}`),
+    },
     rfqs: { create: (b: { category: string; description: string; fields?: Record<string, string>; fileKeys?: string[]; poWithoutQuote?: boolean; forBusinessId?: string }) => post("/v1/rfqs", b), list: () => get("/v1/rfqs") },
-    trials: { create: (b: { kind: "printer_request" | "trial" | "sample_print"; productId?: string; details?: Record<string, string>; mediaKeys?: string[]; agreementVersion?: string }) => post("/v1/trials", b) },
+    trials: {
+      list: () => get<{ id: string; kind: string; status: string; productId: string | null; unitSerial: string | null; startsOn: string | null; dueOn: string | null; createdAt: string; details: Record<string, string> }[]>("/v1/trials"),
+      create: (b: { kind: "printer_request" | "trial" | "sample_print"; productId?: string; details?: Record<string, string>; mediaKeys?: string[]; agreementVersion?: string }) => post("/v1/trials", b),
+    },
     tradeIns: { create: (b: Record<string, unknown>) => post("/v1/trade-ins", b) },
     payments: {
       setupIntent: (kind: "card" | "au_becs_debit") => post<{ setupIntentClientSecret: string; customerId: string; ephemeralKey: string }>("/v1/payments/setup-intent", { kind }),

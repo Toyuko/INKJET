@@ -7,7 +7,7 @@ import { DEFAULT_REWARD_SETTINGS, leadProtectedUntil, type RewardSettings } from
 import { db, t } from "../db";
 import { env } from "../env";
 import { AGENT_AGREEMENT_VERSION, ensureAgentAgreement, findProtectedLeadClash } from "../lib/agent-leads";
-import { requireBusiness, requireCan, requireUser, type AppEnv } from "../lib/context";
+import { requireBusiness, requireCan, requireUser, requireVerifiedEmail, type AppEnv } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
 import { ownsUploadKey } from "../lib/storage";
 import { bad, getSetting } from "../lib/util";
@@ -72,6 +72,7 @@ agentRoutes.post(
   ),
   async (c) => {
     const a = c.get("actor");
+    requireVerifiedEmail(a);
     requireBusiness(a);
     const b = c.req.valid("json");
     await ensureAgentAgreement();

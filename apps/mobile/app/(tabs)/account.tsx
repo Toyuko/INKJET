@@ -31,6 +31,22 @@ export default function Account() {
         <P small>{m?.business?.name ?? "No business yet"} · {m?.member?.role ?? "—"}</P>
       </Card>
 
+      {m?.user && !m.user.emailVerified ? (
+        <Card accent={C.amber}>
+          <Text style={{ fontWeight: "700" }}>Verify your email</Text>
+          <P muted small>Business registration and quotes stay locked until you confirm your email.</P>
+          <Button title="Verify email" onPress={() => router.push({ pathname: "/(auth)/verify-email", params: { email: m.user.email } })} />
+        </Card>
+      ) : null}
+
+      {m?.user?.emailVerified && !m.business ? (
+        <Card accent={C.green}>
+          <Text style={{ fontWeight: "700" }}>Add your business</Text>
+          <P muted small>Enter your ABN so we can approve your account.</P>
+          <Button title="Add business" onPress={() => router.push("/account/add-business")} />
+        </Card>
+      ) : null}
+
       {showAgentPortal ? (
         <>
           <Button title="Agent portal" onPress={() => router.push("/agent")} />

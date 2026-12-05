@@ -13,13 +13,12 @@ import { enqueue, type Jobs } from "../lib/queue";
 import { queue, redis } from "../lib/queue-bullmq";
 
 import { getSetting } from "../lib/util";
-import { putObject, warrantyCertificate } from "../services/documents";
 import { sendEmail } from "../services/email";
 import { sendPush } from "../services/push";
-import { attachToXero, createXeroQuote, ensureContact, invoiceFromQuote, quotePdf, recordPayment, setQuoteStatus, syncItems, xeroDemoReadiness } from "../services/xero";
 import { refreshYouTube } from "../services/youtube";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { s3 } from "../lib/storage";
+import { processXeroJob } from "./xero-jobs";
 
 const connection = redis;
 
@@ -29,81 +28,11 @@ async function fileBuffer(key: string): Promise<Buffer> {
 }
 
 // ---------------------------- Xero ----------------------------
-new Worker<Jobs["xero"]>("xero", async (job) => {
-  const d = job.data;
-  switch (d.kind) {
-    case "create_quote": {
-      const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      // Review without priced lines stays in the staff queue — never auto-SENT.
-      if (!q?.lines) return;
-      const ready = await xeroDemoReadiness();
-      if (!ready.readyForQuotes) {
-        console.warn(`[xero] create_quote deferred for ${d.quoteId} (${q.route}): ${ready.blockers.join("; ")}`);
-        // Auto quotes must eventually reach Xero SENT — fail the job so BullMQ retries once DEMO is connected.
-        // Review quotes stay in the staff queue without burning retries.
-        if (q.route === "auto") throw new Error(`Xero DEMO not ready: ${ready.blockers[0]}`);
-        return;
-      }
-      // review → Xero DRAFT only; auto → SENT then PDF/notify via send_quote
-      await createXeroQuote(q.id, q.route === "review");
-      if (q.route === "auto") await queue("xero").add("send_quote", { kind: "send_quote", quoteId: q.id });
-      return;
-    }
-    case "send_quote": {
-      const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      if (!q?.lines) return; // staff must price review quotes before send
-      const ready = await xeroDemoReadiness();
-      if (!ready.readyForQuotes) {
-        console.warn(`[xero] send_quote deferred for ${d.quoteId}: ${ready.blockers.join("; ")}`);
-        throw new Error(`Xero DEMO not ready: ${ready.blockers[0]}`);
-      }
-      if (!q.xeroQuoteId) await createXeroQuote(q.id, false);
-      else await setQuoteStatus(q.xeroQuoteId, "SENT");
-      const [fresh] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      const pdf = await quotePdf(fresh!.xeroQuoteId!);
-      const key = `quotes/${fresh!.businessId}/${fresh!.xeroQuoteNumber}.pdf`;
-      await putObject(key, pdf, "application/pdf");
-      await db.update(t.quotes).set({ pdfKey: key, status: "sent", updatedAt: new Date() }).where(eq(t.quotes.id, fresh!.id));
-      const [biz] = await db.select({ name: t.businesses.name }).from(t.businesses).where(eq(t.businesses.id, fresh!.businessId));
-      const recipients = [...new Set([fresh!.requesterUserId, ...(await businessManagers(fresh!.businessId))].filter(Boolean) as string[])];
-      await notify(recipients, fresh!.source === "get_my_price" ? "N006" : "N005", { QU: fresh!.xeroQuoteNumber, business: biz?.name, product: "" }, { link: `inkjetprint://quotes/${fresh!.id}` });
-      return;
-    }
-    case "accept_quote": {
-      const [q] = await db.select().from(t.quotes).where(eq(t.quotes.id, d.quoteId));
-      if (!q?.xeroQuoteId) return;
-      await setQuoteStatus(q.xeroQuoteId, "ACCEPTED");
-      const [order] = await db.select().from(t.orders).where(eq(t.orders.quoteId, q.id));
-      const [biz] = await db.select().from(t.businesses).where(eq(t.businesses.id, q.businessId));
-      const dueDays = order?.paymentMethod === "terms" ? Number(biz?.creditTerms?.match(/\d+/)?.[0] ?? 30) : 0;
-      const inv = await invoiceFromQuote(q.id, dueDays);
-      if (q.poFileKey) {
-        const buf = await fileBuffer(q.poFileKey);
-        const name = `PO ${q.poNumber ?? q.requestNo}.${q.poFileKey.split(".").pop()}`;
-        await attachToXero("Quotes", q.xeroQuoteId, name, buf, "application/pdf").catch(() => undefined);
-        await attachToXero("Invoices", inv.invoiceId, name, buf, "application/pdf");
-      }
-      await db.update(t.quotes).set({ status: "invoiced" }).where(eq(t.quotes.id, q.id));
-      if (order) {
-        await db.update(t.orders).set({ xeroInvoiceId: inv.invoiceId, xeroInvoiceNumber: inv.number, xeroOnlineInvoiceUrl: inv.onlineUrl }).where(eq(t.orders.id, order.id));
-        if (order.status === "paid") await queue("xero").add("record_payment", { kind: "record_payment", orderId: order.id });
-      }
-      return;
-    }
-    case "record_payment": {
-      const [o] = await db.select().from(t.orders).where(eq(t.orders.id, d.orderId));
-      const [q] = o ? await db.select().from(t.quotes).where(eq(t.quotes.id, o.quoteId)) : [];
-      if (o?.xeroInvoiceId && q?.totalCents) await recordPayment(o.xeroInvoiceId, q.totalCents, `Stripe ${o.stripePaymentIntentId ?? ""}`);
-      return;
-    }
-    case "sync_items":
-      await syncItems();
-      return;
-    case "sync_contact":
-      await ensureContact(d.businessId);
-      return;
-  }
-}, { connection, concurrency: 2, limiter: { max: 50, duration: 60_000 } }); // Xero: 60 calls/min per org
+new Worker<Jobs["xero"]>("xero", async (job) => processXeroJob(job.data), {
+  connection,
+  concurrency: 2,
+  limiter: { max: 50, duration: 60_000 },
+}); // Xero: 60 calls/min per org
 
 // ---------------------------- Email and push ----------------------------
 new Worker<Jobs["email"]>("email", async (job) => {
@@ -130,25 +59,8 @@ new Worker<Jobs["push"]>("push", async (job) => {
 
 // ---------------------------- Documents ----------------------------
 new Worker<Jobs["documents"]>("documents", async (job) => {
-  const d = job.data;
-  if (d.kind === "warranty_certificate") {
-    const [r] = await db.select().from(t.warrantyRegistrations).where(eq(t.warrantyRegistrations.id, d.registrationId));
-    if (!r) return;
-    const [e] = await db.select().from(t.equipment).where(eq(t.equipment.id, r.equipmentId));
-    const [biz] = await db.select().from(t.businesses).where(eq(t.businesses.id, e!.businessId!));
-    const [site] = e!.siteId ? await db.select().from(t.sites).where(eq(t.sites.id, e!.siteId)) : [];
-    if (r.status !== "approved" || !r.endDate) return;
-    const kind = r.kind === "app_extension" ? "app_extension" : "standard";
-    const pdf = await warrantyCertificate({
-      business: biz!.name, model: e!.model, serial: e!.serial, installDate: e!.installDate ?? r.registeredAt, startDate: r.startDate ?? e!.installDate ?? r.registeredAt,
-      endDate: r.endDate, years: r.warrantyYears, months: r.warrantyMonths, kind, standardEndedOn: r.standardEndedOn, site: site?.name, registrationId: r.id,
-    });
-    const key = `warranty/${biz!.id}/${e!.serial}.pdf`;
-    await putObject(key, pdf, "application/pdf");
-    await db.update(t.warrantyRegistrations).set({ certificateKey: key }).where(eq(t.warrantyRegistrations.id, r.id));
-    const ends = r.endDate.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Sydney" });
-    await notify(await businessManagers(biz!.id), kind === "app_extension" ? "N047" : "N015", { model: e!.model, serial: e!.serial, date: ends }, { link: `inkjetprint://printers/${e!.id}` });
-  }
+  const { processDocumentJob } = await import("./document-jobs");
+  await processDocumentJob(job.data);
 }, { connection });
 
 // ---------------------------- Rewards and commission ----------------------------
@@ -241,7 +153,10 @@ new Worker<Jobs["schedule"]>("schedule", async (job: Job<Jobs["schedule"]>) => {
       const toExpiry = q.expiresAt ? Math.floor((q.expiresAt.getTime() - now.getTime()) / 864e5) : 99;
       const due = [3, 7, 14].includes(age) || toExpiry === 2;
       if (due && q.requesterUserId) await notify([q.requesterUserId], "N007", { QU: q.xeroQuoteNumber, date: q.expiresAt?.toLocaleDateString("en-AU") }, { link: `inkjetprint://quotes/${q.id}` });
-      if (toExpiry < 0) await db.update(t.quotes).set({ status: "expired" }).where(eq(t.quotes.id, q.id));
+      if (toExpiry < 0) {
+        await db.update(t.quotes).set({ status: "expired" }).where(eq(t.quotes.id, q.id));
+        if (q.voucherIds.length) await db.update(t.vouchers).set({ usedOnQuoteId: null, usedAt: null }).where(inArray(t.vouchers.id, q.voucherIds));
+      }
     }
   }
 

@@ -150,6 +150,11 @@ export async function ensureContact(businessId: string): Promise<string> {
     const r = await xero<{ Contacts: { ContactID: string }[] }>("GET", `Contacts?where=${encodeURIComponent(`Name=="${b.name.replace(/"/g, "")}"`)}`);
     id = r.Contacts[0]?.ContactID;
   }
+  if (!id && owner[0]?.email) {
+    const email = owner[0].email.replace(/"/g, "");
+    const r = await xero<{ Contacts: { ContactID: string }[] }>("GET", `Contacts?where=${encodeURIComponent(`EmailAddress=="${email}"`)}`);
+    id = r.Contacts[0]?.ContactID;
+  }
   if (!id) {
     const r = await xero<{ Contacts: { ContactID: string }[] }>("POST", "Contacts", { Contacts: [{ Name: b.name, TaxNumber: abn, EmailAddress: owner[0]?.email }] });
     id = r.Contacts[0]!.ContactID;

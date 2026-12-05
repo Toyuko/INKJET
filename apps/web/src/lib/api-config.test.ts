@@ -21,4 +21,11 @@ assert.equal(staging.mode, "staging-ready");
 assert.equal(staging.rewriteEnabled, true);
 assert.ok(staging.trustedOriginsHint.includes("https://inkjetprint.vercel.app"));
 
+const workers = resolveApiBaseUrl({
+  VERCEL: "1",
+  API_URL: "https://inkjetprint-api-staging.ijp-touy.workers.dev",
+});
+assert.equal(workers.mode, "staging-ready");
+assert.equal(workers.rewriteEnabled, true);
+
 console.log("api-config checks ok");

@@ -10,13 +10,14 @@ import { addDays, addMonths, DEFAULT_REWARD_SETTINGS, PRICE_DISPLAY_MODES, valid
 import { db, t } from "../db";
 import { env } from "../env";
 import { requireAdmin, requireStaff, type AppEnv } from "../lib/context";
-import { notify } from "../lib/notify";
+import { businessManagers, notify } from "../lib/notify";
 import { enqueue } from "../lib/queue";
 import { presignUpload, signedGet } from "../lib/storage";
 import { isAdminSecretSetting } from "../lib/security";
+import { withDbTransaction } from "../lib/db-tx";
 import { audit, bad, getSetting, notFound, token } from "../lib/util";
 import { putObject, qrSheet } from "../services/documents";
-import { stripeReadiness } from "../services/stripe";
+import { refundPaymentIntent, stripeReadiness } from "../services/stripe";
 import { xeroConnectUrl, xeroDemoReadiness } from "../services/xero";
 
 export const adminRoutes = new Hono<AppEnv>();
@@ -82,6 +83,7 @@ adminRoutes.get("/approvals", async (c) => {
 
 adminRoutes.post("/approvals/business/:id", zValidator("json", z.object({ decision: z.enum(["approve", "decline"]), priceGroupId: z.uuid().optional(), paymentMethodsAllowed: z.array(z.enum(["terms", "card", "becs", "xero_link"])).optional(), creditTerms: z.string().optional(), note: z.string().optional() })), async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "approvals");
   const b = c.req.valid("json");
   const [biz] = await db.update(t.businesses).set({ accessLevel: b.decision === "approve" ? "approved" : "declined", approvedAt: new Date(), approvedBy: a.userId, priceGroupId: b.priceGroupId, paymentMethodsAllowed: b.paymentMethodsAllowed, creditTerms: b.creditTerms, adminNotes: b.note }).where(eq(t.businesses.id, c.req.param("id"))).returning();
   if (!biz) notFound();
@@ -113,6 +115,7 @@ adminRoutes.post("/approvals/agent/:businessId", zValidator("json", z.object({ d
  */
 adminRoutes.post("/approvals/registration/:id", zValidator("json", z.object({ decision: z.enum(["approve", "decline"]), kind: z.enum(["standard", "app_extension"]).optional(), warrantyYears: z.number().int().min(1).max(15).optional(), startDate: z.string().optional(), declineReason: z.string().optional() })), async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "approvals");
   const b = c.req.valid("json");
   const [r] = await db.select().from(t.warrantyRegistrations).where(eq(t.warrantyRegistrations.id, c.req.param("id")));
   if (!r) notFound();
@@ -201,19 +204,30 @@ adminRoutes.post("/approvals/trade-in/:id", zValidator("json", z.object({ offerC
 });
 
 adminRoutes.post("/approvals/trial/:id", zValidator("json", z.object({ status: z.enum(["approved", "dispatched", "active", "returned", "bought", "declined", "done"]), unitSerial: z.string().optional() })), async (c) => {
+  const a = c.get("actor");
+  requireStaff(a, "trials");
   const b = c.req.valid("json");
   const set: Partial<typeof t.trials.$inferInsert> = { status: b.status, unitSerial: b.unitSerial };
   if (b.status === "dispatched") {
     set.startsOn = new Date();
-    set.dueOn = addDays(new Date(), 21);
+    set.dueOn = addDays(new Date(), 21); // free 21-day trial clock starts on dispatch
   }
-  await db.update(t.trials).set(set).where(eq(t.trials.id, c.req.param("id")));
-  return c.json({ ok: true });
+  const [row] = await db.update(t.trials).set(set).where(eq(t.trials.id, c.req.param("id"))).returning();
+  if (!row) notFound();
+  await audit(a.userId, `trial_${b.status}`, "trial", row.id, null, b);
+  const users = (await db.select({ u: t.members.userId }).from(t.members).where(eq(t.members.businessId, row.businessId))).map((x) => x.u);
+  if (users.length) {
+    await notify(users, "N-TRIAL-STATUS", { status: b.status }, {
+      fallback: { title: "Trial update", text: `Your request is now ${b.status.replace("_", " ")}.`, channels: "Push, email" },
+    });
+  }
+  return c.json({ ok: true, dueOn: row.dueOn });
 });
 
 // ---------------------------- Quote queue ----------------------------
 
 adminRoutes.get("/quotes", async (c) => {
+  requireStaff(c.get("actor"), "quotes");
   const status = c.req.query("status");
   const rows = await db.select({ q: t.quotes, biz: t.businesses.name }).from(t.quotes).innerJoin(t.businesses, eq(t.businesses.id, t.quotes.businessId)).where(status ? eq(t.quotes.status, status as never) : and(eq(t.quotes.route, "review"), inArray(t.quotes.status, ["requested", "draft"]))).orderBy(t.quotes.createdAt).limit(300);
   return c.json(rows);
@@ -246,8 +260,22 @@ adminRoutes.patch("/quotes/:id", zValidator("json", z.object({ lines: z.array(z.
 /** One click: create/update the Xero quote as SENT, fetch the PDF, email it and push "Your quote is ready". */
 adminRoutes.post("/quotes/:id/send", async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "quotes");
   await enqueue("xero", { kind: "send_quote", quoteId: c.req.param("id") });
   await audit(a.userId, "quote_send", "quote", c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+adminRoutes.post("/quotes/:id/cancel", zValidator("json", z.object({ reason: z.string().min(2) })), async (c) => {
+  const a = c.get("actor");
+  requireStaff(a, "quotes");
+  const [q] = await db
+    .update(t.quotes)
+    .set({ status: "cancelled", declineNote: c.req.valid("json").reason, updatedAt: new Date() })
+    .where(and(eq(t.quotes.id, c.req.param("id")), inArray(t.quotes.status, ["requested", "draft", "sent", "viewed"])))
+    .returning();
+  if (!q) bad("This quote can't be cancelled now.");
+  await audit(a.userId, "quote_cancel_staff", "quote", q.id, null, c.req.valid("json"));
   return c.json({ ok: true });
 });
 
@@ -346,13 +374,88 @@ adminRoutes.put("/pricing/:table", async (c) => {
   const rows = (await c.req.json()) as Record<string, unknown>[];
   const table = { groups: t.priceGroups, contracts: t.contractPrices, breaks: t.quantityBreaks, freight: t.freightRules, block_list: t.blockList }[c.req.param("table") as "groups"];
   if (!table) notFound();
-  await db.transaction(async (tx) => {
+  await withDbTransaction(async (tx) => {
     await tx.delete(table);
     if (rows.length) await tx.insert(table).values(rows as never);
   });
   await audit(a.userId, "pricing_replace", c.req.param("table"), null, null, { count: rows.length });
   return c.json({ ok: true, count: rows.length });
 });
+
+// ---------------------------- Orders / dispatch ----------------------------
+
+adminRoutes.get("/orders", async (c) => {
+  requireStaff(c.get("actor"), "quotes");
+  const status = c.req.query("status");
+  const rows = await db
+    .select({ o: t.orders, biz: t.businesses.name, q: t.quotes })
+    .from(t.orders)
+    .innerJoin(t.businesses, eq(t.businesses.id, t.orders.businessId))
+    .innerJoin(t.quotes, eq(t.quotes.id, t.orders.quoteId))
+    .where(status ? eq(t.orders.status, status) : undefined)
+    .orderBy(desc(t.orders.createdAt))
+    .limit(300);
+  return c.json(rows);
+});
+
+adminRoutes.patch(
+  "/orders/:id",
+  zValidator(
+    "json",
+    z.object({
+      status: z.enum(["awaiting_payment", "paid", "payment_failed", "dispatched", "delivered", "refunded", "cancelled"]).optional(),
+      carrier: z.string().optional(),
+      trackingNo: z.string().optional(),
+    }),
+  ),
+  async (c) => {
+    const a = c.get("actor");
+    requireStaff(a, "quotes");
+    const b = c.req.valid("json");
+    const [before] = await db.select().from(t.orders).where(eq(t.orders.id, c.req.param("id")));
+    if (!before) notFound();
+    const set: Partial<typeof t.orders.$inferInsert> = {
+      carrier: b.carrier,
+      trackingNo: b.trackingNo,
+    };
+    if (b.status) {
+      set.status = b.status;
+      if (b.status === "dispatched") set.dispatchedAt = new Date();
+      if (b.status === "paid" && !before.paidAt) set.paidAt = new Date();
+    }
+    const [row] = await db.update(t.orders).set(set).where(eq(t.orders.id, before.id)).returning();
+    await audit(a.userId, "order_update", "order", before.id, before, b);
+    if (b.status === "dispatched" || b.trackingNo) {
+      await notify(await businessManagers(before.businessId), "N-DISPATCH", { carrier: b.carrier ?? before.carrier ?? "", tracking: b.trackingNo ?? before.trackingNo ?? "" }, {
+        fallback: { title: "Your order is on its way", text: "Tracking details are in the app.", channels: "Push, email" },
+        link: `inkjetprint://orders/${before.id}`,
+      });
+    }
+    return c.json({ ok: true, order: row });
+  },
+);
+
+adminRoutes.post(
+  "/orders/:id/refund",
+  zValidator("json", z.object({ amountCents: z.number().int().positive().optional(), reason: z.enum(["duplicate", "fraudulent", "requested_by_customer"]).default("requested_by_customer"), note: z.string().optional() })),
+  async (c) => {
+    const a = c.get("actor");
+    requireAdmin(a);
+    const b = c.req.valid("json");
+    const [o] = await db.select().from(t.orders).where(eq(t.orders.id, c.req.param("id")));
+    if (!o) notFound();
+    if (!o.stripePaymentIntentId) bad("This order wasn't paid by Stripe — refund in Xero or manually.");
+    const ready = stripeReadiness();
+    if (!ready.readyForCharges || !ready.testMode) bad(ready.blockers[0] ?? "Stripe test mode only until owner approval for live.");
+    const refund = await refundPaymentIntent(o.stripePaymentIntentId, b.amountCents, b.reason);
+    await db.update(t.orders).set({ status: "refunded" }).where(eq(t.orders.id, o.id));
+    await audit(a.userId, "order_refund", "order", o.id, null, { refundId: refund.id, amountCents: b.amountCents ?? null, note: b.note });
+    await notify(await businessManagers(o.businessId), "N-REFUND", { INV: o.xeroInvoiceNumber ?? "" }, {
+      fallback: { title: "Refund processed", text: "A refund was issued for your order.", channels: "Push, email" },
+    });
+    return c.json({ ok: true, refundId: refund.id, testMode: true });
+  },
+);
 
 // ---------------------------- Documents, videos, gallery ----------------------------
 

@@ -64,4 +64,4 @@ Until then: no further verification emails will be sent.
 | Verification link | PENDING |
 | Protected endpoint after verify | PENDING |
 
-**Do not begin Prompt 24.**
+Prompt 24 (master gap analysis) may proceed independently; this report remains **PENDING** until Gate D send/verify is approved and completed.

@@ -19,10 +19,10 @@ accountRoutes.get("/me", async (c) => {
   const member = a.memberId ? (await db.select().from(t.members).where(eq(t.members.id, a.memberId)))[0] : undefined;
   const biz = a.businessId ? (await db.select().from(t.businesses).where(eq(t.businesses.id, a.businessId)))[0] : undefined;
   const me: Me = {
-    user: { id: a.userId, name: a.name ?? "", email: a.email ?? "", mobile: member?.mobile ?? null },
+    user: { id: a.userId, name: a.name ?? "", email: a.email ?? "", emailVerified: a.emailVerified, mobile: member?.mobile ?? null },
     member: member ? { id: member.id, role: a.role, settings: a.settings, careGuideAckAt: member.careGuideAckAt?.toISOString() ?? null } : null,
     business: biz ? { id: biz.id, name: biz.name, abn: biz.abn, type: biz.type, approved: biz.accessLevel === "approved", sharesPrinterStatus: biz.sharesPrinterStatus } : null,
-    staff: { isStaff: a.isStaff, isAdmin: a.isAdmin },
+    staff: { isStaff: a.isStaff, isAdmin: a.isAdmin, twoFactorEnabled: a.twoFactorEnabled },
   };
   return c.json(me);
 });

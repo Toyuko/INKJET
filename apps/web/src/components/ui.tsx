@@ -43,9 +43,9 @@ export function Problem({ error }: { error: unknown }) {
 }
 
 const TONE: Record<string, string> = {
-  approved: "green", active: "green", accepted: "green", paid: "green", resolved: "green", printing: "green", sent: "green", published: "green", online: "green", quoted: "green",
-  awaiting_approval: "amber", pending: "amber", requested: "amber", draft: "amber", new: "amber", in_progress: "blue", waiting_customer: "blue", not_reachable: "amber", needs_retake: "amber", scheduled: "blue", conflict: "red",
-  declined: "red", suspended: "red", rejected: "red", alarm: "red", clawed_back: "red", line_stopped: "red", offline: "red", expired: "red",
+  approved: "green", active: "green", accepted: "green", paid: "green", resolved: "green", printing: "green", sent: "green", published: "green", online: "green", quoted: "green", dispatched: "green", delivered: "green",
+  awaiting_approval: "amber", pending: "amber", requested: "amber", draft: "amber", new: "amber", in_progress: "blue", waiting_customer: "blue", not_reachable: "amber", needs_retake: "amber", scheduled: "blue", conflict: "red", awaiting_payment: "amber",
+  declined: "red", suspended: "red", rejected: "red", alarm: "red", clawed_back: "red", line_stopped: "red", offline: "red", expired: "red", payment_failed: "red", refunded: "amber", cancelled: "red",
 };
 
 export function Pill({ value, children }: { value: string | null | undefined; children?: ReactNode }) {

@@ -11,7 +11,7 @@ import { clientIp } from "../lib/security";
 import { imageUrl } from "../lib/storage";
 import { hit } from "../lib/queue";
 import { bad, notFound } from "../lib/util";
-import { lookupAbn } from "../services/abn";
+import { AbrNotConfiguredError, abrConfigured, lookupAbn } from "../services/abn";
 import { env } from "../env";
 
 export const publicRoutes = new Hono<AppEnv>();
@@ -100,8 +100,18 @@ publicRoutes.get("/errors/sph", (c) => c.json(sphLights()));
 /** ABN check at sign-up — rate limited per trusted platform IP (not client X-Forwarded-For). */
 publicRoutes.get("/abn/:abn", async (c) => {
   if (!(await hit(`abn:${clientIp(c)}`, 30, 3600))) bad("Too many lookups. Try again in an hour.");
-  const r = await lookupAbn(c.req.param("abn"));
-  return r ? c.json(r) : c.json({ message: "That ABN isn't valid or wasn't found." }, 404);
+  if (!abrConfigured()) {
+    return c.json({ message: "ABN Lookup isn't available yet. You can still register — we'll confirm your ABN when we approve your account.", code: "abr_not_configured" }, 503);
+  }
+  try {
+    const r = await lookupAbn(c.req.param("abn"));
+    return r ? c.json(r) : c.json({ message: "That ABN isn't valid or wasn't found." }, 404);
+  } catch (e) {
+    if (e instanceof AbrNotConfiguredError) {
+      return c.json({ message: "ABN Lookup isn't available yet. You can still register — we'll confirm your ABN when we approve your account.", code: "abr_not_configured" }, 503);
+    }
+    throw e;
+  }
 });
 
 /** Public share links (brochure, product, referral). No prices, ever. */

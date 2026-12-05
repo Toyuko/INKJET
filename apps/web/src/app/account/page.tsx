@@ -29,6 +29,9 @@ export default function Account() {
   const careDue = Boolean(me.data?.member && !me.data.member.careGuideAckAt);
 
   const quotes = useQuery({ queryKey: ["quotes"], queryFn: () => api.quotes.list(), enabled: ready });
+  const orders = useQuery({ queryKey: ["orders"], queryFn: () => api.orders.list(), enabled: ready });
+  const trials = useQuery({ queryKey: ["trials"], queryFn: () => api.trials.list(), enabled: ready });
+  const rfqs = useQuery({ queryKey: ["rfqs"], queryFn: () => api.rfqs.list(), enabled: ready });
   const consoleList = useQuery({ queryKey: ["console"], queryFn: () => api.console.list(), enabled: ready });
   const printers = useQuery({ queryKey: ["printers"], queryFn: () => api.printers.list(), enabled: ready });
   const rewards = useQuery({ queryKey: ["rewards"], queryFn: () => api.rewards.get(), enabled: ready });
@@ -84,6 +87,14 @@ export default function Account() {
             </div>
           </Card>
         )}
+        {me.data?.user && !me.data.user.emailVerified && (
+          <div className="warn" style={{ marginBottom: 16 }}>
+            <b>Verify your email</b>
+            <p style={{ margin: "6px 0 10px" }}>Check your inbox for the INKJETPRINT link. Business registration and quotes stay locked until your email is verified.</p>
+            <Link className="btn primary" href="/verify-email">Email verification help</Link>
+          </div>
+        )}
+
         {me.data?.business && !me.data.business.approved && (
           <div className="note">Thanks — we're checking your account. You'll get a notification when it's approved. Questions? {CONTACT.supportPhone}</div>
         )}
@@ -151,6 +162,70 @@ export default function Account() {
                   },
                 ]}
               />
+              <Problem error={quotes.error} />
+            </Card>
+
+            <Card title="Orders" right={<span className="small muted">Created when you accept a quote</span>}>
+              <Table
+                rows={orders.data}
+                empty="No orders yet."
+                cols={[
+                  { key: "no", label: "Request", render: (o) => <b>{o.requestNo}</b> },
+                  { key: "s", label: "Status", render: (o) => <Pill value={o.status} /> },
+                  {
+                    key: "tr",
+                    label: "Tracking",
+                    render: (o) =>
+                      o.trackingNo ? (
+                        o.trackingUrl ? (
+                          <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer">
+                            {o.carrier ? `${o.carrier} ` : ""}
+                            {o.trackingNo}
+                          </a>
+                        ) : (
+                          `${o.carrier ?? ""} ${o.trackingNo}`
+                        )
+                      ) : (
+                        "—"
+                      ),
+                  },
+                  { key: "d", label: "Created", render: (o) => date(o.createdAt) },
+                  {
+                    key: "t",
+                    label: "Total",
+                    num: true,
+                    render: (o) => (!canSeeMoney || o.totalCents == null ? <span className="muted">—</span> : aud(o.totalCents)),
+                  },
+                ]}
+              />
+              <Problem error={orders.error} />
+            </Card>
+
+            <Card title="Trials and printer requests" right={<span className="small muted">21-day trial clock starts when we dispatch</span>}>
+              <Table
+                rows={trials.data}
+                empty="No trials or printer requests yet. Start one from the app."
+                cols={[
+                  { key: "k", label: "Type", render: (r) => label(r.kind) },
+                  { key: "s", label: "Status", render: (r) => <Pill value={r.status} /> },
+                  { key: "d", label: "Due", render: (r) => (r.dueOn ? date(r.dueOn) : "—") },
+                  { key: "c", label: "Requested", render: (r) => date(r.createdAt) },
+                ]}
+              />
+              <Problem error={trials.error} />
+            </Card>
+
+            <Card title="RFQs" right={<span className="small muted">Uploaded requests and POs</span>}>
+              <Table
+                rows={rfqs.data as { id: string; category: string; status: string; createdAt: string }[] | undefined}
+                empty="No RFQs yet."
+                cols={[
+                  { key: "c", label: "Category", render: (r) => <b>{r.category}</b> },
+                  { key: "s", label: "Status", render: (r) => <Pill value={r.status} /> },
+                  { key: "d", label: "Submitted", render: (r) => date(r.createdAt) },
+                ]}
+              />
+              <Problem error={rfqs.error} />
             </Card>
 
             <Card title="Registered printers" right={<span className="small muted">Warranty and serials from your account</span>}>
@@ -183,6 +258,11 @@ export default function Account() {
                   Site Gateways: {consoleList.data!.gateways.map((g) => `${g.name} (${g.online ? "online" : `offline, last seen ${ago(g.lastSeenAt)}`})`).join(" · ")}
                 </p>
               )}
+            </Card>
+
+            <Card title="Share feedback">
+              <p className="muted" style={{ marginTop: 0 }}>If the app helps your team, a Google review helps other Australian manufacturers find us. No rewards for reviews.</p>
+              <a className="btn" href={CONTACT.googleReviewUrl} target="_blank" rel="noreferrer">Rate us on Google</a>
             </Card>
 
             <Card title="Rewards" right={<span className="small muted">Loyalty and vouchers — amounts only for your account</span>}>

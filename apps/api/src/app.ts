@@ -9,6 +9,7 @@ import { env } from "./env";
 import { loadActor, type AppEnv } from "./lib/context";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
+import { adminV31Routes, agentV31Routes } from "./routes/agent-v31";
 import { growthRoutes } from "./routes/growth";
 import { agentRoutes } from "./routes/agents";
 import { consoleRoutes, gatewayRoutes } from "./routes/console";
@@ -66,8 +67,10 @@ app.route("/v1", softwareRoutes);
 app.route("/v1", libraryRoutes);
 app.route("/v1", teamRoutes);
 app.route("/v1", agentRoutes);
+app.route("/v1", agentV31Routes);
 app.route("/v1", growthRoutes);
 app.route("/v1/admin", adminRoutes);
+app.route("/v1/admin", adminV31Routes);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) return c.json({ message: err.message, ...(typeof err.cause === "string" ? { code: err.cause } : {}) }, err.status);
