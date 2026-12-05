@@ -1,6 +1,6 @@
 [package]
 name = "inkjetprint-desktop"
-version = "3.0.0"
+version = "3.1.0"
 description = "INKJETPRINT desktop app — Printer Console, Site Gateway, Xonnect and Net Commander"
 authors = ["INKJETPRINT Pty Ltd"]
 edition = "2021"
@@ -14,11 +14,11 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.5", features = [] }
 
 [dependencies]
-tauri = { version = "2.12", features = [] }
-tauri-plugin-opener = "2"
-tauri-plugin-autostart = "2"
-tauri-plugin-single-instance = "2"
-tauri-plugin-notification = "2"
+tauri = { version = "2.13", features = [] }
+tauri-plugin-opener = "2.7"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-notification = "2.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"

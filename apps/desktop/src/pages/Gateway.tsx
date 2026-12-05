@@ -7,8 +7,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { disable as autostartOff, enable as autostartOn, isEnabled as autostartIsOn } from "@tauri-apps/plugin-autostart";
 import { api, APP_VERSION } from "../lib/api";
 import { forgetGateway, gatewayIdOnThisPc, runOnce, saveGatewayToken, startGateway, stopGateway, subscribe, type GatewayState } from "../lib/gateway";
+import { getSysInfo, startWithOsLabel } from "../lib/platform";
+import { clampGatewayInterval } from "../lib/shift";
 import { native } from "../lib/tauri";
-import { ago, Card, Field, Header, Problem } from "../components/ui";
+import { ago, Card, EmptyState, Field, Header, Problem } from "../components/ui";
 
 export function GatewayPage() {
   const qc = useQueryClient();
@@ -30,7 +32,7 @@ export function GatewayPage() {
         <SetUp onDone={(id) => (setLocalId(id), void qc.invalidateQueries({ queryKey: ["console"] }))} />
       ) : (
         <Card>
-          <p className="muted">Only the owner or a manager can set up a Site Gateway. Ask them to sign in on this PC to set it up.</p>
+          <EmptyState title="Owner or manager required">Only the owner or a manager can set up a Site Gateway. Ask them to sign in on this PC to set it up.</EmptyState>
         </Card>
       )}
       {others.length > 0 && (
@@ -65,21 +67,26 @@ function SetUp({ onDone }: { onDone: (id: string) => void }) {
   const [start, setStart] = useState("06:00");
   const [end, setEnd] = useState("18:00");
   const [boot, setBoot] = useState(true);
+  const [osLabel, setOsLabel] = useState("Start with this computer");
+  useEffect(() => {
+    void getSysInfo().then((s) => setOsLabel(startWithOsLabel(s?.os)));
+  }, []);
 
   const create = useMutation({
     mutationFn: async () => {
       const sys = await native.systemInfo();
+      const intervalSeconds = clampGatewayInterval(interval);
       const r = await api.gateways.create({
         name: name.trim(),
         siteId: siteId || undefined,
         pcName: sys.hostName,
         os: sys.longOsVersion,
         appVersion: APP_VERSION,
-        settings: { intervalSeconds: interval, cycleSoftAp: cycle, shiftHoursOnly: shift, shiftStart: shift ? start : undefined, shiftEnd: shift ? end : undefined },
+        settings: { intervalSeconds, cycleSoftAp: cycle, shiftHoursOnly: shift, shiftStart: shift ? start : undefined, shiftEnd: shift ? end : undefined },
       });
       await saveGatewayToken(r.id, r.token);
       if (boot) await autostartOn().catch(() => undefined);
-      await startGateway(interval);
+      await startGateway(intervalSeconds);
       void runOnce();
       return r.id;
     },
@@ -89,7 +96,7 @@ function SetUp({ onDone }: { onDone: (id: string) => void }) {
   return (
     <Card title="Set up this PC as a Site Gateway">
       <div className="note" style={{ marginBottom: 14 }}>
-        Best set-up: this PC is plugged into the site network by cable, stays on, and sits within Wi-Fi range of the printers. Printers on site Wi-Fi or Ethernet are checked directly. Printers on their own Wi-Fi (NEX-…) are only checked if you turn on <b>Visit printer Wi-Fi</b> — the PC's Wi-Fi then hops to each printer and back.
+        Best set-up: this PC is plugged into the site network by cable, stays on, and sits within Wi-Fi range of the printers. Printers on site Wi-Fi or Ethernet are checked directly. Printers on their own Wi-Fi (NEX-…) are only checked if you turn on <b>Visit printer Wi-Fi</b> — the PC's Wi-Fi then hops to each printer and back. Status only — nothing in the cloud can control a printer.
       </div>
       <div className="grid3">
         <Field label="Gateway name">
@@ -116,7 +123,7 @@ function SetUp({ onDone }: { onDone: (id: string) => void }) {
             <Field label="To"><input type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
           </div>
         )}
-        <label className="check"><input type="checkbox" checked={boot} onChange={(e) => setBoot(e.target.checked)} /> Start with Windows and run in the background</label>
+        <label className="check"><input type="checkbox" checked={boot} onChange={(e) => setBoot(e.target.checked)} /> {osLabel} and run in the background</label>
       </div>
       <div className="row" style={{ marginTop: 14 }}>
         <button className="btn primary" disabled={name.trim().length < 2 || create.isPending} onClick={() => create.mutate()}>
@@ -139,7 +146,11 @@ function ThisGateway(props: {
   const [boot, setBoot] = useState<boolean | null>(null);
   const [watch, setWatch] = useState<string[] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [osLabel, setOsLabel] = useState("Start with this computer");
   useEffect(() => void autostartIsOn().then(setBoot).catch(() => setBoot(null)), []);
+  useEffect(() => {
+    void getSysInfo().then((s) => setOsLabel(startWithOsLabel(s?.os)));
+  }, []);
 
   const saveWatch = useMutation({ mutationFn: (ids: string[]) => api.gateways.update(id, { watchPrinterIds: ids }) });
 
@@ -153,18 +164,18 @@ function ThisGateway(props: {
           <p className="small muted">{state?.enabled ? "Checking printers" : "Paused"} · last run {ago(state?.lastRunAt)}</p>
           <div className="row">
             {state?.enabled ? (
-              <button className="btn" onClick={() => void stopGateway()}>Pause</button>
+              <button type="button" className="btn" onClick={() => void stopGateway()}>Pause</button>
             ) : (
-              <button className="btn primary" onClick={() => void startGateway(60)}>Resume</button>
+              <button type="button" className="btn primary" onClick={() => void startGateway(60)}>Resume</button>
             )}
-            <button className="btn" disabled={state?.running} onClick={() => void runOnce()}>{state?.running ? "Checking…" : "Check now"}</button>
+            <button type="button" className="btn" disabled={state?.running} onClick={() => void runOnce()}>{state?.running ? "Checking…" : "Check now"}</button>
           </div>
         </Card>
         <Card title="Seen by the app">
           {summary?.online ? <span className="pill printing">Online</span> : <span className="pill not_reachable">Offline</span>}
-          <p className="small muted">Last report {ago(summary?.lastSeenAt)}. If this PC stops reporting, the owner gets a notification.</p>
+          <p className="small muted">Last report {ago(summary?.lastSeenAt)}. If this PC stops reporting for about 5 minutes, the owner gets an offline notification (and again when it returns).</p>
         </Card>
-        <Card title="Start with Windows">
+        <Card title={osLabel}>
           <label className="check">
             <input
               type="checkbox"
@@ -180,9 +191,9 @@ function ThisGateway(props: {
                 }
               }}
             />
-            Run in the background when the PC starts
+            Run in the background when this computer starts
           </label>
-          <p className="small muted">Turn off sleep in Windows power settings on this PC, or checks stop overnight.</p>
+          <p className="small muted">Disable sleep/hibernate on the gateway PC, or checks stop overnight. Prefer Ethernet for the site network.</p>
         </Card>
       </div>
 

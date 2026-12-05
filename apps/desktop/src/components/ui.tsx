@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { STATUS_LABEL, type ConsoleStatus } from "@ijp/shared";
 
 export function Header({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
@@ -56,7 +56,105 @@ export function Field(props: { label: string; children: ReactNode; hint?: string
 
 export function Problem({ error }: { error: unknown }) {
   if (!error) return null;
-  return <div className="err">{error instanceof Error ? error.message : String(error)}</div>;
+  return <div className="err" role="alert">{error instanceof Error ? error.message : String(error)}</div>;
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty" role="status">
+      <b>{title}</b>
+      {children && <div className="muted" style={{ marginTop: 6 }}>{children}</div>}
+    </div>
+  );
+}
+
+export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
+  return (
+    <p className="muted" role="status" aria-live="polite">
+      {label}
+    </p>
+  );
+}
+
+export function ConnectionDot({ online, label }: { online: boolean | null; label?: string }) {
+  const text = online == null ? "Checking connection…" : online ? "Connected" : "Offline";
+  return (
+    <span className={`conn ${online ? "ok" : online === false ? "bad" : ""}`} title={label ?? text} aria-label={text}>
+      <i />
+      {label ?? text}
+    </span>
+  );
+}
+
+export function ProgressBar({ received, total }: { received: number; total: number | null }) {
+  const pct = total && total > 0 ? Math.min(100, Math.round((received / total) * 100)) : null;
+  return (
+    <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined}>
+      <div style={{ width: `${pct ?? 8}%` }} />
+    </div>
+  );
+}
+
+export function ConfirmDialog({
+  open,
+  title,
+  body,
+  confirmLabel = "Confirm",
+  danger,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  body: ReactNode;
+  confirmLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const titleId = useId();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
+  if (!open) return null;
+  return (
+    <dialog
+      ref={ref}
+      className="dlg"
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        onCancel();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) onCancel();
+      }}
+    >
+      <form
+        method="dialog"
+        className="dlg-body"
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          onConfirm();
+        }}
+      >
+        <h2 id={titleId}>{title}</h2>
+        <div className="muted">{body}</div>
+        <div className="row" style={{ justifyContent: "flex-end", marginTop: 16 }}>
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className={`btn ${danger ? "danger" : "primary"}`}>
+            {confirmLabel}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
 }
 
 export const ago = (iso: string | null | undefined) => {

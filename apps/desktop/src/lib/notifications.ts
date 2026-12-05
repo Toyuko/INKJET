@@ -5,7 +5,18 @@
  */
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { api } from "./api";
+import { loadPrefs } from "./prefs";
 import { inTauri } from "./tauri";
+
+function allowNotification(title: string, body: string): boolean {
+  const prefs = loadPrefs();
+  const text = `${title} ${body}`.toLowerCase();
+  if (/(offer|promo|special|marketing|newsletter)/.test(text)) return prefs.notifyMarketing;
+  if (/(gateway|offline|restored|site gateway)/.test(text)) return prefs.notifyGateway;
+  if (/(alarm|ink low|ink empty|gate not|cartridge)/.test(text)) return prefs.notifyAlarms;
+  if (/(order|quote|dispatch|delivery)/.test(text)) return prefs.notifyOrders;
+  return true; // service / support messages stay on
+}
 
 const SEEN_KEY = "ijp.inbox.seen";
 const read = (): string[] => {
@@ -36,7 +47,10 @@ export async function startInboxNotifications(everyMs = 5 * 60_000) {
       const seen = new Set(read());
       const first = seen.size === 0; // first run: don't flood with old items
       for (const n of items.filter((i) => !i.readAt && !seen.has(i.id)).slice(0, 5)) {
-        if (!first) sendNotification({ title: n.title, body: n.body });
+        if (!first && allowNotification(n.title, n.body)) {
+          // Avoid putting emails / tokens in the preview — title + body only as issued by the API.
+          sendNotification({ title: n.title, body: n.body });
+        }
         seen.add(n.id);
       }
       write([...seen]);

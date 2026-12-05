@@ -33,15 +33,21 @@ app.use(
       if (!origin) return env.WEB_URL;
       const allowed = [
         env.WEB_URL,
+        // Tauri 2 desktop (dev Vite + packaged webview hosts)
+        "http://localhost:1420",
+        "https://localhost:1420",
         "tauri://localhost",
         "http://tauri.localhost",
         "https://tauri.localhost",
+        "http://ipc.localhost",
         ...env.TRUSTED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
       ];
       return allowed.includes(origin) ? origin : null;
     },
     credentials: true,
     allowHeaders: ["content-type", "authorization", "x-business-id"],
+    // Desktop reads the Better Auth bearer token from this response header.
+    exposeHeaders: ["set-auth-token"],
   }),
 );
 

@@ -7,7 +7,9 @@ export const BRAND = {
   tagline: "More Than Ink.",
   address: "Factory 7, 27 Mars Road, Lane Cove West NSW 2066",
   website: "https://inkjetprint.com.au",
-  appUrl: "https://app.inkjetprint.com.au",
+  /** Customer web app / sign-up (Vercel staging until production domain is attached). */
+  appUrl: "https://inkjetprint.vercel.app",
+  signUpUrl: "https://inkjetprint.vercel.app/register",
   colours: {
     green: "#78BE20",
     greenDark: "#4E8F12",

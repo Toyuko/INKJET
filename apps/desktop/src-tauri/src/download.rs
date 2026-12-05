@@ -1,18 +1,44 @@
 //! Resumable downloads (the Xonnect installer is 767 MB) into the user's Downloads folder, with progress events.
+//! URLs must be HTTPS (or localhost HTTP for local API development). File hashes are limited to the Downloads folder.
 
 use futures_util::StreamExt;
 use serde_json::json;
 use sha2::{Digest, Sha256};
+use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::io::AsyncWriteExt;
 
+fn assert_allowed_download_url(url: &str) -> Result<(), String> {
+    let lower = url.trim().to_ascii_lowercase();
+    if lower.starts_with("https://") {
+        return Ok(());
+    }
+    if lower.starts_with("http://localhost:") || lower.starts_with("http://127.0.0.1:") {
+        return Ok(());
+    }
+    Err("Downloads must use a secure HTTPS link from INKJETPRINT.".into())
+}
+
+fn assert_under_dir(path: &Path, root: &Path) -> Result<PathBuf, String> {
+    let canon = path.canonicalize().map_err(|e| e.to_string())?;
+    let root = root.canonicalize().map_err(|e| e.to_string())?;
+    if !canon.starts_with(&root) {
+        return Err("That file is outside the Downloads folder.".into());
+    }
+    Ok(canon)
+}
+
 #[tauri::command]
 pub async fn download_file(app: AppHandle, url: String, file_name: String) -> Result<String, String> {
+    assert_allowed_download_url(&url)?;
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
     let safe: String = file_name
         .chars()
         .map(|c| if c.is_alphanumeric() || ".-_ #()".contains(c) { c } else { '_' })
         .collect();
+    if safe.is_empty() || safe == "." || safe == ".." || safe.contains("..") {
+        return Err("Invalid download file name.".into());
+    }
     let final_path = dir.join(&safe);
     let part = dir.join(format!("{}.part", safe));
     let mut have = tokio::fs::metadata(&part).await.map(|m| m.len()).unwrap_or(0);
@@ -67,10 +93,12 @@ pub async fn download_file(app: AppHandle, url: String, file_name: String) -> Re
 }
 
 #[tauri::command]
-pub async fn sha256_file(path: String) -> Result<String, String> {
+pub async fn sha256_file(app: AppHandle, path: String) -> Result<String, String> {
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    let checked = assert_under_dir(Path::new(&path), &dir)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         use std::io::Read;
-        let mut f = std::fs::File::open(&path).map_err(|e| e.to_string())?;
+        let mut f = std::fs::File::open(&checked).map_err(|e| e.to_string())?;
         let mut h = Sha256::new();
         let mut buf = vec![0u8; 1 << 20];
         loop {

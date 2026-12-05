@@ -23,7 +23,17 @@ export const auth = betterAuth({
     provider: "pg",
     schema: { user: t.user, session: t.session, account: t.account, verification: t.verification, twoFactor: t.twoFactor },
   }),
-  trustedOrigins: [env.WEB_URL, `${env.APP_SCHEME}://`, ...env.TRUSTED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)],
+  trustedOrigins: [
+    env.WEB_URL,
+    `${env.APP_SCHEME}://`,
+    // Desktop Tauri (Vite dev server + packaged webview)
+    "http://localhost:1420",
+    "https://localhost:1420",
+    "tauri://localhost",
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+    ...env.TRUSTED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
+  ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

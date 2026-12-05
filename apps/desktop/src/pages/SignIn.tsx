@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CONTACT } from "@ijp/shared";
-import { signIn, verifyTotp, WEB_URL } from "../lib/api";
+import { signIn, SIGN_UP_URL, verifyTotp } from "../lib/api";
 import { Field, Problem } from "../components/ui";
 
 export function SignIn({ onDone }: { onDone: () => void }) {
@@ -15,11 +15,16 @@ export function SignIn({ onDone }: { onDone: () => void }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const r = needCode ? await verifyTotp(code.trim()) : await signIn(email.trim(), password);
-    setBusy(false);
-    if (r.ok) return onDone();
-    if ("twoFactor" in r) return setNeedCode(true);
-    setError(r.error);
+    try {
+      const r = needCode ? await verifyTotp(code.trim()) : await signIn(email.trim(), password);
+      if (r.ok) return onDone();
+      if ("twoFactor" in r) return setNeedCode(true);
+      setError(r.error);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -49,7 +54,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
             {busy ? "Signing in…" : needCode ? "Verify" : "Sign in"}
           </button>
           <p className="small muted" style={{ margin: 0 }}>
-            New to INKJETPRINT? Create your account on <a href={WEB_URL}>{WEB_URL.replace("https://", "")}</a> or in the phone app. Help: {CONTACT.supportPhone}
+            New to INKJETPRINT? <a href={SIGN_UP_URL}>Create your account on the website</a> or in the phone app. Help: {CONTACT.supportPhone}
           </p>
         </div>
       </form>

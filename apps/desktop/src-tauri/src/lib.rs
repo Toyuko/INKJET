@@ -44,7 +44,8 @@ fn gateway_start(app: tauri::AppHandle, state: tauri::State<'_, Gateway>, interv
     if let Some(h) = slot.take() {
         h.abort();
     }
-    let secs = interval_seconds.max(30);
+    // Product window: 30 seconds – 15 minutes (default 60).
+    let secs = interval_seconds.clamp(30, 900);
     let handle = app.clone();
     *slot = Some(tauri::async_runtime::spawn(async move {
         loop {

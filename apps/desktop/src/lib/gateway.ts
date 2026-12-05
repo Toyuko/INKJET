@@ -15,6 +15,7 @@
 import { createGatewayClient } from "@ijp/api-client";
 import { deriveStatus, SOFT_AP_IP, STATUS_LABEL, type PrinterSnapshot } from "@ijp/shared";
 import { API_URL, APP_VERSION } from "./api";
+import { clampGatewayInterval, inShift } from "./shift";
 import { native, onGatewayTick, type SysInfo } from "./tauri";
 import { findIpForMac, gatewayAnser } from "./transport";
 
@@ -52,17 +53,6 @@ export const subscribe = (l: Listener) => {
 function log(text: string, level: GatewayLogLine["level"] = "info") {
   state.log = [{ at: new Date().toISOString(), text, level }, ...state.log].slice(0, 200);
   emit();
-}
-
-function inShift(s: { shiftHoursOnly: boolean; shiftStart?: string; shiftEnd?: string }): boolean {
-  if (!s.shiftHoursOnly || !s.shiftStart || !s.shiftEnd) return true;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const [sh, sm] = s.shiftStart.split(":").map(Number);
-  const [eh, em] = s.shiftEnd.split(":").map(Number);
-  const a = sh! * 60 + sm!;
-  const b = eh! * 60 + em!;
-  return a <= b ? mins >= a && mins < b : mins >= a || mins < b; // night shift wraps midnight
 }
 
 let sys: SysInfo | null = null;
@@ -129,10 +119,11 @@ export async function runOnce(): Promise<void> {
 let unlisten: (() => void) | null = null;
 
 export async function startGateway(intervalSeconds = 60) {
+  const secs = clampGatewayInterval(intervalSeconds);
   if (!unlisten) unlisten = await onGatewayTick(() => void runOnce());
-  await native.gatewayStart(intervalSeconds);
+  await native.gatewayStart(secs);
   state.enabled = true;
-  log(`Site Gateway on — checking every ${intervalSeconds} seconds.`);
+  log(`Site Gateway on — checking every ${secs} seconds.`);
 }
 
 export async function stopGateway() {

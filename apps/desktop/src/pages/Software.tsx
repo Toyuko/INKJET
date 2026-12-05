@@ -10,8 +10,10 @@ import { openPath } from "@tauri-apps/plugin-opener";
 import QRCode from "qrcode";
 import { checkXonnectPc, CONTACT, NEXLINK, NET_COMMANDER, XONNECT, type PcSpecs, type XonnectEdition } from "@ijp/shared";
 import { api, WEB_URL } from "../lib/api";
+import { isAllowedDownloadUrl } from "../lib/download-policy";
+import { isWindowsOnlySoftware } from "../lib/platform";
 import { native, onDownloadProgress, type DownloadProgress } from "../lib/tauri";
-import { Card, Field, Header, mb, Problem } from "../components/ui";
+import { Card, Field, Header, mb, Problem, ProgressBar } from "../components/ui";
 
 function useDownload() {
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
@@ -55,6 +57,7 @@ function Xonnect() {
     mutationFn: async () => {
       const url = server.data?.url;
       if (!url) throw new Error("No download link — run the check first.");
+      if (!isAllowedDownloadUrl(url)) throw new Error("Download link rejected — only HTTPS links are allowed.");
       const p = await native.downloadFile(url, XONNECT.file);
       setPath(p);
       return p;
@@ -62,12 +65,19 @@ function Xonnect() {
   });
 
   const live = progress && progress.name.startsWith("Xonnect") ? progress : null;
+  const notWindows = isWindowsOnlySoftware(sys.data?.os);
 
   return (
     <Card title={`ANSER Xonnect ${XONNECT.version}`} right={status.data?.running ? <span className="pill printing">Running on this PC</span> : status.data?.installed ? <span className="pill idle">Installed</span> : null}>
       <p className="muted" style={{ marginTop: 0 }}>
         Runs your ANSER printers from one Windows PC — messages, data and production records. Lite runs 1 printer, Plus up to 99, Pro more. Works with X1 {XONNECT.compatible.X1}, A1 {XONNECT.compatible.A1} and SPH {XONNECT.compatible.SPH} firmware or later.
       </p>
+
+      {notWindows && (
+        <div className="blocked" style={{ marginBottom: 12 }}>
+          Xonnect is <b>Windows-only</b> ANSER software. This Mac can open manuals and show requirements, but the installer is not offered on macOS.
+        </div>
+      )}
 
       {status.data?.running ? (
         <div className="row">
@@ -117,23 +127,28 @@ function Xonnect() {
             )}
             <div className="row" style={{ marginTop: 12 }}>
               {!server.data?.url ? (
-                <button className="btn primary" disabled={!local?.passed || server.isPending} onClick={() => server.mutate()}>
+                <button type="button" className="btn primary" disabled={notWindows || !local?.passed || server.isPending} onClick={() => server.mutate()}>
                   {server.isPending ? "Checking…" : "Get Xonnect"}
                 </button>
               ) : !path ? (
-                <button className="btn primary" disabled={download.isPending} onClick={() => download.mutate()}>
+                <button type="button" className="btn primary" disabled={download.isPending} onClick={() => download.mutate()}>
                   {download.isPending ? "Downloading…" : `Download (${XONNECT.sizeMb} MB)`}
                 </button>
               ) : (
-                <button className="btn primary" onClick={() => void openPath(path)}>Run installer</button>
+                <button type="button" className="btn primary" onClick={() => void openPath(path)}>Run installer</button>
               )}
               {server.data?.manualUrl && <a href={server.data.manualUrl} target="_blank" rel="noreferrer">User manual</a>}
             </div>
             {server.data?.locked && <div className="warn" style={{ marginTop: 8 }}>{server.data.locked}</div>}
+            {!server.data?.locked && server.isSuccess && !server.data?.url && (
+              <div className="blocked" style={{ marginTop: 8 }}>
+                <b>BLOCKED:</b> Genuine Xonnect installer bytes are not available from the server yet. No placeholder installer was created.
+              </div>
+            )}
             {server.data?.offer && <p className="small">{server.data.offer}</p>}
             {live && !live.done && (
               <div style={{ marginTop: 10 }}>
-                <div className="bar"><div style={{ width: `${live.total ? (live.received / live.total) * 100 : 5}%` }} /></div>
+                <ProgressBar received={live.received} total={live.total} />
                 <p className="small muted">{mb(live.received)}{live.total ? ` of ${mb(live.total)}` : ""} — if it drops, press Download again and it carries on.</p>
               </div>
             )}
@@ -155,12 +170,15 @@ function NexLinkQr() {
       <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
         {img && <img className="qr" src={img} alt="QR code to get NexLink on the tablet" />}
         <div>
-          <p style={{ marginTop: 0 }}>NexLink runs on Android tablets, not PCs. Scan this with the tablet's camera and it gets the right version:</p>
+          <p style={{ marginTop: 0 }}>NexLink runs on Android tablets, not PCs or iPhones. Scan this with the tablet's camera and it gets the right version:</p>
           <ul className="tight small">
             <li><b>NexLink {NEXLINK.v2.version}</b> (64-bit) — Android 13 or later. Recommended.</li>
             <li><b>NexLink {NEXLINK.v1.version}</b> (32-bit) — older tablets only.</li>
           </ul>
-          <p className="small muted">The tablet is checked before anything downloads. iPhone and iPad use the Printer Console in the INKJETPRINT app instead.</p>
+          <p className="small muted">The server re-checks compatibility before signing a download link. On Android, allow Install unknown apps for your browser if prompted. This desktop app does not request install permissions.</p>
+          <div className="blocked" style={{ marginTop: 8 }}>
+            If the tablet shows <b>BLOCKED</b>, the genuine NexLink package is not hosted yet — no unsigned or altered file is offered.
+          </div>
         </div>
       </div>
     </Card>
@@ -171,28 +189,32 @@ function NetCommander() {
   const status = useQuery({ queryKey: ["netcommander"], queryFn: () => native.netCommanderStatus() });
   const progress = useDownload();
   const [path, setPath] = useState<string | null>(null);
+  const sys = useQuery({ queryKey: ["sysinfo"], queryFn: () => native.systemInfo(), staleTime: Infinity });
   const get = useMutation({
     mutationFn: async () => {
       const r = await api.software.netCommander("windows");
-      if (!r.ok || !r.url) throw new Error(r.message ?? "Not available");
+      if (!r.ok || !r.url) throw new Error(r.message ?? "Net Commander download is BLOCKED — genuine installer not available.");
+      if (!isAllowedDownloadUrl(r.url)) throw new Error("Download link rejected — only HTTPS links are allowed.");
       const p = await native.downloadFile(r.url, NET_COMMANDER.file);
       setPath(p);
     },
   });
   const live = progress && progress.name.startsWith("NetCommander") && !progress.done ? progress : null;
+  const notWindows = isWindowsOnlySoftware(sys.data?.os);
   return (
     <Card title="ANSER Net Commander" right={status.data?.installed ? <span className="pill printing">Installed</span> : null}>
-      <p style={{ marginTop: 0 }}>PC software for the {NET_COMMANDER.forModels.join(", ")}. Windows only.</p>
+      <p style={{ marginTop: 0 }}>PC software for the {NET_COMMANDER.forModels.join(", ")}. Windows only. U2 status monitoring in INKJETPRINT is limited to what the shared U2 protocol support covers — do not assume full SPH-style monitoring.</p>
+      {notWindows && <div className="blocked">Net Commander is not a macOS application.</div>}
       {status.data?.detail && <p className="small muted">{status.data.detail}</p>}
       <div className="row">
         {!path ? (
-          <button className="btn" disabled={get.isPending} onClick={() => get.mutate()}>{get.isPending ? "Downloading…" : status.data?.installed ? "Download again" : "Download"}</button>
+          <button type="button" className="btn" disabled={notWindows || get.isPending} onClick={() => get.mutate()}>{get.isPending ? "Downloading…" : status.data?.installed ? "Download again" : "Download"}</button>
         ) : (
-          <button className="btn primary" onClick={() => void openPath(path)}>Run installer</button>
+          <button type="button" className="btn primary" onClick={() => void openPath(path)}>Run installer</button>
         )}
       </div>
-      {live && <div className="bar" style={{ marginTop: 10 }}><div style={{ width: `${live.total ? (live.received / live.total) * 100 : 5}%` }} /></div>}
-      <p className="small muted">The installation key comes from INKJETPRINT. It's never stored in this app.</p>
+      {live && <div style={{ marginTop: 10 }}><ProgressBar received={live.received} total={live.total} /></div>}
+      <p className="small muted">The installation key comes from INKJETPRINT. It's never stored in this app. Only registered U2 PRO-S owners receive a signed link.</p>
       <Problem error={get.error} />
     </Card>
   );

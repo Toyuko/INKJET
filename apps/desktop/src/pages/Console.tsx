@@ -9,12 +9,12 @@
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deriveStatus, extractMacFromText, normaliseMac, SOFT_AP_IP, ssidForMac, type ConnectionType, type ConsolePrinter, type PrinterSnapshot } from "@ijp/shared";
+import { alarmText, deriveStatus, extractMacFromText, normaliseMac, SOFT_AP_IP, ssidForMac, type ConnectionType, type ConsolePrinter, type PrinterSnapshot } from "@ijp/shared";
 import type { ScanResult } from "@ijp/protocol";
-import { api } from "../lib/api";
+import { api, WEB_URL } from "../lib/api";
 import { native } from "../lib/tauri";
 import { anser, findIpForMac, scanNetwork } from "../lib/transport";
-import { ago, Card, Field, Header, InkBars, Problem, StatusPill } from "../components/ui";
+import { ago, Card, ConfirmDialog, EmptyState, Field, Header, InkBars, Problem, StatusPill } from "../components/ui";
 
 const CONN_LABEL: Record<ConnectionType, string> = { printer_wifi: "Printer Wi-Fi (NEX-…)", site_wifi: "Site Wi-Fi", ethernet: "Ethernet" };
 
@@ -59,6 +59,7 @@ export function ConsolePage() {
   const [backTo, setBackTo] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [scan, setScan] = useState<ScanResult[] | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
 
   const printers = list.data?.printers ?? [];
   const selected = printers.find((p) => p.id === sel) ?? null;
@@ -172,7 +173,7 @@ export function ConsolePage() {
 
       <Card>
         {printers.length === 0 ? (
-          <p className="muted">No printers saved yet. Use Scan this network, or Add printer and type the MAC from the label or the NEX-… Wi-Fi name.</p>
+          <EmptyState title="No printers saved yet">Use Scan this network, or Add printer and type the MAC from the label or the NEX-… Wi-Fi name.</EmptyState>
         ) : (
           <table className="list">
             <thead>
@@ -204,7 +205,7 @@ export function ConsolePage() {
                     <td className="small">{CONN_LABEL[p.connectionType]}</td>
                     <td>
                       <StatusPill status={status} />
-                      {(snap ? null : p.alarmText) && <div className="small muted">{p.alarmText}</div>}
+                      {(snap ? alarmText(snap) : p.alarmText) && <div className="small muted">{snap ? alarmText(snap) : p.alarmText}</div>}
                     </td>
                     <td>
                       <InkBars levels={snap?.inkPercent ?? p.inkPercent} />
@@ -231,31 +232,105 @@ export function ConsolePage() {
         )}
       </Card>
 
-      {selected && <Detail p={selected} snap={live[selected.id] ?? selected.lastSnapshot} canManage={!!list.data?.canManage} onRemove={() => remove.mutate(selected.id)} />}
+      {selected && (
+        <Detail
+          p={selected}
+          snap={live[selected.id] ?? selected.lastSnapshot}
+          canManage={!!list.data?.canManage}
+          onAskRemove={() => setConfirmRemove(selected.id)}
+        />
+      )}
+      <ConfirmDialog
+        open={!!confirmRemove}
+        title="Remove printer?"
+        body="This removes the printer from the shared list on every device for this business. It does not unregister the equipment."
+        confirmLabel="Remove"
+        danger
+        onCancel={() => setConfirmRemove(null)}
+        onConfirm={() => {
+          if (confirmRemove) remove.mutate(confirmRemove);
+          setConfirmRemove(null);
+        }}
+      />
     </>
   );
 }
 
-function Detail({ p, snap, canManage, onRemove }: { p: ConsolePrinter; snap: PrinterSnapshot | null; canManage: boolean; onRemove: () => void }) {
+function Detail({ p, snap, canManage, onAskRemove }: { p: ConsolePrinter; snap: PrinterSnapshot | null; canManage: boolean; onAskRemove: () => void }) {
   const history = useQuery({ queryKey: ["console-history", p.id], queryFn: () => api.console.history(p.id, 7) });
+  const [ticket, setTicket] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const alarms = snap ? alarmText(snap) : p.alarmText;
+
+  async function reportProblem() {
+    setBusy("support");
+    setErr(null);
+    try {
+      const r = await api.support.create({
+        problemType: "printer",
+        urgency: "normal",
+        description: `Desktop report for ${p.name} (${p.mac})${alarms ? ` — ${alarms}` : ""}`,
+        consolePrinterId: p.id,
+        equipmentId: p.equipmentId ?? undefined,
+        errorCode: alarms ?? undefined,
+      });
+      setTicket(r.ticketNo);
+    } catch (e) {
+      setErr(e);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function reorderInk() {
+    setBusy("ink");
+    setErr(null);
+    try {
+      await api.team.create({
+        type: "ink",
+        title: `Ink for ${p.name}`,
+        consolePrinterId: p.id,
+        equipmentId: p.equipmentId ?? undefined,
+        urgency: "normal",
+        description: alarms ? `Alarm: ${alarms}` : "Ink reorder from desktop Printer Console",
+      });
+      setTicket("Team request created");
+    } catch (e) {
+      setErr(e);
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className="grid2" style={{ marginTop: 16 }}>
-      <Card title={p.name} right={canManage && <button className="btn danger" onClick={() => confirm(`Remove ${p.name} from the list on all devices?`) && onRemove()}>Remove</button>}>
+      <Card title={p.name} right={canManage && <button type="button" className="btn danger" onClick={onAskRemove}>Remove</button>}>
         <table className="list">
           <tbody>
             <tr><td className="muted">MAC</td><td className="mono">{p.mac}</td></tr>
             <tr><td className="muted">Printer Wi-Fi name</td><td className="mono">{ssidForMac(p.mac)}</td></tr>
             <tr><td className="muted">IP address</td><td className="mono">{p.connectionType === "printer_wifi" ? `${SOFT_AP_IP} (on its own Wi-Fi)` : p.ipAddress ?? "found by MAC when checked"}</td></tr>
             <tr><td className="muted">Firmware</td><td>{snap?.firmware ?? p.firmware ?? "—"}{p.firmwareUpdateAvailable && <span className="pill printing" style={{ marginLeft: 8 }}>{p.firmwareUpdateAvailable} available</span>}</td></tr>
+            <tr><td className="muted">Current message</td><td>{snap?.currentMessageNo != null ? `#${snap.currentMessageNo}` : "—"}</td></tr>
+            <tr><td className="muted">Alarm</td><td>{alarms ?? "—"}</td></tr>
             <tr><td className="muted">Printing stations</td><td>{snap?.printingStations ?? "—"}</td></tr>
             <tr><td className="muted">Line speed</td><td>{snap?.lineSpeedMpm != null ? `${snap.lineSpeedMpm} m/min` : "—"}</td></tr>
             <tr><td className="muted">Print count</td><td>{snap?.printCount?.toLocaleString("en-AU") ?? "—"}</td></tr>
           </tbody>
         </table>
+        <div className="row" style={{ marginTop: 12 }}>
+          <a className="btn" href={`${WEB_URL}/downloads?q=${encodeURIComponent(p.model ?? "manual")}`}>View manuals</a>
+          <a className="btn" href={`${WEB_URL}/account/printers`}>View firmware</a>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => void reorderInk()}>{busy === "ink" ? "…" : "Reorder ink"}</button>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => void reportProblem()}>{busy === "support" ? "…" : "Report a problem"}</button>
+        </div>
+        {ticket && <div className="note" style={{ marginTop: 10 }}>{ticket}</div>}
+        <Problem error={err} />
       </Card>
       <Card title="Last 7 days">
         {history.isLoading ? <p className="muted">Loading…</p> : <p className="muted small">{(history.data?.status.length ?? 0).toLocaleString()} status checks · {(history.data?.commands.length ?? 0).toLocaleString()} actions logged</p>}
-        <p className="small muted">Start and stop printing stay on the printer, the tablet running NexLink, or Xonnect on site. This app only reads status.</p>
+        <p className="small muted">Start and stop printing stay on the printer, the tablet running NexLink, or Xonnect on site. This app only reads status — it never sends start/stop commands.</p>
       </Card>
     </div>
   );

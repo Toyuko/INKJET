@@ -96,3 +96,25 @@ ul.tight li { margin: 3px 0; }
 .signin { width: 380px; }
 .signin .logo { font-weight: 800; font-size: 24px; margin-bottom: 4px; }
 .signin .logo span { color: var(--green); }
+
+.side button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.side .status-strip { padding: 10px; border-top: 1px solid #2a2a2a; display: grid; gap: 8px; }
+.conn { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; }
+.conn i { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+.conn.ok { color: #cfe8a8; }
+.conn.ok i { background: var(--green); }
+.conn.bad { color: #f0b0b0; }
+.conn.bad i { background: var(--alarm); }
+.summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.empty { padding: 28px 12px; text-align: center; }
+.dlg { border: none; border-radius: 12px; padding: 0; max-width: 420px; width: calc(100% - 32px); box-shadow: 0 18px 48px rgba(0,0,0,0.28); }
+.dlg::backdrop { background: rgba(0,0,0,0.45); }
+.dlg-body { padding: 20px; }
+.dlg-body h2 { margin: 0 0 8px; font-size: 17px; }
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--soft); }
+.badge.warn { background: #fff4e0; color: #9a6a00; }
+.badge.ok { background: var(--green-tint); color: var(--green-dark); }
+.blocked { background: #f5f5f5; border: 1px dashed #bbb; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
