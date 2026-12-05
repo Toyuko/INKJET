@@ -71,7 +71,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: { typedRoutes: true },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8787",
-    webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? "https://app.inkjetprint.com.au",
+    webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? "https://inkjetprint.vercel.app",
     stripePublishableKey: process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
     eas: { projectId: process.env.EAS_PROJECT_ID ?? "SET_AFTER_eas_init" },
   },

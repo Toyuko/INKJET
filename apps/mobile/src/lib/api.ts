@@ -5,10 +5,12 @@ import { createAuthClient } from "better-auth/react";
 import { expoClient } from "@better-auth/expo/client";
 import { twoFactorClient } from "better-auth/client/plugins";
 import { QueryClient } from "@tanstack/react-query";
+import { BRAND } from "@ijp/shared";
 import { createClient } from "@ijp/api-client";
 
 export const API_URL: string = (Constants.expoConfig?.extra?.apiUrl as string) ?? "http://localhost:8787";
-export const WEB_URL: string = (Constants.expoConfig?.extra?.webUrl as string) ?? "https://app.inkjetprint.com.au";
+export const WEB_URL: string = (Constants.expoConfig?.extra?.webUrl as string) ?? BRAND.appUrl;
+export const SIGN_UP_URL: string = BRAND.signUpUrl;
 
 export const authClient = createAuthClient({
   baseURL: API_URL,

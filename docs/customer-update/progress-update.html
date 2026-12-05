@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <title>INKJETPRINT Progress Update — December 2026</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #161616;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.45;
+      background: #fff;
+    }
+    .cover {
+      background: #141414;
+      color: #fff;
+      padding: 28px 28px 24px;
+      border-radius: 8px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      font-size: 22pt;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 0 0 6px;
+    }
+    .brand span { color: #78BE20; }
+    .tagline {
+      color: #78BE20;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0 0 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 18pt;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .meta {
+      color: #bdbdbd;
+      font-size: 10pt;
+      margin: 0;
+    }
+    .meta a { color: #78BE20; text-decoration: none; }
+    h2 {
+      margin: 26px 0 10px;
+      font-size: 14pt;
+      color: #141414;
+      border-bottom: 2px solid #78BE20;
+      padding-bottom: 4px;
+    }
+    h3 {
+      margin: 16px 0 6px;
+      font-size: 11pt;
+      color: #4E8F12;
+    }
+    p { margin: 0 0 10px; }
+    ul, ol {
+      margin: 0 0 12px;
+      padding-left: 18px;
+    }
+    li { margin-bottom: 4px; }
+    .lead {
+      font-size: 11.5pt;
+      margin-bottom: 14px;
+    }
+    .shot {
+      margin: 10px 0 18px;
+      page-break-inside: avoid;
+    }
+    .shot img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      object-position: top;
+      border: 1px solid #E2E2E2;
+      border-radius: 6px;
+      background: #F4F4F4;
+      display: block;
+    }
+    .shot.mobile img {
+      max-width: 280px;
+      max-height: 520px;
+      margin: 0 auto;
+    }
+    .shot.desktop img {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #2a2a2a;
+    }
+    .caption {
+      font-size: 9pt;
+      color: #666;
+      margin-top: 4px;
+    }
+    .note {
+      background: #EEF6E4;
+      border-left: 4px solid #78BE20;
+      padding: 10px 12px;
+      margin: 12px 0 16px;
+      font-size: 10.5pt;
+    }
+    .footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid #E2E2E2;
+      font-size: 9.5pt;
+      color: #666;
+    }
+    strong { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <p class="brand">INKJET<span>PRINT</span></p>
+    <p class="tagline">More Than Ink.</p>
+    <h1>Progress update — website, mobile app &amp; desktop app</h1>
+    <p class="meta">Prepared for Robin · December 2026 · Staging preview: <a href="https://inkjetprint.vercel.app">inkjetprint.vercel.app</a></p>
+  </header>
+
+  <p class="lead">Hi Robin,</p>
+  <p class="lead">
+    Quick update on where we’re up to with the INKJETPRINT platform. The website, phone app and Windows/Mac desktop app are all taking shape and working as one system — same brand, same account, and the same printer tools across devices.
+  </p>
+
+  <h2>1. Website</h2>
+  <p>We’ve built the new INKJETPRINT website with:</p>
+  <ul>
+    <li>Home page and full product catalogue (51 products across ANSER coders, ink/heads, accessories, IJP-MTI end-of-line, services, and more)</li>
+    <li>Public pages that <strong>never show prices</strong> — customers sign in for their account price or request a quote</li>
+    <li>Sign in / register, support, downloads, contact and agent pages</li>
+    <li>Links through to the App Store, Google Play, and the Windows / macOS desktop apps</li>
+  </ul>
+
+  <div class="shot">
+    <img src="website-home.png" alt="INKJETPRINT website home page" />
+    <p class="caption">Website home — staging preview</p>
+  </div>
+
+  <div class="shot">
+    <img src="website-products.png" alt="INKJETPRINT products catalogue" />
+    <p class="caption">Product catalogue — search, categories and 51 listed products</p>
+  </div>
+
+  <h2>2. Mobile app (iPhone &amp; Android)</h2>
+  <p>The phone app is branded and organised around how your customers actually work on the line:</p>
+  <ul>
+    <li>Home with clear actions: reorder ink, request a quote, register a printer, Printer Console, get help, upload a video</li>
+    <li>Shop, My Printers, Support and Account tabs</li>
+    <li>Same account as the website and desktop app</li>
+    <li>Call / WhatsApp / email support built in (0402 028 140)</li>
+  </ul>
+
+  <div class="shot mobile">
+    <img src="mobile-home.png" alt="INKJETPRINT mobile app home screen" />
+    <p class="caption">Mobile app home screen</p>
+  </div>
+
+  <h2>3. Desktop application (Windows &amp; macOS)</h2>
+  <p>The desktop app is a proper native app (not just a website in a window). Customers sign in with the same account they use on their phone, then get:</p>
+  <ul>
+    <li><strong>Printers</strong> — saved printer list, network scan, status check, Web Console</li>
+    <li><strong>Site Gateway</strong> — optional PC that watches printers on site and reports status</li>
+    <li><strong>Xonnect &amp; software</strong> — Xonnect / NexLink / Net Commander helpers</li>
+    <li><strong>Downloads</strong> — manuals and software library</li>
+    <li><strong>Account</strong> — settings, notifications, mailing list preferences</li>
+  </ul>
+
+  <div class="note">
+    Important safety rule we’ve kept: nothing in the cloud or on the desktop can start or stop a printer — status only.
+  </div>
+
+  <div class="shot desktop">
+    <img src="desktop-signin.png" alt="INKJETPRINT desktop app sign-in" />
+    <p class="caption">Desktop app sign-in — same account as phone and website</p>
+  </div>
+
+  <h2>What’s next</h2>
+  <p>A few finishing steps before customers can download everything in production:</p>
+  <ol>
+    <li>Connect live product photos and stock on the staging site (catalogue content is already there)</li>
+    <li>Complete Windows/macOS installers with code signing</li>
+    <li>Final testing against a real ANSER printer on site</li>
+    <li>App Store / Google Play listing once builds are ready for review</li>
+  </ol>
+
+  <p>Happy to jump on a call and walk you through each screen whenever suits.</p>
+
+  <div class="footer">
+    <p>INKJETPRINT Pty Ltd · Factory 7, 27 Mars Road, Lane Cove West NSW 2066 · Support 0402 028 140</p>
+    <p>Staging website: https://inkjetprint.vercel.app</p>
+  </div>
+</body>
+</html>

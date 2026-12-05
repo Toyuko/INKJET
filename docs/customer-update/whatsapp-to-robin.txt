@@ -1,0 +1,10 @@
+Hi Robin — quick progress update on the INKJETPRINT platform.
+
+Website, mobile app and desktop app are all coming together now (same brand + same login across devices).
+
+Staging site to click through:
+https://inkjetprint.vercel.app
+
+I’ve also put together a short PDF with screenshots of the website, phone app and desktop app — sending that next.
+
+Happy to jump on a quick call if you’d like a walkthrough.

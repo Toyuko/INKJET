@@ -105,7 +105,7 @@ export default function Account() {
           <P small>Happy with us? A Google review helps other manufacturers find us. (We don't offer anything for reviews — just tell it how it is.)</P>
           <Button title="Rate us on Google" kind="outline" onPress={() => Linking.openURL(CONTACT.googleReviewUrl)} />
         </Card>
-        <Button title="Share the INKJETPRINT app" kind="outline" onPress={() => Share.share({ message: `I use the INKJETPRINT app for ANSER printer warranty, ink orders and support: ${rewards.data?.referral.url || "https://app.inkjetprint.com.au"}` })} />
+        <Button title="Share the INKJETPRINT app" kind="outline" onPress={() => Share.share({ message: `I use the INKJETPRINT app for ANSER printer warranty, ink orders and support: ${rewards.data?.referral.url || "https://inkjetprint.vercel.app"}` })} />
       </Section>
 
       <Section title="App">
