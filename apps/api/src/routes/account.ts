@@ -5,7 +5,7 @@ import { z } from "zod";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { DEFAULT_SETTINGS, isValidAbn, type Me } from "@ijp/shared";
 import { db, t } from "../db";
-import { requireBusiness, requireCan, requireUser, type AppEnv } from "../lib/context";
+import { requireBusiness, requireCan, requireUser, requireVerifiedEmail, type AppEnv } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
 import { audit, bad, notFound, shortCode, token } from "../lib/util";
 import { lookupAbn } from "../services/abn";
@@ -37,7 +37,7 @@ accountRoutes.post(
   })),
   async (c) => {
     const a = c.get("actor");
-    requireUser(a);
+    requireVerifiedEmail(a);
     const b = c.req.valid("json");
     const abn = b.abn.replace(/\s/g, "");
     if (!isValidAbn(abn)) bad("That ABN isn't valid.");

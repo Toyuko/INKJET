@@ -1,7 +1,7 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 5 December 2026 (PROMPT 20 zero-cost infra — CF/Neon/R2 prep; no paid resources)  
+**Updated:** 5 December 2026 (PROMPT 21–22 staging live; PROMPT 23 email verification prepared)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
 **Reports:** `docs/PROMPT-19-AWS-STAGING-ACTIVATION-REPORT.md` · `docs/PROMPT-20-ZERO-COST-MIGRATION-REPORT.md` · `docs/ZERO-COST-ARCHITECTURE.md`

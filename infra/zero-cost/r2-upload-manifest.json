@@ -1,0 +1,354 @@
+{
+  "bucket": "ijp-inkjetprint-staging-media",
+  "generatedAt": "2026-12-05T03:45:10.429Z",
+  "dryRun": false,
+  "productMatched": 26,
+  "productMissing": 25,
+  "uploadedOrPlanned": 38,
+  "ok": 38,
+  "failed": 0,
+  "entries": [
+    {
+      "original": "apps/web/public/catalogue/products/anser-sph-smart-printhead-package.jpg",
+      "key": "catalogue/products/anser-sph-smart-printhead-package.jpg",
+      "contentType": "image/jpeg",
+      "size": 38513,
+      "sha256": "413454d88488fb9693989842c6540df462a8e4c8fd0c3de03073ba5102253b8f",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-sph-mobile-kit.png",
+      "key": "catalogue/products/anser-sph-mobile-kit.png",
+      "contentType": "image/png",
+      "size": 254117,
+      "sha256": "47a56928aa5ef2dd39a6cf7b707b5ed38e4ae1d4a538e7d758d2b99bb3a9f2ac",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-sph-conveyor-printing-system.jpg",
+      "key": "catalogue/products/anser-sph-conveyor-printing-system.jpg",
+      "contentType": "image/jpeg",
+      "size": 278232,
+      "sha256": "72d15b34ba5b565b5962a1eb138fd66da91a29b4b0da3e44b98ba0127e6a2826",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-x1-lite.png",
+      "key": "catalogue/products/anser-x1-lite.png",
+      "contentType": "image/png",
+      "size": 220933,
+      "sha256": "f8a029f369c0ba4c5207ef5634f70a857a23d24a00f8eb092e667c9d3afdbce2",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-x1.png",
+      "key": "catalogue/products/anser-x1.png",
+      "contentType": "image/png",
+      "size": 105136,
+      "sha256": "aa267ed2c29bd854469b4768bd522ded7b89a3e4f1c2f289c09b295ed29804aa",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-a1-2-inch-case-coder.jpg",
+      "key": "catalogue/products/anser-a1-2-inch-case-coder.jpg",
+      "contentType": "image/jpeg",
+      "size": 49869,
+      "sha256": "89457413c547bf87cd8cf1a5ea8fe89fd691dc0decb03e50f96536399958e7b4",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-u2-pro-s.jpg",
+      "key": "catalogue/products/anser-u2-pro-s.jpg",
+      "contentType": "image/jpeg",
+      "size": 57067,
+      "sha256": "1e00bb1db13c834724d440fda4ae2bf7e54f1811441dd8294e190ffe59b1ab60",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-t2-standard-head.jpg",
+      "key": "catalogue/products/anser-t2-standard-head.jpg",
+      "contentType": "image/jpeg",
+      "size": 71418,
+      "sha256": "063032d88ffb95dfe6eddc6e400faff6b517e1761f50109644325c6ed2acb3e1",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-t2xl-head.jpg",
+      "key": "catalogue/products/anser-t2xl-head.jpg",
+      "contentType": "image/jpeg",
+      "size": 127713,
+      "sha256": "2829b964292fae1b684d8d966be66a68be29d9802839e6656b9cc94184a02481",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-type-h-head.png",
+      "key": "catalogue/products/anser-type-h-head.png",
+      "contentType": "image/png",
+      "size": 77797,
+      "sha256": "82fcb044e7d19cb36e4b6d3999ab599594c6f93354d7872167d6f253a7a76e44",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-hi-pro-head.png",
+      "key": "catalogue/products/anser-hi-pro-head.png",
+      "contentType": "image/png",
+      "size": 77797,
+      "sha256": "82fcb044e7d19cb36e4b6d3999ab599594c6f93354d7872167d6f253a7a76e44",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-f-pro-head.png",
+      "key": "catalogue/products/anser-f-pro-head.png",
+      "contentType": "image/png",
+      "size": 77797,
+      "sha256": "82fcb044e7d19cb36e4b6d3999ab599594c6f93354d7872167d6f253a7a76e44",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-t1xl-head.jpg",
+      "key": "catalogue/products/anser-t1xl-head.jpg",
+      "contentType": "image/jpeg",
+      "size": 101331,
+      "sha256": "69c3f7ae4bc1fc7cd24db19ea8137a40aa3350270367ddb44ab577b8ecf5bb15",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-d-a01-1xl-xl-bulk-ink-cartridge-160-ml.png",
+      "key": "catalogue/products/anser-d-a01-1xl-xl-bulk-ink-cartridge-160-ml.png",
+      "contentType": "image/png",
+      "size": 923666,
+      "sha256": "4c496da42dfb95375017e7261550be2c47f8d295c42d8060e98e6d07b7c88fe8",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-u2-solvent-ink-cartridges.jpg",
+      "key": "catalogue/products/anser-u2-solvent-ink-cartridges.jpg",
+      "contentType": "image/jpeg",
+      "size": 37227,
+      "sha256": "afcb467c56b2b74055ef904b1880bab03faa9e749f9bbae29d3b8b9ba04b6042",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-u2-s-uv-ink-cartridge.jpg",
+      "key": "catalogue/products/anser-u2-s-uv-ink-cartridge.jpg",
+      "contentType": "image/jpeg",
+      "size": 37227,
+      "sha256": "afcb467c56b2b74055ef904b1880bab03faa9e749f9bbae29d3b8b9ba04b6042",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/anser-nexlink-android-app.jpg",
+      "key": "catalogue/products/anser-nexlink-android-app.jpg",
+      "contentType": "image/jpeg",
+      "size": 42001,
+      "sha256": "a451fb56b19b78e44141c1749ab5eb88516a9bf1a4d223053578380c6a2894a5",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-ce-600-carton-erector-and-bottom-taper.jpg",
+      "key": "catalogue/products/ijp-mti-ce-600-carton-erector-and-bottom-taper.jpg",
+      "contentType": "image/jpeg",
+      "size": 192257,
+      "sha256": "b374b37c8ffa00ffcb9fa5b0f50205d31a91b5c8de29f2e257d73c8db210a55f",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-ft-500-guarded-top-taper.jpg",
+      "key": "catalogue/products/ijp-mti-ft-500-guarded-top-taper.jpg",
+      "contentType": "image/jpeg",
+      "size": 92262,
+      "sha256": "b724dbd6120ba94dfde76774b33d276660fcbe6de148af7164016088301627ba",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-bt-600-carton-taper-and-anser-coding-package.png",
+      "key": "catalogue/products/ijp-mti-bt-600-carton-taper-and-anser-coding-package.png",
+      "contentType": "image/png",
+      "size": 699699,
+      "sha256": "ab05a19baa5db7576063c7b5183655e10d02e4d6008d9b2900817b571376d88a",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-st-100a-st-100t-swing-tamp-labeller.png",
+      "key": "catalogue/products/ijp-mti-st-100a-st-100t-swing-tamp-labeller.png",
+      "contentType": "image/png",
+      "size": 792148,
+      "sha256": "628d948bcfb7bf2c32859ccbdd4eb80161d3db2265dfe3b69ad4b6fe554c0db9",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-grc-4800-extendable-gravity-roller-conveyor.jpg",
+      "key": "catalogue/products/ijp-mti-grc-4800-extendable-gravity-roller-conveyor.jpg",
+      "contentType": "image/jpeg",
+      "size": 250835,
+      "sha256": "5274f873143939ca58f48eab14144896ca714e3301435c1d0a30a0c5dd39553f",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-vd-3000-vacuum-bag-denester.jpg",
+      "key": "catalogue/products/ijp-mti-vd-3000-vacuum-bag-denester.jpg",
+      "contentType": "image/jpeg",
+      "size": 140060,
+      "sha256": "698d8b48e30dbd2b712b5d57997dd83e8e29d3445415a3b03563f6ced19222d7",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-end-of-line-carton-system.png",
+      "key": "catalogue/products/ijp-mti-end-of-line-carton-system.png",
+      "contentType": "image/png",
+      "size": 515698,
+      "sha256": "d93b9644b931b345aa937f157f8056b9fe83c1a56ef593f2e4a43aa665d0ae1d",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/ijp-mti-lrpro-label-rewinder.jpg",
+      "key": "catalogue/products/ijp-mti-lrpro-label-rewinder.jpg",
+      "contentType": "image/jpeg",
+      "size": 140335,
+      "sha256": "254f24a0dbf709d72fb970df85b964f982001f50505ca40bd31f19ed19c65ef5",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/products/btl-360-20-w-desktop-fibre-laser-with-360-jig-clamp.png",
+      "key": "catalogue/products/btl-360-20-w-desktop-fibre-laser-with-360-jig-clamp.png",
+      "contentType": "image/png",
+      "size": 613891,
+      "sha256": "424985a4b24b0e05a0b728e954ec1cea42de138f5e75b833423bdeeab8c6d57c",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-banner.png",
+      "key": "catalogue/brand/hero-banner.png",
+      "contentType": "image/png",
+      "size": 255567,
+      "sha256": "b914e776eb9236ce78cf38d1e89e8810b6e940aa448c21442fcbb14b4ab64727",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-coding.jpg",
+      "key": "catalogue/brand/hero-coding.jpg",
+      "contentType": "image/jpeg",
+      "size": 156249,
+      "sha256": "3e37f269d116bade8b4ad53aeb449934653e94690994af6d7c886d24ba7c4b25",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-eol.jpg",
+      "key": "catalogue/brand/hero-eol.jpg",
+      "contentType": "image/jpeg",
+      "size": 207724,
+      "sha256": "babb013300e6850386f7d247468dcffd12231ae8a5ae08ed48c7beabf0ad6885",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-home.jpg",
+      "key": "catalogue/brand/hero-home.jpg",
+      "contentType": "image/jpeg",
+      "size": 269359,
+      "sha256": "d6e888f953de6b4ee5149997a54b52637ddf9e7482da88e1acce8d77f3bccca9",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-machines.jpg",
+      "key": "catalogue/brand/hero-machines.jpg",
+      "contentType": "image/jpeg",
+      "size": 317713,
+      "sha256": "05c7287c96f0c6a2321172943e10212dda10a9b9050d061b6c94e5e8830a85ee",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/hero-poster.png",
+      "key": "catalogue/brand/hero-poster.png",
+      "contentType": "image/png",
+      "size": 883417,
+      "sha256": "c10ae38bf9e0a628c3102367c7ab443c17b73e33a9c8384330f2c3223dff94dc",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/icon.png",
+      "key": "catalogue/brand/icon.png",
+      "contentType": "image/png",
+      "size": 158294,
+      "sha256": "e39de5b6cb77e8ad8d5dc6315802709cfec510ee4f14a1906b26483964e3591d",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/logo-dark-official.png",
+      "key": "catalogue/brand/logo-dark-official.png",
+      "contentType": "image/png",
+      "size": 200089,
+      "sha256": "cea28b41bd54c1f4bde55d45e70962b03342728cdfed5cee55acd3ff875157a8",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/logo-dark.png",
+      "key": "catalogue/brand/logo-dark.png",
+      "contentType": "image/png",
+      "size": 214645,
+      "sha256": "512ea063e90ea75da62b9bd236f9c2e62b2378525a8cd87e4680be729b8c4124",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/logo-light-official.png",
+      "key": "catalogue/brand/logo-light-official.png",
+      "contentType": "image/png",
+      "size": 325080,
+      "sha256": "998ddbc0326d00c0887f12157104eb1e9b1eb3c36c1c58191818cd92ecceaeda",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/logo-light.png",
+      "key": "catalogue/brand/logo-light.png",
+      "contentType": "image/png",
+      "size": 332051,
+      "sha256": "4c6616a6c046c536e23c1b85a07d47cfa42f4b2e4e157b3d93f9d8e47f782060",
+      "result": "uploaded",
+      "verified": true
+    },
+    {
+      "original": "apps/web/public/catalogue/brand/logo-lockup.png",
+      "key": "catalogue/brand/logo-lockup.png",
+      "contentType": "image/png",
+      "size": 266758,
+      "sha256": "38b2e3059b280c5a4bf5df86be9c5d17cc43fc66e4b06f93157714b1bca92fc8",
+      "result": "uploaded",
+      "verified": true
+    }
+  ]
+}

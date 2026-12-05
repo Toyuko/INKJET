@@ -2,6 +2,8 @@
  * Better Auth: email + password (with email verification), email OTP sign-in for staff on the floor,
  * two-factor for admin and agent logins (plan 20), and the Expo plugin for the mobile app.
  * Mounted at /api/auth/* in app.ts.
+ *
+ * Transport: apps/api/src/services/email (SMTP local / Resend on Workers). Token storage stays in Better Auth.
  */
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -9,7 +11,9 @@ import { bearer, twoFactor } from "better-auth/plugins";
 import { expo } from "@better-auth/expo";
 import { db, t } from "./db";
 import { env } from "./env";
-import { sendEmail } from "./services/email";
+import { resetPasswordEmail, sendEmail, verifyAccountEmail } from "./services/email";
+
+const verifyCallback = `${env.WEB_URL.replace(/\/$/, "")}/verify-email`;
 
 export const auth = betterAuth({
   appName: "INKJETPRINT",
@@ -25,14 +29,22 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     minPasswordLength: 10,
     sendResetPassword: async ({ user, url }) => {
-      await sendEmail({ to: user.email, subject: "Reset your INKJETPRINT password", text: `Tap to reset your password: ${url}\n\nIf you didn't ask for this, ignore this email.` });
+      const tpl = resetPasswordEmail({ resetUrl: url });
+      // Fire-and-forget style: await still required on Workers without waitUntil in this hook path.
+      await sendEmail({ to: user.email, subject: tpl.subject, text: tpl.text, html: tpl.html });
     },
   },
   emailVerification: {
     sendOnSignUp: true,
+    /** Avoid automatic resend storm on every failed sign-in; UI offers controlled resend. */
+    sendOnSignIn: false as boolean,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({ to: user.email, subject: "Confirm your email for the INKJETPRINT app", text: `Welcome to INKJETPRINT.\n\nConfirm your email: ${url}\n\nSupport any time: 0402 028 140` });
+      const tpl = verifyAccountEmail({
+        verifyUrl: url,
+        expiresHint: `in about ${env.EMAIL_VERIFY_EXPIRES_HOURS} hours`,
+      });
+      await sendEmail({ to: user.email, subject: tpl.subject, text: tpl.text, html: tpl.html });
     },
   },
   session: {
@@ -41,9 +53,10 @@ export const auth = betterAuth({
     cookieCache: { enabled: true, maxAge: 300 },
   },
   rateLimit: { enabled: true, window: 60, max: 100 },
-  // bearer(): the desktop app keeps its session token in the OS keychain and sends Authorization: Bearer.
   plugins: [twoFactor({ issuer: "INKJETPRINT" }), expo(), bearer()],
   advanced: { database: { generateId: () => crypto.randomUUID() } },
 });
 
 export type Session = typeof auth.$Infer.Session;
+
+void verifyCallback;

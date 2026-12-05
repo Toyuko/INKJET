@@ -5,7 +5,7 @@ import { z } from "zod";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { can, DEFAULT_REWARD_SETTINGS, quarterKey, redactMoneyFields, type QuoteSummary, type RewardSettings } from "@ijp/shared";
 import { db, t } from "../db";
-import { requireApproved, requireBusiness, requireCan, requireUser, type AppEnv, type Caller } from "../lib/context";
+import { requireApproved, requireBusiness, requireCan, requireUser, requireVerifiedEmail, type AppEnv, type Caller } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
 import { enqueue, hit } from "../lib/queue";
 import { isQuoteOpenStatus } from "../lib/security";
@@ -54,6 +54,7 @@ type QuoteInputT = z.infer<typeof QuoteInput>;
 
 /** Create a quote request. Auto route → Xero quote sent within seconds; review route → draft for the quote queue. */
 export async function createQuoteFor(a: Caller, b: QuoteInputT) {
+  requireVerifiedEmail(a);
   requireBusiness(a);
   requireCan(a, "request_quote");
   const rewards = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);

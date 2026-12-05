@@ -1,6 +1,6 @@
 {
   "provider": "cloudflare-r2",
-  "bucket": "ijp-staging-files",
+  "bucket": "ijp-inkjetprint-staging-media",
   "s3Compatible": true,
   "monthlySpendTargetAud": 0,
   "prefixes": {

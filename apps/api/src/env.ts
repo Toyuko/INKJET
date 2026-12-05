@@ -31,7 +31,13 @@ const Env = z.object({
   R2_PUBLIC_BASE_URL: z.string().default(""),
   SIGNED_URL_SECONDS: z.coerce.number().default(600),
   SMTP_URL: z.string().default("smtp://localhost:1025"),
+  /** smtp (local Mailpit) | resend (Workers HTTP) | none */
+  EMAIL_PROVIDER: z.enum(["smtp", "resend", "none", ""]).default(""),
+  /** Resend API key — Workers secret only; never expose to web. */
+  RESEND_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default("INKJETPRINT <sales@inkjetprint.com.au>"),
+  /** Shown in verification email copy (Better Auth owns actual token TTL). */
+  EMAIL_VERIFY_EXPIRES_HOURS: z.coerce.number().default(24),
   STAFF_ALERT_EMAIL: z.string().default("robin@inkjetprint.com.au"),
   XERO_CLIENT_ID: z.string().default(""),
   XERO_CLIENT_SECRET: z.string().default(""),
@@ -60,6 +66,11 @@ let cached: AppEnvConfig | null = null;
 export function loadEnv(force = false): AppEnvConfig {
   if (!cached || force) cached = Env.parse(process.env);
   return cached;
+}
+
+/** Call after Cloudflare `applyEnv` so RESEND_API_KEY and other secrets are not stuck behind a cold cache. */
+export function resetEnvCache() {
+  cached = null;
 }
 
 /** Lazy proxy so Cloudflare can inject secrets before first property access. */

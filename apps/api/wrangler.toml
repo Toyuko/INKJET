@@ -12,12 +12,18 @@ DB_DRIVER = "neon-http"
 QUEUE_BACKEND = "cloudflare"
 PORT = "8787"
 WEB_URL = "https://inkjetprint.vercel.app"
-TRUSTED_ORIGINS = "https://inkjetprint.vercel.app,https://web-edyoa8vnz-toyukos-projects.vercel.app,https://web-git-cursor-master-architecture-prompt-00-toyukos-projects.vercel.app,https://web-toyukos-projects.vercel.app"
+TRUSTED_ORIGINS = "https://inkjetprint.vercel.app,https://web-q7s9xbinb-toyukos-projects.vercel.app,https://web-jkxqzxs4v-toyukos-projects.vercel.app,https://web-edyoa8vnz-toyukos-projects.vercel.app,https://web-git-cursor-master-architecture-prompt-00-toyukos-projects.vercel.app,https://web-toyukos-projects.vercel.app"
 TRUST_PROXY = "true"
 S3_REGION = "auto"
-S3_BUCKET = "ijp-inkjetprint-staging-files"
-EMAIL_FROM = "INKJETPRINT Staging <sales@inkjetprint.com.au>"
-# Secrets via wrangler secret put: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, API_URL, DATA_KEY
+S3_BUCKET = "ijp-inkjetprint-staging-media"
+R2_ACCOUNT_ID = "f5835c48a20afe16c2f916c8642ab853"
+R2_PUBLIC_BASE_URL = "https://inkjetprint-api-staging.ijp-touy.workers.dev/media"
+EMAIL_PROVIDER = "resend"
+EMAIL_FROM = "INKJETPRINT Staging <onboarding@resend.dev>"
+EMAIL_VERIFY_EXPIRES_HOURS = "24"
+# Secrets via wrangler secret put: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, API_URL, DATA_KEY, RESEND_API_KEY
+# Optional R2 S3 API keys for private signed URLs: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
+# EMAIL_FROM: use onboarding@resend.dev until inkjetprint.com.au (or subdomain) is verified in Resend DNS.
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT_KV"
@@ -51,10 +57,9 @@ queue = "ijp-inkjetprint-console"
 binding = "QUEUE_SCHEDULE"
 queue = "ijp-inkjetprint-schedule"
 
-# R2 binding enabled after dashboard R2 onboarding:
-# [[r2_buckets]]
-# binding = "R2_FILES"
-# bucket_name = "ijp-inkjetprint-staging-files"
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "ijp-inkjetprint-staging-media"
 
 # Stub Node-only native deps so the Workers bundle does not pull pg/ioredis sockets.
 [alias]

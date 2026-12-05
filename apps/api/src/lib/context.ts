@@ -13,6 +13,7 @@ export interface Caller extends Actor {
   userId: string | null;
   email: string | null;
   name: string | null;
+  emailVerified: boolean;
   memberId: string | null;
   businessName: string | null;
   businessType: "customer" | "agent" | "distributor" | "partner" | null;
@@ -25,7 +26,7 @@ export type AppEnv = { Variables: { actor: Caller; gateway?: typeof t.gateways.$
 
 const PUBLIC: Caller = {
   role: "public", approved: false, businessId: null, settings: DEFAULT_SETTINGS.public,
-  userId: null, email: null, name: null, memberId: null, businessName: null, businessType: null, isStaff: false, isAdmin: false, staffAreas: [],
+  userId: null, email: null, name: null, emailVerified: false, memberId: null, businessName: null, businessType: null, isStaff: false, isAdmin: false, staffAreas: [],
 };
 
 /** Loads the caller. A user can belong to several businesses; the app sends X-Business-Id to choose. */
@@ -36,11 +37,12 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
     return next();
   }
   const u = session.user;
+  const emailVerified = Boolean(u.emailVerified);
   const [staffRow] = await db.select().from(t.staff).where(eq(t.staff.userId, u.id)).limit(1);
   if (staffRow) {
     const role: Role = staffRow.role === "admin" ? "admin" : "staff";
     c.set("actor", {
-      ...PUBLIC, role, approved: true, settings: DEFAULT_SETTINGS[role], userId: u.id, email: u.email, name: u.name,
+      ...PUBLIC, role, approved: true, settings: DEFAULT_SETTINGS[role], userId: u.id, email: u.email, name: u.name, emailVerified,
       isStaff: true, isAdmin: staffRow.role === "admin", staffAreas: staffRow.areas,
     });
     return next();
@@ -53,7 +55,7 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
     .where(and(eq(t.members.userId, u.id), eq(t.members.status, "active")));
   const pick = rows.find((r) => r.b.id === wanted) ?? rows[0];
   if (!pick) {
-    c.set("actor", { ...PUBLIC, role: "awaiting_approval", userId: u.id, email: u.email, name: u.name });
+    c.set("actor", { ...PUBLIC, role: "awaiting_approval", userId: u.id, email: u.email, name: u.name, emailVerified });
     return next();
   }
   const approved = pick.b.accessLevel === "approved";
@@ -75,6 +77,7 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
     userId: u.id,
     email: u.email,
     name: u.name,
+    emailVerified,
     memberId: pick.m.id,
     isStaff: false,
     isAdmin: false,
@@ -85,6 +88,12 @@ export const loadActor = createMiddleware<AppEnv>(async (c, next) => {
 
 export function requireUser(a: Caller): asserts a is Caller & { userId: string } {
   if (!a.userId) throw new HTTPException(401, { message: "Please sign in." });
+}
+
+/** Email verification is separate from business approval. */
+export function requireVerifiedEmail(a: Caller): asserts a is Caller & { userId: string; email: string } {
+  requireUser(a);
+  if (!a.emailVerified) throw new HTTPException(403, { message: "Please verify your email first." });
 }
 
 export function requireBusiness(a: Caller): asserts a is Caller & { userId: string; businessId: string } {
