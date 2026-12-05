@@ -1,14 +1,10 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
 import * as schema from "./schema/index";
 
 export * as schema from "./schema/index";
 export { schema as tables };
 
-export function createDb(url = process.env.DATABASE_URL) {
-  if (!url) throw new Error("DATABASE_URL is not set");
-  const pool = new pg.Pool({ connectionString: url, max: Number(process.env.DB_POOL_MAX ?? 10) });
-  return drizzle(pool, { schema, casing: "snake_case" });
-}
+export { createNeonHttpDb, type NeonHttpDb } from "./neon";
+export { createDb, type Db } from "./node";
 
-export type Db = ReturnType<typeof createDb>;
+/** Schema-only re-export for edge bundles that must not pull `pg`. */
+export { schema as schemaOnly };

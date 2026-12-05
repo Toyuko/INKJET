@@ -1,0 +1,38 @@
+{
+  "provider": "cloudflare-r2",
+  "bucket": "ijp-staging-files",
+  "s3Compatible": true,
+  "monthlySpendTargetAud": 0,
+  "prefixes": {
+    "catalogue/products/": {
+      "purpose": "Verified product images (26 matched slugs)",
+      "source": "apps/web/public/catalogue/products + product-image-map.json",
+      "access": "public_base_or_signed"
+    },
+    "catalogue/brand/": {
+      "purpose": "Logos and hero photography",
+      "access": "public_base_or_signed"
+    },
+    "catalogue/spare-parts/": {
+      "purpose": "48 spare-part images after import plan",
+      "access": "signed"
+    },
+    "05 Downloads - Customers and Agents/": {
+      "purpose": "Brochures, manuals, firmware — library audience checks",
+      "access": "signed_after_authz"
+    },
+    "uploads/": {
+      "purpose": "Customer PO/RFQ/ticket/registration uploads",
+      "access": "owner_or_staff_signed"
+    },
+    "generated/": {
+      "purpose": "Warranty PDFs, quote PDFs",
+      "access": "signed_after_authz"
+    }
+  },
+  "rules": [
+    "Never make uploads/ or agent/distributor packs public.",
+    "Preserve slug filenames for the 26 verified product images.",
+    "Private docs only via signedGet after library access checks."
+  ]
+}

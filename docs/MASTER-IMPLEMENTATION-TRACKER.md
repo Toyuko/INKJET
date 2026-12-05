@@ -1,12 +1,12 @@
 ﻿# Master implementation tracker
 
 **Statuses:** Not started · In progress · Awaiting integration · Testing · Blocked · Completed  
-**Updated:** 5 December 2026 (PROMPT 18 staging API + website integration prep)  
+**Updated:** 5 December 2026 (PROMPT 20 zero-cost infra — CF/Neon/R2 prep; no paid resources)  
 **Spec:** v3.1  
 **Live agent status / branches / PRs:** `docs/AGENT-INTEGRATION-TRACKER.md`  
-**E2E report:** `docs/END-TO-END-TEST-REPORT.md` · Staging journey: `docs/STAGING-API-TEST-REPORT.md`
+**Reports:** `docs/PROMPT-19-AWS-STAGING-ACTIVATION-REPORT.md` · `docs/PROMPT-20-ZERO-COST-MIGRATION-REPORT.md` · `docs/ZERO-COST-ARCHITECTURE.md`
 
-Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12–17: auth fix, infra docs, Vercel preview + friendly alias, public site, visual catalogue. PROMPT 18: staging API pack + Vercel `API_URL` readiness — **AWS spend still Blocked**. Xero DEMO / Stripe test / MSVC / EAS device still **Blocked**. v3.1 §14.7–14.13 **Not started**. **Not** merged to `main`.
+Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 19 AWS activation **stopped** (no spend approval). PROMPT 20: **zero-cost** path (Vercel Pro web + CF Workers + Neon + R2 + Queues) — adapters prepared; **Cloudflare/Neon not authenticated; no deploy**. Xero DEMO / Stripe test / MSVC still **Blocked**. **Not** merged to `main`.
 
 ---
 
@@ -161,6 +161,9 @@ Legend: Phase 2 PRs **#1–#9 merged**. PROMPT 12–17: auth fix, infra docs, Ve
 | Phase 3 infra readiness (PROMPT 13) | 18 | 09 | Testing | Docs pack | — | — | e2e extended | Creds + MSVC + AWS approval required |
 | Vercel friendly preview (PROMPT 15) | 18 | 09 | Testing | `inkjetprint.vercel.app` | — | — | HTTP 200 + noindex | `API_URL` still unset (no staging API) |
 | AWS staging infra pack | 18 | 09 | In progress | `infra/aws-staging/` + PROMPT 18 templates | — | — | scripts only | **Await spend approval** — no paid resources |
+| AWS staging activation (PROMPT 19) | 18 | 09 | Blocked / superseded | Spend approval | — | — | not run | Business decision: no AWS for initial staging |
+| Zero-cost staging (PROMPT 20) | 18 | 09 | In progress | CF + Neon free accounts | Neon | Workers | adapters only | `wrangler login` + Neon project required; AUD $0 target |
+| Zero-cost activation (PROMPT 21) | 18 | 09 | Blocked | CF + Neon auth | — | — | Phase 1 stop | See `PROMPT-21-ZERO-COST-ACTIVATION-REPORT.md` |
 
 ---
 

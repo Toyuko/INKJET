@@ -1,0 +1,71 @@
+# INKJETPRINT API — Cloudflare Workers (zero-cost staging)
+name = "inkjetprint-api-staging"
+main = "src/cf-entry.ts"
+compatibility_date = "2026-12-05"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+APP_ENV = "staging"
+DB_DRIVER = "neon-http"
+QUEUE_BACKEND = "cloudflare"
+PORT = "8787"
+WEB_URL = "https://inkjetprint.vercel.app"
+TRUSTED_ORIGINS = "https://inkjetprint.vercel.app,https://web-edyoa8vnz-toyukos-projects.vercel.app,https://web-git-cursor-master-architecture-prompt-00-toyukos-projects.vercel.app,https://web-toyukos-projects.vercel.app"
+TRUST_PROXY = "true"
+S3_REGION = "auto"
+S3_BUCKET = "ijp-inkjetprint-staging-files"
+EMAIL_FROM = "INKJETPRINT Staging <sales@inkjetprint.com.au>"
+# Secrets via wrangler secret put: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, API_URL, DATA_KEY
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "7c602a5f7c114f19a493cfdc763c6515"
+
+[[queues.producers]]
+binding = "QUEUE_EMAIL"
+queue = "ijp-inkjetprint-email"
+
+[[queues.producers]]
+binding = "QUEUE_XERO"
+queue = "ijp-inkjetprint-xero"
+
+[[queues.producers]]
+binding = "QUEUE_DOCUMENTS"
+queue = "ijp-inkjetprint-documents"
+
+[[queues.producers]]
+binding = "QUEUE_REWARDS"
+queue = "ijp-inkjetprint-rewards"
+
+[[queues.producers]]
+binding = "QUEUE_PUSH"
+queue = "ijp-inkjetprint-push"
+
+[[queues.producers]]
+binding = "QUEUE_CONSOLE"
+queue = "ijp-inkjetprint-console"
+
+[[queues.producers]]
+binding = "QUEUE_SCHEDULE"
+queue = "ijp-inkjetprint-schedule"
+
+# R2 binding enabled after dashboard R2 onboarding:
+# [[r2_buckets]]
+# binding = "R2_FILES"
+# bucket_name = "ijp-inkjetprint-staging-files"
+
+# Stub Node-only native deps so the Workers bundle does not pull pg/ioredis sockets.
+[alias]
+"pg" = "./src/shims/pg.ts"
+"ioredis" = "./src/shims/ioredis.ts"
+"bullmq" = "./src/shims/bullmq.ts"
+"nodemailer" = "./src/shims/nodemailer.ts"
+"@hono/node-server" = "./src/shims/hono-node-server.ts"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

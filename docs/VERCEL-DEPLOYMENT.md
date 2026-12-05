@@ -1,7 +1,7 @@
 # Vercel deployment (Next.js web + admin)
 
-**Status:** Preview **live** (PROMPT 14–17). Staging API wiring prepared (PROMPT 18) — **`API_URL` still unset** until AWS approval.  
-**No production domain purchase**; **no production deploy**.  
+**Status:** Preview **live** on **Vercel Pro** (PROMPT 14–17). Staging API will use **zero-cost Cloudflare Workers** (PROMPT 20) — **`API_URL` still unset** until Worker + Neon are deployed.  
+**No production domain purchase**; **no production deploy**. Website remains on Vercel (commercial plan confirmed).  
 App: `apps/web` (Next.js 16). Monorepo: pnpm + Turborepo.  
 Vercel project: `toyukos-projects/web` · Root Directory `apps/web` · Node `26.x` · GitHub `Toyuko/INKJET` · Production branch **`main`** (unchanged).
 

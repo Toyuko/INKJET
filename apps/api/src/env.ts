@@ -17,11 +17,18 @@ const Env = z.object({
     .string()
     .default("false")
     .transform((v) => ["1", "true", "yes", "on"].includes(v.toLowerCase())),
+  /** node-postgres (default) | neon-http (Cloudflare Workers / Neon serverless). */
+  DB_DRIVER: z.enum(["node-postgres", "neon-http", "neon"]).default("node-postgres"),
+  /** bullmq (default, needs Redis) | cloudflare (CF Queues bindings). */
+  QUEUE_BACKEND: z.enum(["bullmq", "cloudflare", "cf-queues"]).default("bullmq"),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default("ap-southeast-2"),
   S3_BUCKET: z.string().default("ijp-files"),
   S3_ACCESS_KEY_ID: z.string().default(""),
   S3_SECRET_ACCESS_KEY: z.string().default(""),
+  /** When set (e.g. Cloudflare R2), use with S3_* for S3-compatible signed URLs. */
+  R2_ACCOUNT_ID: z.string().default(""),
+  R2_PUBLIC_BASE_URL: z.string().default(""),
   SIGNED_URL_SECONDS: z.coerce.number().default(600),
   SMTP_URL: z.string().default("smtp://localhost:1025"),
   EMAIL_FROM: z.string().default("INKJETPRINT <sales@inkjetprint.com.au>"),
@@ -45,5 +52,23 @@ const Env = z.object({
   GATEWAY_OFFLINE_AFTER_SECONDS: z.coerce.number().default(300),
 });
 
-export const env = Env.parse(process.env);
-export const isProd = env.APP_ENV === "production";
+export type AppEnvConfig = z.infer<typeof Env>;
+
+let cached: AppEnvConfig | null = null;
+
+/** Parse (or re-parse) after Workers `applyEnv` copies secrets into process.env. */
+export function loadEnv(force = false): AppEnvConfig {
+  if (!cached || force) cached = Env.parse(process.env);
+  return cached;
+}
+
+/** Lazy proxy so Cloudflare can inject secrets before first property access. */
+export const env: AppEnvConfig = new Proxy({} as AppEnvConfig, {
+  get(_t, prop, receiver) {
+    return Reflect.get(loadEnv(), prop, receiver);
+  },
+});
+
+export function isProd(): boolean {
+  return loadEnv().APP_ENV === "production";
+}

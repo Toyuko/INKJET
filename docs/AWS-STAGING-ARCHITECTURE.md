@@ -173,6 +173,14 @@ Excludes Vercel, Expo EAS, domains, Xero/Stripe fees. Prefer VPC endpoints / pri
 
 **Stop here until Robin/IJP explicitly approves spend.**
 
+### PROMPT 19 activation attempt (5 Dec 2026)
+
+**Stopped.** No paid resources created. Missing: explicit owner approval + monthly AUD ceiling; AWS CLI not installed on the build agent. See `docs/PROMPT-19-AWS-STAGING-ACTIVATION-REPORT.md`.
+
+### PROMPT 20 business pivot (5 Dec 2026)
+
+INKJETPRINT will **not** use AWS for initial staging. Zero-cost path: Cloudflare Workers + Neon + R2 + Queues; keep Vercel Pro for web. See `docs/ZERO-COST-ARCHITECTURE.md` and `docs/PROMPT-20-ZERO-COST-MIGRATION-REPORT.md`. This AWS pack remains reference-only until a future paid-AWS decision.
+
 ---
 
 ## Outstanding decisions

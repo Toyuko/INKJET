@@ -104,7 +104,7 @@ Status: **Open** · **Accepted** · **Changed** · **Done**
 
 | # | Decision | Proposed default | Status | Notes |
 |---|---|---|---|---|
-| I1 | AWS staging account | Dedicated AWS account/OU for INKJETPRINT (not shared data with other products) | Open | Plan in `AWS-STAGING-ARCHITECTURE.md`; **no spend until approved** |
+| I1 | AWS staging account | Deferred — initial staging is **zero-cost** (CF/Neon/R2), not AWS | Changed | PROMPT 20; AWS pack archived as optional later |
 | I2 | Staging API hostname | `staging-api.inkjetprint.com.au` + ACM in `ap-southeast-2` | Open | Tied to decision 2 |
 | I3 | Staging SMTP | Amazon SES Sydney vs existing Mailgun/SMTP | Open | Needed before staging invite emails |
 | I4 | Vercel project link | Link `apps/web` to existing GitHub repo; preview on PRs; staging alias; **no prod domain yet** | Accepted | Project `web` linked; friendly alias **https://inkjetprint.vercel.app** (preview); prod branch `main` |

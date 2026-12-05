@@ -1,41 +1,62 @@
-/** BullMQ queues. Workers live in src/workers. Redis/Valkey must use maxmemory-policy noeviction. */
-import { Queue } from "bullmq";
-import IORedis from "ioredis";
-import { env } from "../env";
+/**
+ * Job backend selector.
+ * - Default: BullMQ (Node) — loaded lazily so Cloudflare Workers never import ioredis.
+ * - QUEUE_BACKEND=cloudflare: Cloudflare Queues adapter.
+ */
+import type { EnqueueOpts, JobBackend, Jobs, QueueName } from "./jobs";
+import { QUEUES } from "./jobs";
+import { cloudflareQueueBackend } from "./queue-cloudflare";
 
-export const redis = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+export type { Jobs, QueueName } from "./jobs";
+export { QUEUES } from "./jobs";
 
-export const QUEUES = ["xero", "email", "push", "documents", "rewards", "console", "schedule"] as const;
-export type QueueName = (typeof QUEUES)[number];
-
-const queues = new Map<QueueName, Queue>();
-export function queue(name: QueueName): Queue {
-  let q = queues.get(name);
-  if (!q) {
-    q = new Queue(name, { connection: redis, defaultJobOptions: { attempts: 5, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: 1000, removeOnFail: 5000 } });
-    queues.set(name, q);
-  }
-  return q;
+function mode(): string {
+  return (process.env.QUEUE_BACKEND ?? "bullmq").toLowerCase();
 }
 
-export type Jobs = {
-  xero: { kind: "create_quote"; quoteId: string } | { kind: "send_quote"; quoteId: string } | { kind: "accept_quote"; quoteId: string } | { kind: "record_payment"; orderId: string } | { kind: "sync_items" } | { kind: "sync_contact"; businessId: string };
-  email: { to: string; subject: string; text: string; html?: string; attachments?: { filename: string; key: string }[] };
-  push: { userIds: string[]; title: string; body: string; link?: string; marketing?: boolean; templateCode?: string };
-  documents: { kind: "warranty_certificate"; registrationId: string } | { kind: "qr_sheet"; equipmentIds: string[]; requestedBy: string };
-  rewards: { kind: "loyalty_from_invoice"; xeroInvoiceId: string; businessId: string; lines: { productId: string; qty: number }[]; credit: boolean } | { kind: "commission_from_order"; orderId: string } | { kind: "referral_check"; businessId: string };
-  console: { kind: "snapshot_side_effects"; consolePrinterId: string; previous: unknown; next: unknown };
-  schedule: { kind: string };
+let bull: typeof import("./queue-bullmq") | null = null;
+async function bullmq(): Promise<typeof import("./queue-bullmq")> {
+  if (!bull) bull = await import("./queue-bullmq");
+  return bull;
+}
+
+function backendSyncHint(): "cloudflare" | "bullmq" {
+  return mode() === "cloudflare" || mode() === "cf-queues" ? "cloudflare" : "bullmq";
+}
+
+export async function enqueue<N extends QueueName>(name: N, data: Jobs[N], opts?: EnqueueOpts) {
+  if (backendSyncHint() === "cloudflare") return cloudflareQueueBackend.enqueue(name, data, opts);
+  return (await bullmq()).bullmqBackend.enqueue(name, data, opts);
+}
+
+export async function hit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+  if (backendSyncHint() === "cloudflare") return cloudflareQueueBackend.hit(key, limit, windowSeconds);
+  return (await bullmq()).bullmqBackend.hit(key, limit, windowSeconds);
+}
+
+/** Node worker process helpers — throws on Cloudflare if imported eagerly via workers/index. */
+export async function queue(name: QueueName) {
+  return (await bullmq()).queue(name);
+}
+
+/** Lazy redis accessor for Node-only modules (youtube cache, workers). On Cloudflare: no-op / miss. */
+export const redis = {
+  async get(...args: Parameters<import("ioredis").default["get"]>) {
+    if (backendSyncHint() === "cloudflare") return null;
+    return (await bullmq()).redis.get(...args);
+  },
+  async set(...args: Parameters<import("ioredis").default["set"]>) {
+    if (backendSyncHint() === "cloudflare") return "OK";
+    return (await bullmq()).redis.set(...args);
+  },
+  async incr(...args: Parameters<import("ioredis").default["incr"]>) {
+    if (backendSyncHint() === "cloudflare") return 1;
+    return (await bullmq()).redis.incr(...args);
+  },
+  async expire(...args: Parameters<import("ioredis").default["expire"]>) {
+    if (backendSyncHint() === "cloudflare") return 1;
+    return (await bullmq()).redis.expire(...args);
+  },
 };
 
-export async function enqueue<N extends QueueName>(name: N, data: Jobs[N], opts?: { delay?: number; jobId?: string }) {
-  return queue(name).add(("kind" in (data as object) ? (data as { kind: string }).kind : name) as string, data, opts);
-}
-
-/** Simple fixed-window rate limit (e.g. "Get my price" 10 per account per day). */
-export async function hit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
-  const k = `rl:${key}`;
-  const n = await redis.incr(k);
-  if (n === 1) await redis.expire(k, windowSeconds);
-  return n <= limit;
-}
+export { QUEUES as QUEUE_NAMES };

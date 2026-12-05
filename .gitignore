@@ -18,3 +18,11 @@ apps/desktop/src-tauri/gen/
 coverage/
 *.tsbuildinfo
 .DS_Store
+
+.vercel
+.env*
+
+# Neon CLI local state
+.neon
+.neon/
+

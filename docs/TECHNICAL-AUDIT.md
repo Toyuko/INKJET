@@ -1,11 +1,11 @@
 # Technical audit — INKJETPRINT platform
 
-**Date:** 5 December 2026 (updated after PROMPT 18 staging API integration prep)  
+**Date:** 5 December 2026 (updated after PROMPT 20 zero-cost infra prep)  
 **Controlling specification:** INKJETPRINT App Plan v3.1 (replaces v3.0 in full)  
 **Codebase baseline:** v3.0 monorepo synced from `08 Codebase/inkjetprint-app`  
-**Auditor role:** PROMPT 00–18 — Master Architect / Integration / DevOps  
+**Auditor role:** PROMPT 00–20 — Master Architect / Integration / DevOps  
 
-**Verdict:** Phase 2 integrated on `cursor/master-architecture-prompt-00`. Public website live on Vercel preview (`inkjetprint.vercel.app`, noindex) with Prompt 17 catalogue visuals. PROMPT 18 expanded AWS staging pack (ECS api/worker/migrate, ALB sketch, S3 media layout) and website `API_URL` readiness (`/api/staging-status`) — **still no paid AWS resources**. Desktop **incomplete** (MSVC). Xero DEMO + Stripe test **BLOCKED**. Staging cost ballpark **~AUD 110–250/mo** (higher with NAT). **Not** Stage 1A pilot-ready; **not** merged to `main`; **no** production deploy.
+**Verdict:** Phase 2 integrated on `cursor/master-architecture-prompt-00`. Public website on **Vercel Pro** (`inkjetprint.vercel.app`, noindex). PROMPT 19 AWS activation **stopped** (no spend approval). PROMPT 20 pivots staging to **AUD $0** stack (Cloudflare Workers + Neon + R2 + Queues); adapters/docs prepared; **no Cloudflare/Neon deploy yet** (Wrangler unauthenticated). Desktop **incomplete** (MSVC). Xero DEMO + Stripe test **BLOCKED**. **Not** Stage 1A pilot-ready; **not** merged to `main`; **no** production deploy; **no paid infra created**.
 
 ---
 
@@ -70,7 +70,7 @@ Per `docs/BUILD-STATUS.md` (v3.0 handover, 9 Nov 2026): code was written **witho
 | Integrations | Xero DEMO / Stripe test **BLOCKED** (missing env); SMTP, ABR, YouTube, EAS push still need credentials |
 | Mobile native | EAS docs ready; Apple/Google/EAS tokens missing; device testing **not claimed** |
 | Desktop release | Docs `DESKTOP-BUILD-SETUP.md`; signing/notarisation (48) not started; MSVC required first |
-| Hosting | Vercel preview live at **https://inkjetprint.vercel.app** (+ branch preview URL); AWS Sydney pack expanded (PROMPT 18) — **no paid AWS resources created**; Vercel `API_URL` unset until approval |
+| Hosting | Vercel Pro preview **https://inkjetprint.vercel.app**; zero-cost API path = CF Workers + Neon + R2 (PROMPT 20 prep); AWS staging pack retained as archive only; `API_URL` unset |
 | Stripe UI | PaymentSheet wiring unfinished on mobile |
 | Orders UX | Orders created on quote accept; no customer order list API/page; no admin orders/dispatch/tracking screens (§15) |
 | Dependency audit | `pnpm audit --prod`: 5 high (drizzle-orm SQL identifier GHSA; nodemailer). better-auth peer wants drizzle-orm `^0.45.2` — Agent 01 to upgrade carefully |

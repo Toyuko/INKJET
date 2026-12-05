@@ -9,7 +9,8 @@ import { addDays, addMonths, applyLoyalty, BRAND, CONTACT, cartridgeUnits, commi
 import { db, t } from "../db";
 import { env } from "../env";
 import { businessManagers, notify } from "../lib/notify";
-import { enqueue, queue, redis, type Jobs } from "../lib/queue";
+import { enqueue, type Jobs } from "../lib/queue";
+import { queue, redis } from "../lib/queue-bullmq";
 
 import { getSetting } from "../lib/util";
 import { putObject, warrantyCertificate } from "../services/documents";
