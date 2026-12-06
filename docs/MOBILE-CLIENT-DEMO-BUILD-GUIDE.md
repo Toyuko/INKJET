@@ -33,6 +33,27 @@ pnpm ios
 
 Use a development client build when exercising `printer-net` (SoftAP / LAN). Expo Go will not load the native module.
 
+## Windows Android Studio APK (path-length workaround)
+
+Native CMake/ninja fails when the repo lives under a long path with spaces (for example `...\INKJET APP\...`). Use a short path and patch CMake after prebuild.
+
+1. Work from a short clone/worktree such as `C:\ijp` (no spaces).
+2. `pnpm install`
+3. Ensure `apps/mobile/android` exists (`npx expo prebuild` if needed).
+4. Apply the Windows CMake patch:
+
+```bash
+cd apps/mobile
+node ./scripts/patch-android-windows-cmake.mjs
+```
+
+5. Open Android Studio on `C:\ijp\apps\mobile\android` (not the spaced path).
+6. Build `assembleDebug`. APK output:
+
+`apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`
+
+The patch sets `CMAKE_OBJECT_PATH_MAX=250`, keeps ABIs at `arm64-v8a,x86_64`, and disables Gradle tooling parallel sync (avoids codegen rename races).
+
 ## EAS internal builds
 
 ```bash
