@@ -21,17 +21,7 @@ export default function CareGuidePage() {
   const acked = Boolean(me.data?.member?.careGuideAckAt);
 
   return (
-    <div style={{ background: "var(--soft)", minHeight: "100vh" }}>
-      <header className="topbar">
-        <div className="in">
-          <Link href="/account" className="logo">INKJET<span>PRINT</span></Link>
-          <nav>
-            <Link href="/account">Account</Link>
-            <Link href="/account/support">Support</Link>
-          </nav>
-        </div>
-      </header>
-      <div className="wrap" style={{ padding: "28px 20px 60px", maxWidth: 820 }}>
+    <div style={{ maxWidth: 820 }}>
         <p className="small muted" style={{ marginTop: 0 }}>
           <Link href="/account">← Account</Link>
         </p>
@@ -130,7 +120,6 @@ export default function CareGuidePage() {
         {acked && me.data?.member?.careGuideAckAt ? (
           <p className="small muted">Last acknowledged {new Date(me.data.member.careGuideAckAt).toLocaleString("en-AU")}.</p>
         ) : null}
-      </div>
     </div>
   );
 }

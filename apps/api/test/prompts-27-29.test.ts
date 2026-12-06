@@ -48,3 +48,17 @@ test("agent v3.1 pins omit customer identity columns", () => {
   assert.doesNotMatch(pins, /email|phone|street|contactName/i);
   assert.match(pins, /postcode/);
 });
+
+test("agent earnings response must not expose baseCents (customer sell price)", () => {
+  const routes = readApiSrc("routes/agent-v31.ts");
+  assert.match(routes, /Never expose baseCents/);
+  const earningsFn = routes.slice(routes.indexOf('"/agents/earnings"'), routes.indexOf('"/agents/payouts"'));
+  assert.match(earningsFn, /amountCents/);
+  assert.doesNotMatch(earningsFn, /baseCents:\s*e\.baseCents|baseCents:\s*raw/);
+  assert.match(earningsFn, /rawEntries\.map/);
+});
+
+test("agent campaigns list is available to the owning agent", () => {
+  const routes = readApiSrc("routes/agent-v31.ts");
+  assert.match(routes, /"\/agents\/campaigns"/);
+});

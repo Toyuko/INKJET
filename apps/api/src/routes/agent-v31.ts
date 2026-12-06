@@ -142,9 +142,43 @@ agentV31Routes.post(
   },
 );
 
+/** The agent's own ad campaigns (newest first). Reward is withheld until a qualifying paid machine sale. */
+agentV31Routes.get("/agents/campaigns", async (c) => {
+  const a = requireAgent(c.get("actor"));
+  const rows = await db
+    .select({
+      id: t.agentAdCampaigns.id,
+      title: t.agentAdCampaigns.title,
+      status: t.agentAdCampaigns.status,
+      postcodes: t.agentAdCampaigns.postcodes,
+      quarter: t.agentAdCampaigns.quarter,
+      rewardStatus: t.agentAdCampaigns.rewardStatus,
+      rejectReason: t.agentAdCampaigns.rejectReason,
+      createdAt: t.agentAdCampaigns.createdAt,
+      reviewedAt: t.agentAdCampaigns.reviewedAt,
+    })
+    .from(t.agentAdCampaigns)
+    .where(eq(t.agentAdCampaigns.agentBusinessId, a.businessId))
+    .orderBy(desc(t.agentAdCampaigns.createdAt))
+    .limit(100);
+  return c.json(rows);
+});
+
 agentV31Routes.get("/agents/earnings", async (c) => {
   const a = requireAgent(c.get("actor"));
-  const entries = await db.select().from(t.commissionEntries).where(eq(t.commissionEntries.agentBusinessId, a.businessId)).orderBy(desc(t.commissionEntries.createdAt)).limit(200);
+  const rawEntries = await db.select().from(t.commissionEntries).where(eq(t.commissionEntries.agentBusinessId, a.businessId)).orderBy(desc(t.commissionEntries.createdAt)).limit(200);
+  // Never expose baseCents (customer sell price) or invoice totals to agents.
+  const entries = rawEntries.map((e) => ({
+    id: e.id,
+    amountCents: e.amountCents,
+    rate: e.rate,
+    status: e.status,
+    payableFrom: e.payableFrom,
+    statementMonth: e.statementMonth,
+    createdAt: e.createdAt,
+    quoteId: e.quoteId,
+    orderId: e.orderId,
+  }));
   const payouts = await db.select().from(t.payoutRequests).where(eq(t.payoutRequests.agentBusinessId, a.businessId)).orderBy(desc(t.payoutRequests.createdAt)).limit(50);
   const eligible = entries.filter((e) => e.status === "payable" || e.status === "approved").reduce((s, e) => s + e.amountCents, 0);
   const reserved = payouts.filter((p) => p.status === "requested" || p.status === "approved" || p.status === "paid").reduce((s, p) => s + p.amountCents, 0);

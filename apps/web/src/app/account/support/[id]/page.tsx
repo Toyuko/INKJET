@@ -31,16 +31,7 @@ export default function SupportTicketPage({ params }: { params: Promise<{ id: st
   const t = ticket.data;
 
   return (
-    <div style={{ background: "var(--soft)", minHeight: "100vh" }}>
-      <header className="topbar">
-        <div className="in">
-          <Link href="/account" className="logo">INKJET<span>PRINT</span></Link>
-          <nav>
-            <Link href="/account/support">Support</Link>
-          </nav>
-        </div>
-      </header>
-      <div className="wrap" style={{ padding: "28px 20px 60px", maxWidth: 720 }}>
+    <div style={{ maxWidth: 720 }}>
         <p className="small muted" style={{ marginTop: 0 }}>
           <Link href="/account/support">← Support</Link>
         </p>
@@ -72,7 +63,6 @@ export default function SupportTicketPage({ params }: { params: Promise<{ id: st
             </div>
           </>
         )}
-      </div>
     </div>
   );
 }

@@ -13,6 +13,58 @@ export class ApiError extends Error {
   }
 }
 
+export interface AgentAllocation {
+  id: string;
+  agentBusinessId: string;
+  customerBusinessId: string | null;
+  abn: string | null;
+  businessName: string;
+  status: "nominated" | "approved" | "rejected" | "ended" | string;
+  reviewNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+  endedAt: string | null;
+}
+
+export interface AgentPin {
+  id: string;
+  postcode: string;
+  source: string;
+  expiresAt: string;
+  removedAt: string | null;
+}
+
+export interface AgentPayout {
+  id: string;
+  amountCents: number;
+  status: "requested" | "approved" | "rejected" | "paid" | string;
+  rejectReason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+  paidAt: string | null;
+}
+
+export interface AgentCampaign {
+  id: string;
+  title: string;
+  status: "draft" | "submitted" | "approved" | "rejected" | string;
+  postcodes: string[];
+  quarter: string;
+  rewardStatus: "none" | "withheld" | "issued" | string;
+  rejectReason: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export interface AgentEarnings {
+  /** Safe ledger rows — the API omits `baseCents` (customer sell price) and invoice totals. */
+  entries: { id: string; amountCents: number; rate: string; status: string; payableFrom: string | null; statementMonth: string | null; createdAt: string; quoteId: string | null; orderId: string | null }[];
+  payouts: AgentPayout[];
+  eligibleCents: number;
+  hardwareExampleCents: number;
+  minPayoutCents: number;
+}
+
 export interface ClientOptions {
   baseUrl: string;
   /** Session headers (mobile: Better Auth Expo cookie; desktop: bearer; web: cookies via credentials). */
@@ -88,7 +140,7 @@ export function createClient(o: ClientOptions) {
       rerequest: (id: string) => post(`/v1/quotes/${id}/rerequest`),
     },
     orders: {
-      list: () => get<{ id: string; status: string; requestNo: string; totalCents: number | null; carrier: string | null; trackingNo: string | null; trackingUrl: string | null; createdAt: string }[]>("/v1/orders"),
+      list: () => get<{ id: string; status: string; requestNo: string; totalCents: number | null; carrier: string | null; trackingNo: string | null; trackingUrl: string | null; createdAt: string; paymentMethod?: string; xeroQuoteNumber?: string | null; xeroInvoiceNumber?: string | null; xeroOnlineInvoiceUrl?: string | null; paidAt?: string | null; dispatchedAt?: string | null }[]>("/v1/orders"),
       get: (id: string) => get<Record<string, unknown>>(`/v1/orders/${id}`),
     },
     rfqs: { create: (b: { category: string; description: string; fields?: Record<string, string>; fileKeys?: string[]; poWithoutQuote?: boolean; forBusinessId?: string }) => post("/v1/rfqs", b), list: () => get("/v1/rfqs") },
@@ -248,6 +300,23 @@ export function createClient(o: ClientOptions) {
           }[]
         >("/v1/agents/commissions"),
       news: () => get<{ id: string; title: string; body: string; link: string | null; publishedAt: string | null }[]>("/v1/agents/news"),
+      // ---- Agent v3.1 (apps/api/src/routes/agent-v31.ts). All need an approved agent (agent_leads). ----
+      /** Customers this agent has nominated for consumables allocation (nominated | approved | rejected | ended). */
+      allocations: () => get<AgentAllocation[]>("/v1/agents/allocations"),
+      nominateAllocation: (b: { businessName: string; abn?: string; customerBusinessId?: string }) => post<AgentAllocation>("/v1/agents/allocations", b),
+      /** requestedBps is basis points, integer 1..5000 (1000 = 10%). Allocation must be approved. */
+      requestDiscount: (b: { allocationId: string; requestedBps: number; reason: string }) => post<{ id: string; status: string; requestedBps: number }>("/v1/agents/discount-requests", b),
+      /** Postcode-only enquiry pins (own pins only). Never stores street, name, phone or email. */
+      pins: () => get<AgentPin[]>("/v1/agents/pins"),
+      addPin: (postcode: string) => post<{ id: string; postcode: string; expiresAt: string }>("/v1/agents/pins", { postcode }),
+      earnings: () => get<AgentEarnings>("/v1/agents/earnings"),
+      /** Minimum $100 (10,000 cents). Requests only — no money moves automatically. */
+      requestPayout: (amountCents: number) => post<AgentPayout>("/v1/agents/payouts", { amountCents }),
+      /** The agent's own ad campaigns, newest first. */
+      campaigns: () => get<AgentCampaign[]>("/v1/agents/campaigns"),
+      /** Submit a postcode ad campaign for review. */
+      createAdCampaign: (b: { title: string; postcodes: string[]; templateCode?: string; proofKeys?: string[] }) =>
+        post<{ id: string; title: string; status: string; postcodes: string[]; quarter: string }>("/v1/agents/ad-campaigns", b),
     },
     mailingList: {
       get: () => get<{ subscribed: boolean; pending: boolean; consentText: string; interests: string[] }>("/v1/me/mailing-list"),

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND, WORDING } from "@ijp/shared";
 import { Page } from "@/components/site";
 import { CatalogueNotice } from "@/components/ProductCard";
+import { RequestQuoteButton } from "@/components/RequestQuoteButton";
 import { getProduct } from "@/lib/catalogue";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -111,7 +112,7 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
             <div className="row">
               <Link className="btn primary" href={`/contact?product=${encodeURIComponent(p.name)}`}>Enquire about this product</Link>
-              <Link className="btn" href="/sign-in?next=/account">Sign in for quote / price</Link>
+              <RequestQuoteButton productId={p.id} priceDisplayMode={p.priceDisplayMode} live={source === "api"} />
               <Link className="btn" href="/products">All products</Link>
             </div>
           </div>

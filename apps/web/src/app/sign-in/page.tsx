@@ -170,6 +170,11 @@ function SignInForm() {
       <button className="btn primary" disabled={busy}>
         {busy ? "…" : need2fa ? "Verify" : mode === "in" ? "Sign in" : "Create account"}
       </button>
+      {!need2fa && mode === "in" && (
+        <p className="small" style={{ margin: 0 }}>
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
+      )}
       {!need2fa && (
         <p className="small muted" style={{ margin: 0 }}>
           {mode === "in" ? (

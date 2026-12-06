@@ -27,17 +27,7 @@ export default function SupportListPage() {
   const tickets = useQuery({ queryKey: ["support-tickets"], queryFn: () => api.support.list() as Promise<Ticket[]>, enabled: ready });
 
   return (
-    <div style={{ background: "var(--soft)", minHeight: "100vh" }}>
-      <header className="topbar">
-        <div className="in">
-          <Link href="/account" className="logo">INKJET<span>PRINT</span></Link>
-          <nav>
-            <Link href="/account">Account</Link>
-            <Link href="/account/care-guide">Care guide</Link>
-          </nav>
-        </div>
-      </header>
-      <div className="wrap" style={{ padding: "28px 20px 60px" }}>
+    <div>
         <p className="small muted" style={{ marginTop: 0 }}>
           <Link href="/account">← Account</Link>
         </p>
@@ -69,7 +59,6 @@ export default function SupportListPage() {
             />
           </Card>
         )}
-      </div>
     </div>
   );
 }

@@ -45,9 +45,10 @@ export const redis = {
     if (backendSyncHint() === "cloudflare") return null;
     return (await bullmq()).redis.get(...args);
   },
-  async set(...args: Parameters<import("ioredis").default["set"]>) {
+  async set(key: string, value: string | number | Buffer, ...rest: unknown[]) {
     if (backendSyncHint() === "cloudflare") return "OK";
-    return (await bullmq()).redis.set(...args);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (await bullmq()).redis.set(key, value as any, ...(rest as any[]));
   },
   async incr(...args: Parameters<import("ioredis").default["incr"]>) {
     if (backendSyncHint() === "cloudflare") return 1;

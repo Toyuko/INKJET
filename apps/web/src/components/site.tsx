@@ -79,6 +79,8 @@ export function SiteFooter() {
             <li><Link href="/register">Register</Link></li>
             <li><Link href="/account">Customer portal</Link></li>
             <li><a href={BRAND.website}>inkjetprint.com.au</a></li>
+            <li><Link href="/privacy">Privacy</Link></li>
+            <li><Link href="/terms">Terms</Link></li>
           </ul>
         </div>
         <div>

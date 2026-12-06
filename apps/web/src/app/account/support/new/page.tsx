@@ -75,17 +75,7 @@ export default function NewSupportTicketPage() {
   const ready = Boolean(me.data?.business?.approved);
 
   return (
-    <div style={{ background: "var(--soft)", minHeight: "100vh" }}>
-      <header className="topbar">
-        <div className="in">
-          <Link href="/account" className="logo">INKJET<span>PRINT</span></Link>
-          <nav>
-            <Link href="/account/support">Tickets</Link>
-            <Link href="/account/care-guide">Care guide</Link>
-          </nav>
-        </div>
-      </header>
-      <div className="wrap" style={{ padding: "28px 20px 60px", maxWidth: 720 }}>
+    <div style={{ maxWidth: 720 }}>
         <p className="small muted" style={{ marginTop: 0 }}>
           <Link href="/account/support">← Support</Link>
         </p>
@@ -177,7 +167,6 @@ export default function NewSupportTicketPage() {
             Send to INKJETPRINT
           </button>
         </form>
-      </div>
     </div>
   );
 }

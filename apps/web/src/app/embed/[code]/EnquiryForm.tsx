@@ -51,7 +51,7 @@ export function EnquiryForm({ code, products }: { code: string; products: string
       </Field>
       <Field label="What do you need to print on, and how fast is the line?"><textarea value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Field>
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999 }} value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
-      <label className="check"><input type="checkbox" checked={f.privacyConsent} onChange={(e) => setF({ ...f, privacyConsent: e.target.checked })} /> I agree to the <a href="https://inkjetprint.com.au/privacy" target="_blank" rel="noreferrer">privacy policy</a> and to my enquiry being shared with the agent.</label>
+      <label className="check"><input type="checkbox" checked={f.privacyConsent} onChange={(e) => setF({ ...f, privacyConsent: e.target.checked })} /> I agree to the <a href="/privacy" target="_blank" rel="noreferrer">privacy summary</a> (<a href="https://inkjetprint.com.au/privacy" target="_blank" rel="noreferrer">company site</a>) and to my enquiry being shared with the agent.</label>
       <label className="check"><input type="checkbox" checked={f.marketing} onChange={(e) => setF({ ...f, marketing: e.target.checked })} /> Email me INKJETPRINT news and special offers (optional).</label>
       <Problem error={error} />
       <button className="btn primary" disabled={busy}>{busy ? "Sending…" : "Send enquiry"}</button>

@@ -198,3 +198,14 @@ table.list td.num, table.list th.num { text-align: right; font-variant-numeric: 
 .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
 .tabs button.on { background: var(--black); color: #fff; border-color: var(--black); }
 @media (max-width: 860px) { .admin { grid-template-columns: 1fr; } .admin aside { position: static; height: auto; } }
+
+/* ---------- signed-in portals (/account, /agent/portal) ---------- */
+.portal-nav { background: var(--white); border-bottom: 1px solid var(--line); }
+.portal-nav .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; gap: 2px; overflow-x: auto; }
+.portal-nav a { padding: 11px 12px; font-size: 14px; color: var(--grey); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.portal-nav a:hover { color: var(--ink); }
+.portal-nav a.on { color: var(--ink); border-bottom-color: var(--green); font-weight: 600; }
+.portal-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.portal-form { display: grid; gap: 12px; max-width: 560px; }
+.portal-code { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; word-break: break-all; white-space: pre-wrap; }
+@media (max-width: 390px) { .portal-nav .in { padding: 0 14px; } }

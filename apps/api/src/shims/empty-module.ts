@@ -11,7 +11,7 @@ export class Worker {
   constructor(..._args: unknown[]) {}
 }
 
-export class Pool {
+class PoolImpl {
   constructor(..._args: unknown[]) {}
   query() {
     return Promise.resolve({ rows: [] });
@@ -42,15 +42,15 @@ const redisApi = {
   disconnect: () => undefined,
 };
 
-export default class DefaultExport {
+class DefaultExport {
   static createTransport = createTransport;
   static Queue = Queue;
-  static Pool = Pool;
+  static Pool = PoolImpl;
   static serve = serve;
   constructor(..._args: unknown[]) {
-    Object.assign(this, redisApi, { Pool, Queue, createTransport, serve });
+    Object.assign(this, redisApi, { Pool: PoolImpl, Queue, createTransport, serve });
   }
 }
 
-// Common CJS interop shapes
-export { DefaultExport as IORedis, Pool as default };
+// Common CJS interop shapes — one default only.
+export { DefaultExport as IORedis, DefaultExport as default, PoolImpl as Pool };

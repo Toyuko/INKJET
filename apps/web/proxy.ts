@@ -2,7 +2,7 @@
  * Next.js 16 proxy (formerly middleware). A quick gate only: no session cookie → sign in.
  * The API checks every request properly (staff/admin roles, business access), so this is about UX, not security.
  *
- * Coordinate with Agent 01: keep matchers limited to /admin and /account so public catalogue,
+ * Coordinate with Agent 01: keep matchers limited to /admin, /account and /agent/portal so public catalogue,
  * /embed (agent website kit framing), auth rewrites (/api/auth/*, /v1/*) and marketing pages stay open.
  */
 import { NextResponse, type NextRequest } from "next/server";
@@ -18,4 +18,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/admin/:path*", "/account/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/account/:path*", "/agent/portal/:path*"] };

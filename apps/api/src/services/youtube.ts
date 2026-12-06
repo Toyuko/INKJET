@@ -36,7 +36,8 @@ export async function refreshYouTube(): Promise<YtPlaylist[]> {
   const out: YtPlaylist[] = [];
   if (uploads) out.push({ id: uploads, title: "Latest", videos: await playlistVideos(uploads) });
   for (const p of pls.items) out.push({ id: p.id, title: p.snippet.title, videos: await playlistVideos(p.id) });
-  await redis.set(KEY, JSON.stringify(out), "EX", 60 * 60 * 6);
+  // ioredis overloads vary; EX TTL via options object keeps Workers/Node stubs happy.
+  await redis.set(KEY, JSON.stringify(out), { EX: 60 * 60 * 6 } as never);
   return out;
 }
 

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site-url";
 
 /** Preview/staging must not be indexed as the official site. */
 export default function robots(): MetadataRoute.Robots {
@@ -11,7 +12,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/account", "/embed", "/join", "/q", "/s", "/r"],
+      disallow: ["/admin", "/account", "/agent/portal", "/embed", "/join", "/q", "/s", "/r"],
     },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

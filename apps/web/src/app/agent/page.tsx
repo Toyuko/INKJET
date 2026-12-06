@@ -19,6 +19,7 @@ export default function AgentPage() {
           <>
             <Link className="btn primary" href="/sign-in">Create an account</Link>
             <Link className="btn" href="/agent/apply">Application steps</Link>
+            <Link className="btn" href="/agent/portal">Agent portal</Link>
             <Link className="btn" href="/contact?topic=agent">Talk to us</Link>
           </>
         }
@@ -32,7 +33,7 @@ export default function AgentPage() {
           </div>
           <div className="note" style={{ marginTop: 22 }}>
             Quotes you refer show the customer a short note that an agent may receive commission from INKJETPRINT.
-            Allocations, enquiry pins and advertising campaigns are planned for a later release — this stage uses the existing lead and commission tools only.
+            Allocations, enquiry pins, advertising campaigns, earnings and payout requests, and your website kit are available in the <Link href="/agent/portal">agent portal</Link> after we approve your application.
           </div>
           <div style={{ marginTop: 22 }}>
             <StoreButtons desktop={false} />
