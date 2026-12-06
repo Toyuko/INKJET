@@ -7,6 +7,7 @@ import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { api, authClient, queryClient, setBusinessId } from "@/lib/api";
+import { hydrateCart } from "@/lib/cart";
 import { flushConsoleQueue } from "@/lib/printerNet";
 import { C } from "@/lib/theme";
 
@@ -32,6 +33,9 @@ async function registerPush() {
 
 function Root() {
   const { session } = useMe();
+  useEffect(() => {
+    void hydrateCart();
+  }, []);
   useEffect(() => {
     if (!session.data) return;
     void registerPush().catch(() => undefined);

@@ -1,15 +1,62 @@
 /** Small UI kit — black, white and INKJETPRINT green. Big tap targets for gloves on the factory floor. */
-import React from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+  type ViewStyle,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { formatAud, type PriceView } from "@ijp/shared";
 import { C, F, R, S } from "../lib/theme";
 
-export function Screen({ children, scroll = true, padded = true, dark = false }: { children: React.ReactNode; scroll?: boolean; padded?: boolean; dark?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  padded = true,
+  dark = false,
+  refreshing,
+  onRefresh,
+  keyboard = false,
+}: {
+  children: React.ReactNode;
+  scroll?: boolean;
+  padded?: boolean;
+  dark?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  keyboard?: boolean;
+}) {
   const body = <View style={[padded && { padding: S.lg }, { gap: S.md }]}>{children}</View>;
+  const content = scroll ? (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: S.xxl }}
+      refreshControl={onRefresh ? <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} tintColor={C.green} colors={[C.green]} /> : undefined}
+    >
+      {body}
+    </ScrollView>
+  ) : (
+    body
+  );
+  const wrapped = keyboard ? (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      {content}
+    </KeyboardAvoidingView>
+  ) : (
+    content
+  );
   return (
     <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: dark ? C.dark : C.bgAlt }}>
-      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: S.xxl }}>{body}</ScrollView> : body}
+      {wrapped}
     </SafeAreaView>
   );
 }
@@ -113,12 +160,53 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
   );
 }
 
-export function Loading() {
+export function Loading({ label }: { label?: string }) {
   return (
-    <View style={{ padding: S.xl, alignItems: "center" }}>
+    <View style={{ padding: S.xl, alignItems: "center", gap: S.sm }}>
       <ActivityIndicator color={C.green} size="large" />
+      {label ? <P muted small>{label}</P> : null}
     </View>
   );
+}
+
+export function Skeleton({ height = 72, style }: { height?: number; style?: ViewStyle }) {
+  return <View style={[{ height, borderRadius: R.md, backgroundColor: C.border, opacity: 0.7 }, style]} />;
+}
+
+export function Banner({ tone = "info", title, body, action }: { tone?: "info" | "success" | "warn" | "error"; title: string; body?: string; action?: React.ReactNode }) {
+  const accent = { info: C.green, success: C.greenDark, warn: C.amber, error: C.alarm }[tone];
+  return (
+    <Card accent={accent}>
+      <Text style={{ fontWeight: "800" }}>{title}</Text>
+      {body ? <P muted small>{body}</P> : null}
+      {action}
+    </Card>
+  );
+}
+
+/** Lightweight in-screen confirmation (no native Alert dependency). Auto-hides. */
+export function Toast({ message, visible, onHide }: { message: string; visible: boolean; onHide?: () => void }) {
+  useEffect(() => {
+    if (!visible || !onHide) return;
+    const t = setTimeout(onHide, 2400);
+    return () => clearTimeout(t);
+  }, [visible, onHide, message]);
+  if (!visible) return null;
+  return (
+    <View style={st.toast} pointerEvents="none">
+      <Text style={st.toastText}>{message}</Text>
+    </View>
+  );
+}
+
+export function useToast() {
+  const [message, setMessage] = useState<string | null>(null);
+  return {
+    message,
+    show: (m: string) => setMessage(m),
+    clear: () => setMessage(null),
+    node: <Toast message={message ?? ""} visible={Boolean(message)} onHide={() => setMessage(null)} />,
+  };
 }
 
 export function ErrorNote({ error }: { error: unknown }) {
@@ -135,9 +223,15 @@ export function PriceTag({ view, onGetMyPrice }: { view: PriceView | undefined; 
   if (!view) return null;
   switch (view.kind) {
     case "none":
-      return <P muted small>{view.action === "sign_in" ? "Sign in for prices" : "Request a quote"}</P>;
+      return (
+        <P muted small>
+          {view.action === "sign_in"
+            ? "Sign in to request your account pricing."
+            : "Request pricing from your manager."}
+        </P>
+      );
     case "request_quote":
-      return <P muted small>Price on quote</P>;
+      return <P muted small>Price on quote — submit a request and we will price it on the server.</P>;
     case "get_my_price":
       return onGetMyPrice ? <Button title="Get my price" onPress={onGetMyPrice} kind="dark" /> : <P small>Price on request</P>;
     case "rrp":
@@ -174,4 +268,17 @@ export const st = StyleSheet.create({
   track: { height: 10, borderRadius: 5, backgroundColor: C.border, overflow: "hidden" },
   fill: { height: 10, backgroundColor: C.green },
   section: { fontSize: F.tiny, fontWeight: "800", color: C.muted, letterSpacing: 1.2 },
+  toast: {
+    position: "absolute",
+    left: S.lg,
+    right: S.lg,
+    bottom: S.xxl,
+    backgroundColor: C.dark,
+    borderRadius: R.md,
+    paddingVertical: S.md,
+    paddingHorizontal: S.lg,
+    borderLeftWidth: 4,
+    borderLeftColor: C.green,
+  },
+  toastText: { color: "#fff", fontWeight: "700", fontSize: F.body, textAlign: "center" },
 });

@@ -47,6 +47,27 @@ export default function Account() {
         </Card>
       ) : null}
 
+      {m?.business && !m.business.approved ? (
+        <Card accent={C.amber}>
+          <Text style={{ fontWeight: "700" }}>Account awaiting approval</Text>
+          <P muted small>
+            {m.business.name} is registered. INKJETPRINT reviews new businesses before unlocking customer pricing. You can still browse the catalogue and submit quote, trial and sample-print requests.
+          </P>
+          <P muted small>Need a faster review? Call {CONTACT.supportPhone} or email {CONTACT.salesEmail}.</P>
+        </Card>
+      ) : null}
+
+      {m?.member ? (
+        <Card>
+          <Text style={{ fontWeight: "700" }}>Your permissions</Text>
+          <P muted small>Role: {m.member.role}</P>
+          <P muted small>
+            Prices: {m.member.settings.pricePermission || m.member.role === "owner" ? "Allowed when the server permits" : "Request pricing from your manager."}
+          </P>
+          <P muted small>Pay: {m.member.settings.canPay || m.member.role === "owner" ? "Can pay within account limits" : "Purchases require an authorised team member"}</P>
+        </Card>
+      ) : null}
+
       {showAgentPortal ? (
         <>
           <Button title="Agent portal" onPress={() => router.push("/agent")} />

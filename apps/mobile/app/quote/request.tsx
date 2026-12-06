@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, authClient, queryClient } from "@/lib/api";
 import { cart, useCart } from "@/lib/cart";
 import { C } from "@/lib/theme";
-import { Button, Card, Choice, Empty, ErrorNote, Field, P, Row, Screen, Section } from "@/components/ui";
+import { Banner, Button, Card, Choice, Empty, ErrorNote, Field, P, Row, Screen, Section } from "@/components/ui";
 
 export default function QuoteRequest() {
   const session = authClient.useSession();
@@ -68,10 +68,12 @@ export default function QuoteRequest() {
   }
 
   return (
-    <Screen>
-      <Card accent={C.green}>
-        <P small>Submit to get a server-priced quote. This screen never calculates prices itself.</P>
-      </Card>
+    <Screen keyboard>
+      <Banner
+        tone="info"
+        title="Server-priced quote request"
+        body="This screen never calculates prices. Status after submit reflects the real API response (ready vs staff review). Xero draft creation depends on staging Xero configuration."
+      />
       <Section title="Items">
         {items.map((i) => (
           <Card key={i.productId}>
@@ -80,6 +82,7 @@ export default function QuoteRequest() {
               <Button title="−" kind="outline" onPress={() => cart.setQty(i.productId, i.qty - 1)} />
               <Text style={{ fontSize: 18, fontWeight: "800", minWidth: 40, textAlign: "center" }}>{i.qty}</Text>
               <Button title="+" kind="outline" onPress={() => cart.setQty(i.productId, i.qty + 1)} />
+              <Button title="Remove" kind="ghost" onPress={() => cart.remove(i.productId)} />
             </Row>
           </Card>
         ))}

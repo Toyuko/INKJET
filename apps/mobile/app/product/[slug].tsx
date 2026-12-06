@@ -51,7 +51,7 @@ export default function Product() {
         <P>{d.shortDescription}</P>
         {!session.data ? (
           <Card accent={C.green}>
-            <P small>Sign in to see prices you're allowed to view. We never show catalogue prices without a server check.</P>
+            <P small>Sign in to request your account pricing. Catalogue pages never include customer prices.</P>
             <Button title="Sign in" kind="dark" onPress={() => router.push("/(auth)/sign-in")} />
           </Card>
         ) : (
@@ -68,6 +68,7 @@ export default function Product() {
           )}
           <View style={{ flex: 1 }}><Button title="Share" kind="outline" onPress={() => Share.share({ message: `${d.name} — ${d.shareUrl}` })} /></View>
         </Row>
+        <Button title="View quote cart" kind="ghost" onPress={() => router.push("/quote/request")} />
         {d.trialEligible ? <Button title="Request a 21-day free trial" kind="dark" onPress={() => router.push({ pathname: "/trial", params: { productId: d.id, kind: "trial" } })} /> : null}
         {d.kind === "printer" || d.kind === "machine" ? <Button title="Send us your product — free sample print" kind="outline" onPress={() => router.push({ pathname: "/trial", params: { productId: d.id, kind: "sample_print" } })} /> : null}
         {d.kind === "printer" ? <Button title="Trade in my old coder" kind="ghost" onPress={() => router.push("/trade-in")} /> : null}

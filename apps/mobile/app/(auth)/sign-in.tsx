@@ -56,7 +56,7 @@ export default function SignIn() {
   }
 
   return (
-    <Screen dark>
+    <Screen dark keyboard>
       <Image source={require("../../assets/logo-dark.png")} style={{ width: 220, height: 84, alignSelf: "center", marginVertical: 24 }} contentFit="contain" />
       <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" style={{ backgroundColor: "#fff" }} />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />

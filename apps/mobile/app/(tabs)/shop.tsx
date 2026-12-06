@@ -20,11 +20,12 @@ export default function Shop() {
       <Field label="Search" placeholder="SPH, carton taper, cartridge, denester…" value={q} onChangeText={setQ} autoCorrect={false} />
       {!session.data ? (
         <Card accent={C.green}>
-          <Text style={{ fontWeight: "700" }}>Sign in for your prices</Text>
+          <Text style={{ fontWeight: "700" }}>Sign in to request your account pricing</Text>
           <P muted small>Catalogue is open to everyone. Prices only appear after sign-in when your account is permitted — never on public browse.</P>
           <Button title="Sign in" kind="dark" onPress={() => router.push("/(auth)/sign-in")} />
         </Card>
       ) : null}
+      <Button title="Open quote cart" kind="outline" onPress={() => router.push("/quote/request")} />
 
       {searching ? (
         <Section title="Results">

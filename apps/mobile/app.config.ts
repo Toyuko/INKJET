@@ -52,7 +52,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "POST_NOTIFICATIONS",
     ],
     intentFilters: [
-      { action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: "app.inkjetprint.com.au", pathPrefix: "/q/" }], category: ["BROWSABLE", "DEFAULT"] },
+      {
+        action: "VIEW",
+        autoVerify: true,
+        data: [
+          { scheme: "https", host: "app.inkjetprint.com.au", pathPrefix: "/q/" },
+          { scheme: "https", host: "app.inkjetprint.com.au", pathPrefix: "/join/" },
+          { scheme: "https", host: "app.inkjetprint.com.au", pathPrefix: "/r/" },
+          { scheme: "https", host: "app.inkjetprint.com.au", pathPrefix: "/s/" },
+        ],
+        category: ["BROWSABLE", "DEFAULT"],
+      },
     ],
   },
   web: { bundler: "metro", output: "static", favicon: "./assets/icon.png" },

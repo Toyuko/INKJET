@@ -31,19 +31,32 @@ export default function Support() {
           <P muted small>{l.body}</P>
         </Card>
       ))}
-      {(tickets.data ?? []).length ? (
-        <Section title="Your support requests">
-          {(tickets.data ?? []).slice(0, 10).map((t) => (
-            <Card key={String(t.id)} onPress={() => router.push(`/support/ticket/${t.id}`)}>
-              <Row style={{ justifyContent: "space-between" }}>
-                <Text style={{ fontWeight: "700" }}>{String(t.ticketNo)}</Text>
-                <Pill label={String(t.status).replace("_", " ")} colour={C.dark} />
-              </Row>
-              <Text numberOfLines={2} style={{ color: C.muted, fontSize: 13 }}>{String(t.description)}</Text>
-            </Card>
-          ))}
-        </Section>
-      ) : null}
+      <Section title="Your support requests">
+        {!session.data ? (
+          <Card>
+            <Text style={{ fontWeight: "700" }}>Sign in to track tickets</Text>
+            <P muted small>Error lookup and the Care Guide work offline without an account.</P>
+            <Button title="Sign in" kind="outline" onPress={() => router.push("/(auth)/sign-in")} />
+          </Card>
+        ) : null}
+        {session.data && tickets.isLoading ? <P muted small>Loading tickets…</P> : null}
+        {session.data && !tickets.isLoading && !(tickets.data ?? []).length ? (
+          <Card>
+            <Text style={{ fontWeight: "700" }}>No support requests yet</Text>
+            <P muted small>Use Report a problem when you need help with a cartridge or printer. Include the serial label and Message 1 test print photos.</P>
+            <Button title="Report a problem" onPress={() => router.push("/support/report")} />
+          </Card>
+        ) : null}
+        {(tickets.data ?? []).slice(0, 10).map((t) => (
+          <Card key={String(t.id)} onPress={() => router.push(`/support/ticket/${t.id}`)}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Text style={{ fontWeight: "700" }}>{String(t.ticketNo)}</Text>
+              <Pill label={String(t.status).replace("_", " ")} colour={C.dark} />
+            </Row>
+            <Text numberOfLines={2} style={{ color: C.muted, fontSize: 13 }}>{String(t.description)}</Text>
+          </Card>
+        ))}
+      </Section>
       <Row>
         <Button title={`Call ${CONTACT.supportPhone}`} kind="dark" onPress={() => Linking.openURL(`tel:${CONTACT.supportPhoneIntl}`)} />
       </Row>

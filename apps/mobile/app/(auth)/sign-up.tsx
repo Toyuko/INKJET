@@ -9,7 +9,7 @@ import { formatAbn, isValidAbn, isValidAuPostcode, normaliseAuMobile } from "@ij
 import { api, authClient, queryClient } from "@/lib/api";
 import { savePendingOnboarding } from "@/lib/pending-onboarding";
 import { C } from "@/lib/theme";
-import { Button, Card, Choice, ErrorNote, Field, P, Screen, Section } from "@/components/ui";
+import { Banner, Button, Card, Choice, ErrorNote, Field, P, Screen, Section } from "@/components/ui";
 
 type AbnInfo = { name: string; gst: boolean; state: string | null; active: boolean };
 
@@ -117,9 +117,16 @@ export default function SignUp() {
     (Boolean(params.invite) || (isValidAbn(abnDigits) && !abnBusy));
 
   return (
-    <Screen>
+    <Screen keyboard>
       <Text style={{ fontSize: 24, fontWeight: "800" }}>{params.invite ? "Join your team" : "Request access"}</Text>
       {params.ref ? <Card accent={C.green}><P small>Referral code {String(params.ref).toUpperCase()} will be applied when you create your business.</P></Card> : null}
+      {!params.invite ? (
+        <Banner
+          tone="info"
+          title="After you create your account"
+          body="Verify your email, then your business awaits INKJETPRINT approval before customer pricing unlocks. ABN Lookup needs the ABR credential on staging — you can still continue with a manually entered business name if lookup is unavailable."
+        />
+      ) : null}
       <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" />
       <Field label="Work email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry hint="At least 10 characters." />

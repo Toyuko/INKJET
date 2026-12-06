@@ -150,7 +150,13 @@ export default function Agent() {
       <Section title="News from INKJETPRINT">
         {dash.news.length === 0 ? <P muted small>No news yet.</P> : dash.news.map((n) => <Card key={n.id}><Text style={{ fontWeight: "700" }}>{n.title}</Text><P small>{n.body}</P></Card>)}
       </Section>
-      <P muted small>Where you act for a customer, tell them you receive a commission from INKJETPRINT. Allocations, pins and advertising campaigns arrive in a later release.</P>
+      <Section title="Coming soon (Stage 1B)">
+        <Card>
+          <P small>Allocated companies, consumables discount requests, payout requests, enquiry pins, campaign submissions and area check are not available in this demo build.</P>
+          <P muted small>Stage 1A covers application, leads, referral links, commission ledger view, news and website kit.</P>
+        </Card>
+      </Section>
+      <P muted small>Where you act for a customer, tell them you receive a commission from INKJETPRINT.</P>
     </Screen>
   );
 }

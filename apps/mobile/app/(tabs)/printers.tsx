@@ -19,17 +19,23 @@ export default function Printers() {
   }
 
   return (
-    <Screen>
+    <Screen refreshing={q.isFetching} onRefresh={() => void q.refetch()}>
       <Card accent={C.green} onPress={() => router.push("/console")}>
         <Text style={{ fontWeight: "800", fontSize: 16 }}>Printer Console</Text>
-        <P muted small>Every printer by its Wi-Fi MAC — status, ink, Web Console, start and stop.</P>
+        <P muted small>Every printer by its Wi-Fi MAC — status, ink, Web Console, start and stop. Requires a custom native build on a device near the printer.</P>
       </Card>
       <Row>
         <View style={{ flex: 1 }}><Button title="Register a printer" onPress={() => router.push("/printers/register")} /></View>
         <View style={{ flex: 1 }}><Button title="Scan QR tag" kind="outline" onPress={() => router.push({ pathname: "/scan", params: { mode: "qr" } })} /></View>
       </Row>
       {q.isLoading ? <Loading /> : null}
-      {!q.isLoading && !(q.data ?? []).length ? <Empty title="No printers yet" body="Scan the QR tag on your printer, or enter its serial number." /> : null}
+      {!q.isLoading && !(q.data ?? []).length ? (
+        <Empty
+          title="No printers yet"
+          body="Register without connecting to hardware: enter the serial, photograph the label, and submit for review."
+          action={<Button title="Register a printer" onPress={() => router.push("/printers/register")} />}
+        />
+      ) : null}
       {[...groups.entries()].map(([g, list]) => (
         <Section key={g} title={g}>
           {list.map((p) => (
