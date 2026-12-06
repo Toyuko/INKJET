@@ -30,3 +30,9 @@ coverage/
 .neon
 .neon/
 
+# Android release signing (never commit)
+apps/mobile/credentials/
+**/keystore.properties
+*.jks
+!**/debug.keystore
+
