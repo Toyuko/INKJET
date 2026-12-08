@@ -1,0 +1,18 @@
+# Copy to apps/api/.dev.vars for `pnpm --filter @ijp/api cf:dev` (wrangler dev / Miniflare).
+# .dev.vars is gitignored. Point DATABASE_URL at a NON-production database
+# (a Neon dev branch or local Postgres reached over a Neon-compatible proxy). Never staging/prod.
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:8787
+API_URL=http://localhost:8787
+WEB_URL=http://localhost:3000
+DATA_KEY=
+# Leave empty to skip email, or use a Resend test key
+RESEND_API_KEY=
+# Optional, test/DEMO only
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+XERO_CLIENT_ID=
+XERO_CLIENT_SECRET=
+XERO_TENANT_ID=
+XERO_WEBHOOK_KEY=

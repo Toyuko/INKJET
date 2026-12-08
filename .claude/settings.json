@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm test)",
+      "Bash(pnpm install --frozen-lockfile)",
+      "Bash(pnpm --filter @ijp/* typecheck)",
+      "Bash(pnpm --filter @ijp/* test)",
+      "Bash(pnpm --filter @ijp/web build)",
+      "Bash(pnpm --filter @ijp/api cf:check)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Bash(npx wrangler deploy:*)",
+      "Bash(pnpm exec wrangler deploy:*)",
+      "Bash(wrangler deploy:*)",
+      "Bash(npx wrangler secret:*)",
+      "Bash(wrangler secret:*)",
+      "Bash(npx wrangler queues create:*)",
+      "Bash(npx wrangler kv namespace create:*)",
+      "Bash(npx wrangler r2 bucket create:*)",
+      "Bash(vercel deploy:*)",
+      "Bash(vercel --prod:*)",
+      "Bash(vercel env:*)",
+      "Bash(pnpm db:migrate:*)",
+      "Bash(pnpm db:seed:*)",
+      "Bash(pnpm --filter @ijp/db migrate:*)",
+      "Bash(pnpm --filter @ijp/db seed:*)",
+      "Bash(npx drizzle-kit push:*)",
+      "Bash(neonctl:*)",
+      "Bash(npx neonctl:*)",
+      "Bash(aws:*)",
+      "Bash(eas build:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.neon.staging)",
+      "Read(./apps/*/.env)",
+      "Read(./apps/*/.env.local)",
+      "Read(./apps/api/.dev.vars)",
+      "Read(./apps/mobile/credentials/**)"
+    ]
+  }
+}
