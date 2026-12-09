@@ -175,6 +175,24 @@ Seed templates as needed (examples from spec): N065 pin expiry hint, N067 payout
 
 ---
 
+## 7a. v3.3 rewards, referrals, terms, uploads (Stage 1B)
+
+The business rules are in `packages/shared/src/v33/*`, exported from `@ijp/shared`. The routes are in `apps/api/src/routes/v33.ts`. The rule JSON format is in `docs/V33-REWARD-RULE-CONDITIONS.md`.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/v1/v33/rewards` | business member | Wallet (computed from the ledger), vouchers, choices, season and offers, ways to earn. No price fields |
+| POST | `/v1/v33/rewards/claims/:id/choose` | owner or purchaser | `{ index }`. Issues the chosen option |
+| GET | `/v1/v33/quotes/:id/redemption` | `see_prices` | Redemption plan built from the server-side quote snapshot |
+| GET, POST | `/v1/v33/referrals` | business member | POST needs `rewards_referrals` terms (428 `terms_required`) |
+| GET, POST | `/v1/v33/uploads` | signed in | POST needs `uploads` terms. Automatic checks run; a person always reviews |
+| GET | `/v1/v33/terms`, `/v1/v33/terms/outstanding` | anyone, or signed in | |
+| POST | `/v1/v33/terms/accept` | signed in | `{ set, version, name, position?, device? }` |
+| POST | `/v1/v33/search-log` | anyone | Rate-limited. Feeds the questions report |
+| * | `/v1/admin/v33/*` | staff (admin for settings, terms, exports, seed) | Settings, rules, manual award and correction, clawback, claims, wallets, referral queue, upload review, terms publish and export, document tags and bulk tags, questions, status, exports |
+
+New queue job kinds on `rewards`: `v33_invoice_paid`, `v33_invoice_credited`, `v33_event`. They are processed on Node (BullMQ) **and** by the Cloudflare consumer. `packages/api-client` has no typed methods for these routes yet.
+
 ## 8. Change process
 
 1. Feature owner drafts fields in a PR against this doc + schema.  

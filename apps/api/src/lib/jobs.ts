@@ -20,7 +20,11 @@ export type Jobs = {
   rewards:
     | { kind: "loyalty_from_invoice"; xeroInvoiceId: string; businessId: string; lines: { productId: string; qty: number }[]; credit: boolean }
     | { kind: "commission_from_order"; orderId: string }
-    | { kind: "referral_check"; businessId: string };
+    | { kind: "referral_check"; businessId: string }
+    // v3.3 rewards engine (services/rewards-engine.ts) — handled on Node AND the Cloudflare consumer.
+    | { kind: "v33_invoice_paid"; xeroInvoiceId: string; businessId: string; subTotalExGstCents: number; orderId: string | null }
+    | { kind: "v33_invoice_credited"; xeroInvoiceId: string; reason: string }
+    | { kind: "v33_event"; event: string; accountId: string; sourceRef: string; targetRef?: string | null; amountExGstCents?: number };
   console: { kind: "snapshot_side_effects"; consolePrinterId: string; previous: unknown; next: unknown };
   schedule: { kind: string };
 };

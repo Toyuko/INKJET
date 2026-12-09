@@ -113,6 +113,12 @@ Status: **Open** · **Accepted** · **Changed** · **Done**
 
 ---
 
+## G. App Plan v3.3 (decisions 90–116 + build questions)
+
+Decisions 90–116 are built with the proposed values, all stored as admin settings (`settings.v33`). The open build questions Q1–Q18 are listed in `docs/V33-STAGE-1B-IMPLEMENTATION.md`. Q1 (video reward vs H1), Q2 (v3.2 §12.8 incentives and welcome reward) and Q3 (legacy $200 referral credit) need answers before launch. The reward rule format for Robin to confirm is in `docs/V33-REWARD-RULE-CONDITIONS.md`.
+
+---
+
 ## F. How to resolve
 
 1. Robin replies yes/change against this list (especially 46–49, 57–58, 63, 72, I1–I6, and content holds).  

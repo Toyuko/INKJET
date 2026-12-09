@@ -22,6 +22,7 @@ EMAIL_PROVIDER = "resend"
 EMAIL_FROM = "INKJETPRINT Staging <onboarding@resend.dev>"
 EMAIL_VERIFY_EXPIRES_HOURS = "24"
 # Secrets via wrangler secret put: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, API_URL, DATA_KEY, RESEND_API_KEY
+# Optional: EDGE_PROXY_SECRET (>= 32 chars, same value as the Vercel web env var) — per-visitor rate limits behind the website proxy
 # Optional R2 S3 API keys for private signed URLs: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
 # Commerce (owner-supplied DEMO/test only): XERO_CLIENT_ID, XERO_CLIENT_SECRET, XERO_TENANT_ID, XERO_WEBHOOK_KEY, XERO_REDIRECT_URI, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 # EMAIL_FROM: use onboarding@resend.dev until inkjetprint.com.au (or subdomain) is verified in Resend DNS.

@@ -18,6 +18,11 @@ const Env = z.object({
     .default("false")
     .transform((v) => ["1", "true", "yes", "on"].includes(v.toLowerCase())),
   /**
+   * Shared secret with the website proxy (apps/web/proxy.ts). When set (>= 32 chars) and matched, the API
+   * trusts the forwarded visitor IP for rate limits instead of the Vercel egress IP (audit O1). Secret only.
+   */
+  EDGE_PROXY_SECRET: z.string().default(""),
+  /**
    * When true, staff/admin must have Better Auth 2FA enabled to call /v1/admin/*.
    * Default false so staging staff are not locked out until 2FA is enrolled (owner enables for pilot).
    */

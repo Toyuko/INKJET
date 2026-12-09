@@ -19,6 +19,7 @@ import { refreshYouTube } from "../services/youtube";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { s3 } from "../lib/storage";
 import { processXeroJob } from "./xero-jobs";
+import { isV33Job, processV33Job } from "../services/rewards-engine";
 
 const connection = redis;
 
@@ -66,6 +67,7 @@ new Worker<Jobs["documents"]>("documents", async (job) => {
 // ---------------------------- Rewards and commission ----------------------------
 new Worker<Jobs["rewards"]>("rewards", async (job) => {
   const d = job.data;
+  if (isV33Job(d)) return processV33Job(d);
   const s = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
   if (d.kind === "loyalty_from_invoice") {
     const exists = await db.select().from(t.loyaltyEvents).where(eq(t.loyaltyEvents.xeroDocumentId, d.xeroInvoiceId));

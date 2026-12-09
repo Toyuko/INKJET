@@ -34,6 +34,7 @@ type CfEnv = {
   XERO_TRACKING_OPTION?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  EDGE_PROXY_SECRET?: string;
   MEDIA_BUCKET?: MediaBucket;
   RATE_LIMIT_KV?: { get: (k: string) => Promise<string | null>; put: (k: string, v: string, opts?: { expirationTtl?: number }) => Promise<void> };
   QUEUE_EMAIL?: { send: (body: unknown) => Promise<unknown> };
@@ -71,6 +72,7 @@ function applyEnv(env: CfEnv) {
     XERO_TRACKING_OPTION: env.XERO_TRACKING_OPTION,
     STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: env.STRIPE_WEBHOOK_SECRET,
+    EDGE_PROXY_SECRET: env.EDGE_PROXY_SECRET,
     APP_ENV: "staging",
     TRUST_PROXY: "true",
   };
@@ -104,6 +106,11 @@ async function handleQueue(
       } else if (name.includes("document")) {
         const { processDocumentJob } = await import("./workers/document-jobs");
         await processDocumentJob(msg.body as import("./lib/jobs").Jobs["documents"]);
+      } else if (name.includes("reward") && String((msg.body as { kind?: unknown } | null)?.kind ?? "").startsWith("v33_")) {
+        // v3.3 rewards engine runs on the edge too; legacy reward kinds stay Node-only (ack below).
+        const { isV33Job, processV33Job } = await import("./services/rewards-engine");
+        const body = msg.body as import("./lib/jobs").Jobs["rewards"];
+        if (isV33Job(body)) await processV33Job(body);
       } else if (name.includes("email")) {
         const { sendEmail } = await import("./services/email");
         const body = msg.body as { to: string; subject: string; text: string; html?: string };

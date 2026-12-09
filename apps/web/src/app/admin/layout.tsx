@@ -12,7 +12,7 @@ const NAV: { group: string; items: Item[] }[] = [
   { group: "Sales", items: [{ href: "/admin/quotes", label: "Quote queue", count: "quoteQueue" }, { href: "/admin/orders", label: "Orders" }, { href: "/admin/rfqs", label: "Requests for quote", count: "openRfqs" }, { href: "/admin/customers", label: "Customers", count: "awaitingApproval" }] },
   { group: "Catalogue", items: [{ href: "/admin/catalogue", label: "Products" }, { href: "/admin/pricing", label: "Pricing", adminOnly: true }, { href: "/admin/documents", label: "Documents" }, { href: "/admin/videos", label: "Videos", count: "videosToReview" }] },
   { group: "Service", items: [{ href: "/admin/support", label: "Support", count: "openTickets" }, { href: "/admin/equipment", label: "Equipment & QR" }, { href: "/admin/installed-base", label: "Installed base" }, { href: "/admin/fleet", label: "Printer fleet (v3)", count: "gatewaysOffline" }] },
-  { group: "Growth", items: [{ href: "/admin/rewards", label: "Rewards & vouchers", adminOnly: true }, { href: "/admin/commissions", label: "Agent commission", adminOnly: true }, { href: "/admin/allocations", label: "Allocations & area", adminOnly: true }, { href: "/admin/campaigns", label: "Campaigns & agent news" }, { href: "/admin/mailing-list", label: "Mailing list" }, { href: "/admin/reports", label: "Reports", adminOnly: true }] },
+  { group: "Growth", items: [{ href: "/admin/rewards", label: "Rewards & vouchers", adminOnly: true }, { href: "/admin/referrals", label: "Referrals" }, { href: "/admin/uploads", label: "Uploads" }, { href: "/admin/commissions", label: "Agent commission", adminOnly: true }, { href: "/admin/allocations", label: "Allocations & area", adminOnly: true }, { href: "/admin/campaigns", label: "Campaigns & agent news" }, { href: "/admin/mailing-list", label: "Mailing list" }, { href: "/admin/reports", label: "Reports", adminOnly: true }] },
   { group: "Settings", items: [{ href: "/admin/staff", label: "Staff & audit", adminOnly: true }, { href: "/admin/integrations", label: "Integrations", adminOnly: true }] },
 ];
 
@@ -84,7 +84,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <button className="btn sm" style={{ marginTop: 8 }} onClick={async () => (await authClient.signOut(), router.replace("/"))}>Sign out</button>
         </div>
       </aside>
-      <main>{children}</main>
+      <main id="main">{children}</main>
     </div>
   );
 }

@@ -176,6 +176,15 @@ teamRoutes.post(
     const b = c.req.valid("json");
     if (b.problemType === "cartridge" && (!b.cartridgeSerialPhotoKey || !b.testPrintPhotoKey)) bad("For a cartridge problem we need a photo of the serial label on the side of the cartridge and a photo of the Message 1 test print.");
     for (const k of [b.cartridgeSerialPhotoKey, b.testPrintPhotoKey, ...b.mediaKeys].filter(Boolean) as string[]) if (!ownsUploadKey(k, a.userId)) bad("Upload the photos again.");
+    // A ticket may only reference this business's own printers (staff open these links from the ticket).
+    if (b.equipmentId) {
+      const [e] = await db.select({ id: t.equipment.id }).from(t.equipment).where(and(eq(t.equipment.id, b.equipmentId), eq(t.equipment.businessId, a.businessId)));
+      if (!e) bad("That printer isn't registered to your business.");
+    }
+    if (b.consolePrinterId) {
+      const [cp] = await db.select({ id: t.consolePrinters.id }).from(t.consolePrinters).where(and(eq(t.consolePrinters.id, b.consolePrinterId), eq(t.consolePrinters.businessId, a.businessId)));
+      if (!cp) bad("That printer isn't saved in your Printer Console.");
+    }
     // v3: attach the latest console snapshot, only if the customer shares printer status with INKJETPRINT.
     let printerSnapshot = undefined;
     if (b.consolePrinterId && a.businessSharesPrinterStatus) {

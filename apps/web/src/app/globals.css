@@ -1,8 +1,19 @@
-/* INKJETPRINT website and admin. Brand green #78BE20, black #141414. */
+/* INKJETPRINT website and admin. Brand green #78BE20, black #141414.
+ * Design tokens: colour, type scale, spacing, radius, elevation, motion. Components below use these;
+ * add new values here rather than inline. --green is a FILL colour (buttons, pills, rules) — on white it
+ * is only ~2.3:1, so green TEXT on light backgrounds must use --green-dark (>= 4.5:1, WCAG AA). */
 :root {
-  --green: #78be20; --green-dark: #4e8f12; --green-tint: #eef6e4;
+  --green: #78be20; --green-dark: #3f7a0c; --green-tint: #eef6e4;
   --ink: #161616; --black: #141414; --grey: #666; --line: #e2e2e2; --soft: #f4f4f4; --white: #fff;
   --alarm: #d64545; --amber: #e8a317; --radius: 10px;
+  --radius-sm: 6px; --radius-lg: 16px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --text-xs: 12px; --text-sm: 13px; --text-base: 15px; --text-lg: 18px; --text-xl: 22px; --text-2xl: 28px; --text-3xl: clamp(30px, 5vw, 48px);
+  --shadow-1: 0 1px 2px rgba(20,20,20,.06), 0 1px 1px rgba(20,20,20,.04);
+  --shadow-2: 0 6px 18px rgba(20,20,20,.08), 0 2px 4px rgba(20,20,20,.05);
+  --focus-ring: 0 0 0 3px rgba(120,190,32,.55);
+  --tap-min: 44px;
+  --ease: cubic-bezier(.2,.7,.2,1); --dur: .15s;
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
 }
@@ -12,6 +23,14 @@ body { font-size: 15px; line-height: 1.5; }
 a { color: var(--green-dark); }
 button, input, select, textarea { font: inherit; }
 img { max-width: 100%; }
+
+/* Keyboard focus is always visible (mouse clicks don't show the ring). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.skip-link { position: absolute; left: var(--space-3); top: -60px; z-index: 100; background: var(--black); color: #fff; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; }
+.skip-link:focus { top: var(--space-3); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
 
 /* ---------- public site ---------- */
 .topbar { background: var(--black); color: #fff; }
@@ -207,5 +226,9 @@ table.list td.num, table.list th.num { text-align: right; font-variant-numeric: 
 .portal-nav a.on { color: var(--ink); border-bottom-color: var(--green); font-weight: 600; }
 .portal-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .portal-form { display: grid; gap: 12px; max-width: 560px; }
+/* Touch devices: every button and nav link meets the 44px minimum target. */
+@media (pointer: coarse) {
+  .btn, .btn.sm, .topbar nav a, .topbar-mobile a, .portal-nav a, .admin aside a { min-height: var(--tap-min); display: inline-flex; align-items: center; }
+}
 .portal-code { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; word-break: break-all; white-space: pre-wrap; }
 @media (max-width: 390px) { .portal-nav .in { padding: 0 14px; } }

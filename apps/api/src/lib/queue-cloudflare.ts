@@ -57,10 +57,22 @@ export const cloudflareQueueBackend: JobBackend = {
       return true;
     }
     const k = `rl:${key}`;
-    const raw = await kv.get(k);
-    const n = Number(raw ?? "0") + 1;
-    await kv.put(k, String(n), { expirationTtl: Math.max(60, windowSeconds) });
-    return n <= limit;
+    let n: number;
+    try {
+      n = Number((await kv.get(k)) ?? "0") + 1;
+    } catch (e) {
+      // KV read failure: fail open (same as a missing binding) rather than 500 the whole request.
+      console.warn("[queue-cloudflare] rate-limit KV read failed — allowing request", { key: k, error: e instanceof Error ? e.message : String(e) });
+      return true;
+    }
+    if (n > limit) return false; // already over: no write needed, saves the free plan's ~1,000 writes/day
+    try {
+      await kv.put(k, String(n), { expirationTtl: Math.max(60, windowSeconds) });
+    } catch (e) {
+      // Most likely the free-plan daily KV write limit (audit O1b). The count just isn't advanced.
+      console.warn("[queue-cloudflare] rate-limit KV write failed — allowing request", { key: k, error: e instanceof Error ? e.message : String(e) });
+    }
+    return true;
   },
 };
 

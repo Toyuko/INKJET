@@ -45,6 +45,7 @@ const ACCOUNT_ALL: NavItem[] = [
   { href: "/account/rfqs", label: "RFQs" },
   { href: "/account/orders", label: "Orders" },
   { href: "/account/printers", label: "Printers" },
+  { href: "/account/rewards", label: "Rewards" },
   { href: "/account/sites", label: "Sites" },
   { href: "/account/team", label: "Team" },
   { href: "/account/downloads", label: "Downloads" },

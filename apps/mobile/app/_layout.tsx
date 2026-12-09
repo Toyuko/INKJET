@@ -75,6 +75,8 @@ function Root() {
         <Stack.Screen name="software/nexlink" options={{ title: "NexLink" }} />
         <Stack.Screen name="quote/request" options={{ title: "Request a quote" }} />
         <Stack.Screen name="printers/register" options={{ title: "Register a printer" }} />
+        <Stack.Screen name="refer" options={{ title: "Refer a business" }} />
+        <Stack.Screen name="line-machine" options={{ title: "My line" }} />
       </Stack>
     </>
   );

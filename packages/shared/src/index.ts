@@ -13,3 +13,5 @@ export * from "./errorCodes";
 export * from "./validation";
 export * from "./types";
 export * from "./warranty";
+export * from "./edgeProxy";
+export * from "./v33";

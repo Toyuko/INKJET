@@ -15,6 +15,9 @@ pub struct UdpReply {
     data: String,
 }
 
+/// Upper bound for any network wait requested by the webview, so a bad value can't hang a worker thread.
+const MAX_TIMEOUT_MS: u64 = 30_000;
+
 /// Private IPv4 only (10/8, 172.16/12, 192.168/16, link-local, loopback). Printers are never reached on public addresses.
 pub fn is_private_ipv4(host: &str) -> bool {
     match host.parse::<Ipv4Addr>() {
@@ -25,6 +28,12 @@ pub fn is_private_ipv4(host: &str) -> bool {
 
 #[tauri::command]
 pub async fn udp_broadcast(payload_b64: String, port: u16, timeout_ms: u64, address: String) -> Result<Vec<UdpReply>, String> {
+    // Discovery only ever targets the local network: limited broadcast or a private (sub)net address.
+    let broadcast = address.parse::<Ipv4Addr>().map(|ip| ip.is_broadcast()).unwrap_or(false);
+    if !(broadcast || is_private_ipv4(&address)) {
+        return Err("Printer discovery only runs on your local network.".into());
+    }
+    let timeout_ms = timeout_ms.min(MAX_TIMEOUT_MS);
     tauri::async_runtime::spawn_blocking(move || -> Result<Vec<UdpReply>, String> {
         let payload = B64.decode(payload_b64).map_err(|e| e.to_string())?;
         let sock = UdpSocket::bind("0.0.0.0:0").map_err(|e| e.to_string())?;
@@ -58,6 +67,7 @@ pub async fn tcp_request(host: String, port: u16, payload_b64: String, timeout_m
     if !is_private_ipv4(&host) {
         return Err("Printers are only reached on a private network address.".into());
     }
+    let timeout_ms = timeout_ms.clamp(1, MAX_TIMEOUT_MS);
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let payload = B64.decode(payload_b64).map_err(|e| e.to_string())?;
         let addr: SocketAddr = format!("{}:{}", host, port)

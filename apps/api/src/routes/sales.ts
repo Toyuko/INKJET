@@ -8,7 +8,7 @@ import { db, t } from "../db";
 import { requireApproved, requireBusiness, requireCan, requireUser, requireVerifiedEmail, type AppEnv, type Caller } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
 import { enqueue, hit } from "../lib/queue";
-import { isQuoteOpenStatus } from "../lib/security";
+import { isQuoteOpenStatus, withoutStaffQuoteFields } from "../lib/security";
 import { ownsUploadKey, presignUpload, signedGet } from "../lib/storage";
 import { withDbTransaction } from "../lib/db-tx";
 import { audit, bad, getSetting, nextNumber, notFound } from "../lib/util";
@@ -152,9 +152,10 @@ salesRoutes.get("/quotes/:id", async (c) => {
   const pdfUrl = q.pdfKey ? await signedGet(q.pdfKey, { downloadName: `${q.xeroQuoteNumber ?? q.requestNo}.pdf` }) : null;
   if (!maySeeQuoteMoney(a)) {
     // Agents without see_prices should not occur (roles grant it); still redact as defence in depth.
-    return c.json({ ...redactMoneyFields(q), pdfUrl: null, lines: null });
+    return c.json({ ...withoutStaffQuoteFields(redactMoneyFields(q)), pdfUrl: null, lines: null });
   }
-  return c.json({ ...q, pdfUrl });
+  // Staff routing reasons and assignment are internal — never sent to the customer or agent.
+  return c.json({ ...withoutStaffQuoteFields(q), pdfUrl });
 });
 
 /** Accept: name, position, PO number and/or PO file, then pay (saved card, BECS, Xero link or account terms). */
@@ -208,6 +209,14 @@ salesRoutes.post(
     const rewards = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
     if (b.pay === "card" && total > (biz!.cardLimitCents ?? rewards.cardLimitCents)) bad("Over the card limit for one order. Please pay by BECS direct debit, bank transfer or PO.");
 
+    // Resolve the saved card / bank account BEFORE the quote transitions, so a missing or foreign
+    // payment method can't leave an accepted quote with an unpaid order and a Xero accept queued.
+    let pm: typeof t.paymentMethods.$inferSelect | undefined;
+    if (b.pay === "card" || b.pay === "becs") {
+      [pm] = b.paymentMethodId ? await db.select().from(t.paymentMethods).where(and(eq(t.paymentMethods.id, b.paymentMethodId), eq(t.paymentMethods.businessId, a.businessId))) : [];
+      if (!pm) bad("Choose a saved card or bank account.");
+    }
+
     // Atomic-ish transition (true SQL tx on node-pg; optimistic status guard on neon-http).
     const accepted = await withDbTransaction(async (tx) => {
       const [row] = await tx
@@ -234,9 +243,7 @@ salesRoutes.post(
 
     await enqueue("xero", { kind: "accept_quote", quoteId: q.id });
 
-    if (b.pay === "card" || b.pay === "becs") {
-      const [pm] = b.paymentMethodId ? await db.select().from(t.paymentMethods).where(and(eq(t.paymentMethods.id, b.paymentMethodId), eq(t.paymentMethods.businessId, a.businessId))) : [];
-      if (!pm) bad("Choose a saved card or bank account.");
+    if (pm) {
       try {
         const pi = await chargeSaved(
           a.businessId,
@@ -250,7 +257,8 @@ salesRoutes.post(
           },
         );
         await db.update(t.orders).set({ stripePaymentIntentId: pi.id, status: pi.status === "succeeded" ? "paid" : "awaiting_payment" }).where(eq(t.orders.id, accepted.order.id));
-      } catch {
+      } catch (e) {
+        console.error("quote accept: Stripe charge failed", { quoteId: q.id, orderId: accepted.order.id, error: e instanceof Error ? e.message : String(e) });
         await db.update(t.orders).set({ status: "payment_failed" }).where(eq(t.orders.id, accepted.order.id));
         await notify([a.userId], "N010", { INV: q.xeroQuoteNumber ?? q.requestNo });
         return c.json({ ok: false, orderId: accepted.order.id, message: "The card couldn't be charged. We'll send the invoice link instead." }, 402);
@@ -323,7 +331,13 @@ salesRoutes.post(
     requireBusiness(a);
     const b = c.req.valid("json");
     if (b.fileKeys.some((k) => !ownsUploadKey(k, a.userId))) bad("Upload the files again.");
-    const businessId = a.role === "agent" && b.forBusinessId ? b.forBusinessId : a.businessId;
+    let businessId = a.businessId;
+    if (a.role === "agent" && b.forBusinessId) {
+      // Same rule as agent quotes: only for a customer the agent registered as an accepted lead.
+      const [lead] = await db.select({ id: t.leads.id }).from(t.leads).where(and(eq(t.leads.agentBusinessId, a.businessId), eq(t.leads.linkedBusinessId, b.forBusinessId), eq(t.leads.status, "accepted")));
+      if (!lead) bad("Register this customer as a lead first.");
+      businessId = b.forBusinessId;
+    }
     const [r] = await db.insert(t.rfqs).values({ businessId, requesterUserId: a.userId, category: b.category, description: b.description, fields: b.fields, fileKeys: b.fileKeys, isPoWithoutQuote: b.poWithoutQuote, agentBusinessId: a.role === "agent" ? a.businessId : undefined }).returning();
     await notify(await staffUserIds("quotes"), "N-RFQ", { business: a.businessName, category: b.category }, { fallback: { title: "New RFQ: {category}", text: "{business} uploaded an RFQ.", channels: "Push, email" }, link: `/admin/rfqs/${r!.id}` });
     return c.json(r, 201);
@@ -386,6 +400,7 @@ salesRoutes.post(
   async (c) => {
     const a = c.get("actor");
     requireApproved(a);
+    if (c.req.valid("json").mediaKeys.some((k) => !ownsUploadKey(k, a.userId))) bad("Upload the photos again.");
     const [r] = await db.insert(t.tradeIns).values({ businessId: a.businessId, ...c.req.valid("json") }).returning({ id: t.tradeIns.id, status: t.tradeIns.status });
     return c.json(r, 201); // offer value is never returned — it appears on the reviewed quote
   },

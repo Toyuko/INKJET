@@ -34,7 +34,8 @@ export const metadata: Metadata = {
     process.env.VERCEL_ENV === "production"
       ? { index: true, follow: true }
       : { index: false, follow: false, nocache: true },
-  alternates: { canonical: "/" },
+  // No site-wide canonical: a root "/" canonical is inherited by every page that doesn't set its own,
+  // telling search engines those pages duplicate the homepage. Each public page sets its own.
 };
 
 export const viewport: Viewport = { themeColor: BRAND.colours.black, width: "device-width", initialScale: 1 };
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-AU">
       <body>
+        <a className="skip-link" href="#main">Skip to content</a>
         <Providers>{children}</Providers>
       </body>
     </html>

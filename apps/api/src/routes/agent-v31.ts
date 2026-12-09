@@ -20,6 +20,7 @@ import {
 import { db, t } from "../db";
 import { requireAdmin, requireBusiness, requireCan, requireStaff, type AppEnv } from "../lib/context";
 import { countActivePins, runAreaCheck } from "../lib/area-check";
+import { ownsUploadKey } from "../lib/storage";
 import { audit, bad, notFound } from "../lib/util";
 
 export const agentV31Routes = new Hono<AppEnv>();
@@ -111,6 +112,7 @@ agentV31Routes.post(
   async (c) => {
     const a = requireAgent(c.get("actor"));
     const b = c.req.valid("json");
+    if (b.proofKeys.some((k) => !ownsUploadKey(k, a.userId))) bad("Upload the proof again.");
     const postcodes = b.postcodes.map(normalisePostcode);
     if (postcodes.some((p) => !p)) bad("Every campaign postcode must be 4 digits.");
     const unique = [...new Set(postcodes as string[])];

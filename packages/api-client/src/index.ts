@@ -65,6 +65,102 @@ export interface AgentEarnings {
   minPayoutCents: number;
 }
 
+// ---------------------------- v3.3 (no price fields outside the redemption plan) ----------------------------
+
+export interface V33Rewards {
+  canSpend: boolean;
+  canChoose: boolean;
+  wallet: { points: number; pendingPoints: number; valueCents: number; expiringSoon: { points: number; on: string }[]; pointValueCents: number };
+  partnerRate: { percent: number; status: "active" | "paused" | "ended" } | null;
+  vouchers: { id: string; code: string | null; scopes: string[] | null; percent: number | null; maxCartridges: number | null; maxItems: number | null; expiresAt: string }[];
+  choices: { id: string; reward: string; options: { index: number; type: string; label: string }[] }[];
+  season: { name: string; endsAt: string } | null;
+  offers: { id: string; name: string; shortDescription: string | null; fullTerms: string | null; imageKey: string | null; isFlash: boolean; endsAt: string }[];
+  waysToEarn: { key: string; done: number }[];
+  referralLink: { code: string; url: string } | null;
+  programme: { partnerRatePercent: number; partnerRateActiveWindowMonths: number; qualifiedMaxPerSeason: number; pointsExpiryMonths: number };
+}
+
+/** True when the API refused because terms must be accepted first (HTTP 428, code terms_required). */
+export function isTermsRequired(e: unknown): boolean {
+  return e instanceof ApiError && e.status === 428 && e.code === "terms_required";
+}
+
+/** Labels shared by the apps for the v3.3 screens. */
+export const WAYS_TO_EARN_LABELS: Record<string, string> = {
+  register_printers: "Register your printers",
+  add_line_machines: "Add the machine each printer is fitted to",
+  refer_business: "Refer a business",
+  refer_supplier: "Refer one of your suppliers",
+  introduce_seller: "Introduce a seller",
+  upload_video: "Upload a video of your printer running",
+  list_old_equipment: "List old equipment",
+};
+
+export const REFERRAL_STAGE_LABELS: Record<string, string> = {
+  submitted: "Sent",
+  qualified: "Checked",
+  quote_sent: "Quoted",
+  first_paid_order: "First order paid",
+  agent_approved: "Seller approved",
+  agent_paid_sale: "First sale paid",
+  rejected: "Not accepted",
+};
+
+export interface V33Referral {
+  id: string;
+  code: string;
+  type: "A" | "B" | "C";
+  businessName: string;
+  stage: string;
+  path: string[];
+  stageDates: Record<string, string>;
+  createdAt: string;
+}
+
+export interface V33ReferralInput {
+  type: "A" | "B" | "C";
+  businessName: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  abn?: string;
+  note?: string;
+  contactConsent: boolean;
+  source?: "form" | "my_line" | "my_suppliers";
+  supplierId?: string;
+}
+
+export interface V33Terms {
+  set: string;
+  label: string;
+  version: string;
+  text: string;
+  publishedAt: string;
+}
+
+export interface V33LineMachine {
+  id: string;
+  machineType: string;
+  brand?: string | null;
+  model?: string | null;
+  supplierName?: string | null;
+  supplierContact?: string | null;
+  bracket?: string | null;
+  photocell?: string | null;
+  encoder?: string | null;
+  photoKey?: string | null;
+  approved: boolean;
+  createdAt: string;
+}
+
+export interface V33RedemptionPlan {
+  candidates: { rewardId: string; description: string; amountCents: number; stackingGroup: string; preselected: boolean }[];
+  applied: { rewardId: string; description: string; amountCents: number; stackingGroup: string }[];
+  maxPoints: number;
+  pointsValueCents: number;
+}
+
 export interface ClientOptions {
   baseUrl: string;
   /** Session headers (mobile: Better Auth Expo cookie; desktop: bearer; web: cookies via credentials). */
@@ -331,6 +427,22 @@ export function createClient(o: ClientOptions) {
       enquire: (code: string, b: { name: string; businessName: string; email: string; phone?: string; product?: string; message?: string; privacyConsent: true; marketing?: boolean; website?: string }) => post<{ ok: boolean; ref: string }>(`/v1/embed/${code}/enquiry`, b),
     },
     inbox: { list: () => get<{ id: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string }[]>("/v1/inbox"), read: (id: string) => post(`/v1/inbox/${id}/read`) },
+    /** App Plan v3.3 Stage 1B: rewards wallet, referrals, terms, uploads, My line, search logging. */
+    v33: {
+      rewards: () => get<V33Rewards>("/v1/v33/rewards"),
+      chooseReward: (claimId: string, index: number) => post<{ ok: true }>(`/v1/v33/rewards/claims/${claimId}/choose`, { index }),
+      redemption: (quoteId: string) => get<V33RedemptionPlan>(`/v1/v33/quotes/${quoteId}/redemption`),
+      referrals: () => get<{ types: Record<"A" | "B" | "C", string>; referrals: V33Referral[] }>("/v1/v33/referrals"),
+      refer: (b: V33ReferralInput) => post<{ id: string; code: string; stage: string; message: string; shareLink: string | null }>("/v1/v33/referrals", b),
+      terms: () => get<{ terms: V33Terms[] }>("/v1/v33/terms"),
+      termsOutstanding: (moment?: string) => get<{ outstanding: { set: string; version: string; reaccept: boolean; label: string }[] }>(`/v1/v33/terms/outstanding${qs({ moment })}`),
+      acceptTerms: (b: { set: string; version: string; name: string; position?: string; device?: string }) => post<{ ok: true }>("/v1/v33/terms/accept", b),
+      uploads: () => get<{ uploads: { id: string; type: string; purpose: string; link: string | null; decision: string; reason: string | null; createdAt: string }[] }>("/v1/v33/uploads"),
+      upload: (b: { type: "video" | "photo" | "post_link"; purpose: string; fileKey?: string; link?: string; mime?: string; sizeBytes?: number; sha256?: string; printerId?: string; milestoneStep?: number }) => post<{ id: string; decision: string; problems: string[]; help: string }>("/v1/v33/uploads", b),
+      lineMachine: (printerId: string) => get<{ machineTypes: string[]; machines: V33LineMachine[] }>(`/v1/v33/printers/${printerId}/line-machine`),
+      addLineMachine: (printerId: string, b: Omit<V33LineMachine, "id" | "approved" | "createdAt">) => post<V33LineMachine>(`/v1/v33/printers/${printerId}/line-machine`, b),
+      logSearch: (b: { q: string; place?: string; kind?: "search" | "question"; resultCount?: number }) => post<{ ok: true; logged: boolean }>("/v1/v33/search-log", b),
+    },
     admin: {
       dashboard: () => get<Record<string, number>>("/v1/admin/dashboard"),
       get: <T = unknown>(path: string) => get<T>(`/v1/admin${path}`),

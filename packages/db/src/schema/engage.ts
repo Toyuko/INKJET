@@ -157,6 +157,14 @@ export const documents = pgTable("documents", {
   replacedAt: ts("replaced_at"),
   archivedKeys: text("archived_keys").array().notNull().default([]),
   active: boolean("active").notNull().default(true),
+  // ---- v3.3 tags (brief 10.5). doc_status gates the AI index only; the Downloads library still uses `active`. ----
+  /** IJP | EF | internal — EF is staff-only (H4). */
+  company: text("company").notNull().default("IJP"),
+  /** public | customer | agent | staff. Null = derived from the v3.1 `audience` value. */
+  aiAudience: text("ai_audience"),
+  docType: text("doc_type").notNull().default("other"),
+  /** approved | draft. New and existing documents start as draft: nothing is indexed until staff approve. */
+  docStatus: text("doc_status").notNull().default("draft"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
@@ -238,6 +246,18 @@ export const vouchers = pgTable("vouchers", {
   usedOnQuoteId: uuid("used_on_quote_id").references(() => quotes.id),
   usedAt: ts("used_at"),
   reversedAt: ts("reversed_at"),
+  // ---- v3.3 engine vouchers (brief 3.2). Null on v3.0–v3.2 vouchers. ----
+  code: text("code"),
+  ruleId: uuid("rule_id"),
+  claimId: uuid("claim_id"),
+  scopes: text("scopes").array(),
+  amountCents: integer("amount_cents"),
+  maxDiscountCents: integer("max_discount_cents"),
+  minOrderCents: integer("min_order_cents"),
+  maxCartridges: integer("max_cartridges"),
+  maxItems: integer("max_items"),
+  stackingGroup: text("stacking_group"),
+  usedOnInvoiceId: text("used_on_invoice_id"),
 });
 
 export const loyaltyCounters = pgTable("loyalty_counters", {
@@ -422,6 +442,8 @@ export const agreementAcceptances = pgTable("agreement_acceptances", {
   name: text("name").notNull(),
   position: text("position"),
   ip: text("ip"),
+  /** v3.3 (13): device the terms were accepted on (ios | android | web | desktop + model/user agent). */
+  device: text("device"),
   acceptedAt: ts("accepted_at").notNull().defaultNow(),
 });
 

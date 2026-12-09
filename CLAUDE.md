@@ -7,7 +7,7 @@ Project rules here override the global `~/.claude/CLAUDE.md`. The controlling pr
 | Path | What | Stack | Checks |
 |---|---|---|---|
 | `apps/api` | REST API + jobs | Hono 4, Better Auth, Drizzle, zod 4, Stripe, Xero, pdf-lib | `typecheck`, `test` (node:test + tsx), `cf:check` |
-| `apps/web` | Website + admin + agent portal | Next.js 16 App Router (`proxy.ts`, not middleware), React 19 | `typecheck`, `build`. Ad-hoc tests: `src/lib/*.test.ts` run via `pnpm --filter @ijp/web exec tsx <file>` |
+| `apps/web` | Website + admin + agent portal | Next.js 16 App Router (`src/proxy.ts`, not middleware — it must live in `src/` next to `src/app`), React 19 | `typecheck`, `build`. Ad-hoc tests: `src/lib/*.test.ts` run via `pnpm --filter @ijp/web exec tsx <file>` |
 | `apps/mobile` | iOS/Android | Expo SDK 58, RN 0.88, expo-router, EAS | `typecheck`, `test` |
 | `apps/desktop` | Printer Console / Site Gateway | Tauri 2.13 (Rust) + React + Vite | `typecheck`, `test`, `cargo check` in `src-tauri` |
 | `packages/db` | Schema, migrations, seed | Drizzle ORM + drizzle-kit, `pg` (Node) / `@neondatabase/serverless` (edge) | `typecheck` |
@@ -50,7 +50,7 @@ There is **no ESLint, Prettier or Playwright** set up in this repo. Don't say li
 
 ## Auth
 
-Better Auth (`apps/api/src/auth.ts`) uses the drizzle adapter, email+password with **required email verification**, the bearer plugin (desktop reads the `set-auth-token` header), twoFactor, and expo. The web `proxy.ts` only checks for a cookie as a UX gate, so the real check is in the API. Verification links point to `${WEB_URL}/verify-email`.
+Better Auth (`apps/api/src/auth.ts`) uses the drizzle adapter, email+password with **required email verification**, the bearer plugin (desktop reads the `set-auth-token` header), twoFactor, and expo. The web `src/proxy.ts` only checks for a cookie as a UX gate (the real check is in the API), and forwards the visitor IP to the API with `EDGE_PROXY_SECRET` for per-visitor rate limits. Verification links point to `${WEB_URL}/verify-email`.
 
 ## Database
 

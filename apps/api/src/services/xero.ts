@@ -248,7 +248,7 @@ export async function recordPayment(invoiceId: string, amountCents: number, refe
 }
 
 export async function getInvoice(invoiceId: string) {
-  const r = await xero<{ Invoices: { InvoiceID: string; Status: string; Contact: { ContactID: string }; LineItems: { ItemCode?: string; Quantity: number }[]; AmountDue: number; Type: string }[] }>("GET", `Invoices/${invoiceId}`);
+  const r = await xero<{ Invoices: { InvoiceID: string; InvoiceNumber?: string; Status: string; Contact: { ContactID: string }; LineItems: { ItemCode?: string; Quantity: number }[]; AmountDue: number; SubTotal?: number; Type: string }[] }>("GET", `Invoices/${invoiceId}`);
   return r.Invoices[0]!;
 }
 

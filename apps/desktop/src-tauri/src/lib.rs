@@ -68,17 +68,16 @@ fn gateway_stop(state: tauri::State<'_, Gateway>) -> Result<(), String> {
 /// these windows load remote pages and have no access to the app's commands.
 #[tauri::command]
 async fn open_web_console(app: tauri::AppHandle, url: String, title: String) -> Result<(), String> {
-    let host = url
-        .trim_start_matches("http://")
-        .trim_start_matches("https://")
-        .split(['/', ':'])
-        .next()
-        .unwrap_or("")
-        .to_string();
+    // Decide on the host the URL parser sees (not string trimming), so tricks like
+    // "http://10.0.0.5@example.com/" or backslashes can't open a public site in an app window.
+    let parsed = url.parse::<tauri::Url>().map_err(|e| e.to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err("Only printers and PCs on your local network can be opened here.".into());
+    }
+    let host = parsed.host_str().unwrap_or("").to_string();
     if !(net::is_private_ipv4(&host) || host == "localhost") {
         return Err("Only printers and PCs on your local network can be opened here.".into());
     }
-    let parsed = url.parse::<tauri::Url>().map_err(|e| e.to_string())?;
     let label = format!("console-{}", host.replace('.', "-"));
     if let Some(w) = app.get_webview_window(&label) {
         w.navigate(parsed).map_err(|e| e.to_string())?;

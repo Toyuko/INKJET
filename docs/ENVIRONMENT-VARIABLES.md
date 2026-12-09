@@ -22,6 +22,7 @@ Column legend:
 | `APP_SCHEME` | `inkjetprint` | default | n/a | Deep links |
 | `TRUSTED_ORIGINS` | localhost + tauri | var | n/a | Comma list. Must include every Vercel alias in use |
 | `TRUST_PROXY` | `false` | var `true` | n/a | Only behind an edge that overwrites XFF |
+| `EDGE_PROXY_SECRET` | empty (off) | **secret** | **secret, same value** | ≥ 32 chars. The web proxy forwards the visitor IP in `x-ijp-client-ip` with this key in `x-ijp-edge-key`; the API trusts the IP only on a match, so rate limits are per visitor rather than per Vercel egress IP (audit O1). Empty on either side = off |
 
 ## Database (Neon / Postgres)
 

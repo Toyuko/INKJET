@@ -75,6 +75,7 @@ export default function PrinterPage() {
           <Button title="Report a problem" kind="outline" onPress={() => router.push({ pathname: "/support/report", params: { equipmentId: id } })} />
           <Button title="Care Guide" kind="outline" onPress={() => router.push("/support/care-guide")} />
         </Row>
+        <Button title="Add the machine it's fitted to" kind="outline" onPress={() => router.push({ pathname: "/line-machine", params: { printerId: id } })} />
         <Button title="Upload a video of it running" kind="ghost" onPress={() => router.push({ pathname: "/video-upload", params: { equipmentId: id } })} />
         {d.tickets.map((t) => <Card key={t.id} onPress={() => router.push(`/support/ticket/${t.id}`)}><P small>{t.ticketNo} · {t.status}</P></Card>)}
       </Section>

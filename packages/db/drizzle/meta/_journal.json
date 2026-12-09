@@ -36,6 +36,13 @@
       "when": 1796420000000,
       "tag": "0004_agent_v31",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796779019903,
+      "tag": "0005_v33_rewards_referrals",
+      "breakpoints": true
     }
   ]
 }

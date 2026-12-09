@@ -17,6 +17,7 @@ import { alarmText, can, firmwareNewer, normaliseMac, ssidForMac, webConsoleUrl,
 import { db, t } from "../db";
 import { env } from "../env";
 import { requireBusiness, requireCan, type AppEnv } from "../lib/context";
+import { clientIp } from "../lib/security";
 import { businessManagers, notify } from "../lib/notify";
 import { audit, bad, decrypt, encrypt, notFound, sha256, token } from "../lib/util";
 import { ingestSnapshots } from "../services/console";
@@ -49,6 +50,22 @@ async function toDto(rows: (typeof t.consolePrinters.$inferSelect)[], businessId
       hasWifiPassword: Boolean(p.wifiPasswordEnc),
     };
   });
+}
+
+/** Site / line / registered printer ids sent by a device must belong to the caller's business. */
+async function assertOwnRefs(businessId: string, refs: { siteId?: string | null; lineId?: string | null; equipmentId?: string | null }) {
+  if (refs.siteId) {
+    const [s] = await db.select({ id: t.sites.id }).from(t.sites).where(and(eq(t.sites.id, refs.siteId), eq(t.sites.businessId, businessId)));
+    if (!s) bad("That site isn't part of your business.");
+  }
+  if (refs.lineId) {
+    const [l] = await db.select({ id: t.lines.id }).from(t.lines).where(and(eq(t.lines.id, refs.lineId), eq(t.lines.businessId, businessId)));
+    if (!l) bad("That line isn't part of your business.");
+  }
+  if (refs.equipmentId) {
+    const [e] = await db.select({ id: t.equipment.id }).from(t.equipment).where(and(eq(t.equipment.id, refs.equipmentId), eq(t.equipment.businessId, businessId)));
+    if (!e) bad("That printer isn't registered to your business.");
+  }
 }
 
 function gatewayDto(g: typeof t.gateways.$inferSelect, siteName: string | null, watched: number): GatewaySummary {
@@ -85,10 +102,7 @@ consoleRoutes.post("/console/printers", zValidator("json", AddPrinter), async (c
   if (!mac) bad("That isn't a valid Wi-Fi MAC address. It's 12 characters, for example 3C:33:32:00:17:2E — printed on the dongle label.");
   const exists = await db.select().from(t.consolePrinters).where(and(eq(t.consolePrinters.businessId, a.businessId), eq(t.consolePrinters.mac, mac)));
   if (exists.length) bad(`This MAC is already saved as "${exists[0]!.name}".`);
-  if (b.equipmentId) {
-    const [e] = await db.select().from(t.equipment).where(and(eq(t.equipment.id, b.equipmentId), eq(t.equipment.businessId, a.businessId)));
-    if (!e) bad("That printer isn't registered to your business.");
-  }
+  await assertOwnRefs(a.businessId, b);
   const [p] = await db
     .insert(t.consolePrinters)
     .values({
@@ -110,9 +124,15 @@ consoleRoutes.patch("/console/printers/:id", zValidator("json", AddPrinter.parti
   const b = c.req.valid("json");
   const [p] = await db.select().from(t.consolePrinters).where(and(eq(t.consolePrinters.id, c.req.param("id")), eq(t.consolePrinters.businessId, a.businessId)));
   if (!p) notFound();
+  await assertOwnRefs(a.businessId, b);
   const set: Partial<typeof t.consolePrinters.$inferInsert> = { updatedAt: new Date() };
   if (b.name) set.name = b.name;
-  if (b.mac) set.mac = normaliseMac(b.mac) ?? bad("Invalid MAC address");
+  if (b.mac) {
+    const mac = normaliseMac(b.mac) ?? bad("Invalid MAC address");
+    const [clash] = await db.select({ id: t.consolePrinters.id, name: t.consolePrinters.name }).from(t.consolePrinters).where(and(eq(t.consolePrinters.businessId, a.businessId), eq(t.consolePrinters.mac, mac)));
+    if (clash && clash.id !== p.id) bad(`This MAC is already saved as "${clash.name}".`);
+    set.mac = mac;
+  }
   if (b.connectionType) set.connectionType = b.connectionType;
   if (b.ipAddress !== undefined) set.ipAddress = b.ipAddress;
   if (b.siteId !== undefined) set.siteId = b.siteId;
@@ -175,7 +195,7 @@ consoleRoutes.post("/console/snapshots", zValidator("json", z.object({ items: z.
 /** Command log upload (devices log locally while on the printer's own Wi-Fi with no internet, then upload). */
 consoleRoutes.post(
   "/console/commands",
-  zValidator("json", z.object({ items: z.array(z.object({ printerId: z.uuid(), command: z.enum(["connect", "status", "start", "stop", "firmware_check", "set_ip", "open_web_console"]), messageNo: z.number().int().optional(), network: z.string().optional(), device: z.enum(["phone", "tablet", "desktop"]), result: z.enum(["ok", "error", "blocked"]), detail: z.string().max(500).optional(), at: z.string() })).max(500) })),
+  zValidator("json", z.object({ items: z.array(z.object({ printerId: z.uuid(), command: z.enum(["connect", "status", "start", "stop", "firmware_check", "set_ip", "open_web_console"]), messageNo: z.number().int().optional(), network: z.string().optional(), device: z.enum(["phone", "tablet", "desktop"]), result: z.enum(["ok", "error", "blocked"]), detail: z.string().max(500).optional(), at: z.iso.datetime({ offset: true }) })).max(500) })),
   async (c) => {
     const a = c.get("actor");
     requireBusiness(a);
@@ -199,7 +219,8 @@ consoleRoutes.get("/console/printers/:id/history", async (c) => {
   const a = c.get("actor");
   requireBusiness(a);
   requireCan(a, "console_view");
-  const days = Math.min(90, Number(c.req.query("days") ?? 7));
+  const requested = Number(c.req.query("days") ?? 7);
+  const days = Number.isFinite(requested) ? Math.min(90, Math.max(1, Math.trunc(requested))) : 7;
   const [p] = await db.select().from(t.consolePrinters).where(and(eq(t.consolePrinters.id, c.req.param("id")), eq(t.consolePrinters.businessId, a.businessId)));
   if (!p) notFound();
   const since = new Date(Date.now() - days * 864e5);
@@ -220,6 +241,7 @@ consoleRoutes.post("/gateways", zValidator("json", z.object({ name: z.string().m
   if (!(a.role === "owner" || a.settings.canApproveRequests)) bad("Only the owner or a manager can set up a Site Gateway.");
   const b = c.req.valid("json");
   const tk = `gw_${token(32)}`;
+  await assertOwnRefs(a.businessId, { siteId: b.siteId });
   const [g] = await db.insert(t.gateways).values({ businessId: a.businessId, siteId: b.siteId, name: b.name, pcName: b.pcName, os: b.os, appVersion: b.appVersion, tokenHash: sha256(tk), settings: b.settings, createdByUserId: a.userId }).returning();
   await audit(a.userId, "gateway_create", "gateway", g!.id, null, { name: b.name, pcName: b.pcName });
   return c.json({ id: g!.id, token: tk }, 201);
@@ -232,6 +254,7 @@ consoleRoutes.patch("/gateways/:id", zValidator("json", z.object({ name: z.strin
   const b = c.req.valid("json");
   const [g] = await db.select().from(t.gateways).where(and(eq(t.gateways.id, c.req.param("id")), eq(t.gateways.businessId, a.businessId)));
   if (!g) notFound();
+  await assertOwnRefs(a.businessId, { siteId: b.siteId });
   await db.update(t.gateways).set({ name: b.name ?? g.name, siteId: b.siteId === undefined ? g.siteId : b.siteId, enabled: b.enabled ?? g.enabled, settings: { ...g.settings, ...(b.settings ?? {}) } }).where(eq(t.gateways.id, g.id));
   if (b.watchPrinterIds) {
     await db.update(t.consolePrinters).set({ gatewayId: null }).where(and(eq(t.consolePrinters.businessId, a.businessId), eq(t.consolePrinters.gatewayId, g.id)));
@@ -277,7 +300,7 @@ gatewayRoutes.post("/report", zValidator("json", z.object({ snapshots: z.array(z
   const g = c.get("gateway")!;
   const b = c.req.valid("json");
   const wasOffline = Boolean(g.offlineAlertSentAt);
-  await db.update(t.gateways).set({ lastSeenAt: new Date(), lastIp: c.req.header("x-forwarded-for")?.split(",")[0] ?? null, pcName: b.heartbeat.pcName ?? g.pcName, os: b.heartbeat.os ?? g.os, appVersion: b.heartbeat.appVersion ?? g.appVersion, offlineAlertSentAt: null }).where(eq(t.gateways.id, g.id));
+  await db.update(t.gateways).set({ lastSeenAt: new Date(), lastIp: clientIp(c), pcName: b.heartbeat.pcName ?? g.pcName, os: b.heartbeat.os ?? g.os, appVersion: b.heartbeat.appVersion ?? g.appVersion, offlineAlertSentAt: null }).where(eq(t.gateways.id, g.id));
   if (wasOffline) await notify(await businessManagers(g.businessId), "N044", { gateway: g.name });
   const updated = await ingestSnapshots(g.businessId, b.snapshots as { printerId: string; snapshot: PrinterSnapshot }[], g.id);
   return c.json({ updated, nextReportSeconds: g.settings.intervalSeconds });

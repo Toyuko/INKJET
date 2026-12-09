@@ -6,14 +6,14 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, desc, eq, gt, ilike, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import { addDays, addMonths, DEFAULT_REWARD_SETTINGS, PRICE_DISPLAY_MODES, validateRewardSettings, WARRANTY, warrantyFamily, type RewardSettings } from "@ijp/shared";
+import { addDays, addMonths, DEFAULT_REWARD_SETTINGS, PRICE_DISPLAY_MODES, resolveV33Settings, validateRewardSettings, validateV33Settings, WARRANTY, warrantyFamily, type RewardSettings, type V33Settings } from "@ijp/shared";
 import { db, t } from "../db";
 import { env } from "../env";
 import { requireAdmin, requireStaff, type AppEnv } from "../lib/context";
 import { businessManagers, notify } from "../lib/notify";
 import { enqueue } from "../lib/queue";
 import { presignUpload, signedGet } from "../lib/storage";
-import { isAdminSecretSetting } from "../lib/security";
+import { isAdminSecretSetting, isQuoteEditableStatus } from "../lib/security";
 import { withDbTransaction } from "../lib/db-tx";
 import { audit, bad, getSetting, notFound, token } from "../lib/util";
 import { putObject, qrSheet } from "../services/documents";
@@ -91,6 +91,8 @@ adminRoutes.post("/approvals/business/:id", zValidator("json", z.object({ decisi
   const users = (await db.select({ u: t.members.userId }).from(t.members).where(eq(t.members.businessId, biz.id))).map((x) => x.u);
   if (b.decision === "approve") await notify(users, "N001", {});
   if (b.decision === "approve") await enqueue("xero", { kind: "sync_contact", businessId: biz.id });
+  // v3.3 engine: account_approved (welcome reward rules). Queued so a reward problem never blocks the approval.
+  if (b.decision === "approve") await enqueue("rewards", { kind: "v33_event", event: "account_approved", accountId: biz.id, sourceRef: biz.id, targetRef: biz.id }, { jobId: `v33-approved-${biz.id}` });
   return c.json({ ok: true });
 });
 
@@ -168,12 +170,18 @@ adminRoutes.post("/approvals/registration/:id", zValidator("json", z.object({ de
     ...(kind === "app_extension" ? { appExtensionGivenAt: new Date() } : {}),
   }).where(eq(t.equipment.id, r.equipmentId));
   await enqueue("documents", { kind: "warranty_certificate", registrationId: r.id });
+  // v3.3 engine: printer registration points (once per printer). The 12-month extension is the "older printer" event.
+  const rewardAccount = e!.businessId ?? claimBusinessId;
+  if (rewardAccount) {
+    await enqueue("rewards", { kind: "v33_event", event: kind === "app_extension" ? "older_printer_registered" : "printer_registered", accountId: rewardAccount, sourceRef: r.id, targetRef: e!.id }, { jobId: `v33-reg-${r.id}` });
+  }
   await audit(a.userId, `registration_approve_${kind}`, "warranty_registration", r.id, null, b);
   return c.json({ ok: true, endDate: end });
 });
 
 adminRoutes.post("/approvals/video/:id", zValidator("json", z.object({ decision: z.enum(["approve", "retake", "reject"]), highQuality: z.boolean().default(false), note: z.string().optional(), publicAudience: z.boolean().default(false) })), async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "videos");
   const b = c.req.valid("json");
   const [v] = await db.update(t.videos).set({ status: b.decision === "approve" ? "approved" : b.decision === "retake" ? "needs_retake" : "rejected", highQuality: b.highQuality, reviewNote: b.note, audience: b.publicAudience ? "everyone" : "staff" }).where(eq(t.videos.id, c.req.param("id"))).returning();
   if (!v) notFound();
@@ -184,6 +192,7 @@ adminRoutes.post("/approvals/video/:id", zValidator("json", z.object({ decision:
 
 adminRoutes.post("/approvals/lead/:id", zValidator("json", z.object({ decision: z.enum(["accept", "decline"]), overrideReason: z.string().optional() })), async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "agents");
   const b = c.req.valid("json");
   const s = await getSetting<RewardSettings>("rewards", DEFAULT_REWARD_SETTINGS);
   const [l] = await db.select().from(t.leads).where(eq(t.leads.id, c.req.param("id")));
@@ -198,8 +207,10 @@ adminRoutes.post("/approvals/lead/:id", zValidator("json", z.object({ decision: 
 
 adminRoutes.post("/approvals/trade-in/:id", zValidator("json", z.object({ offerCents: z.number().int().min(0), note: z.string().optional() })), async (c) => {
   const a = c.get("actor");
-  await db.update(t.tradeIns).set({ offerCents: c.req.valid("json").offerCents, status: "valued", inspectionResult: c.req.valid("json").note }).where(eq(t.tradeIns.id, c.req.param("id")));
-  await audit(a.userId, "trade_in_value", "trade_in", c.req.param("id"));
+  requireStaff(a, "approvals");
+  const [row] = await db.update(t.tradeIns).set({ offerCents: c.req.valid("json").offerCents, status: "valued", inspectionResult: c.req.valid("json").note }).where(eq(t.tradeIns.id, c.req.param("id"))).returning({ id: t.tradeIns.id });
+  if (!row) notFound();
+  await audit(a.userId, "trade_in_value", "trade_in", row.id, null, { offerCents: c.req.valid("json").offerCents });
   return c.json({ ok: true });
 });
 
@@ -234,6 +245,7 @@ adminRoutes.get("/quotes", async (c) => {
 });
 
 adminRoutes.get("/quotes/:id", async (c) => {
+  requireStaff(c.get("actor"), "quotes");
   const [row] = await db
     .select({ q: t.quotes, businessName: t.businesses.name })
     .from(t.quotes)
@@ -243,17 +255,23 @@ adminRoutes.get("/quotes/:id", async (c) => {
   return c.json({ ...row.q, businessName: row.businessName, poUrl: row.q.poFileKey ? await signedGet(row.q.poFileKey) : null });
 });
 
-adminRoutes.patch("/quotes/:id", zValidator("json", z.object({ lines: z.array(z.object({ productId: z.string().nullable(), description: z.string(), qty: z.number().int(), unitCents: z.number().int(), kind: z.string(), xeroAccount: z.string().optional() })).optional(), notes: z.string().optional(), assignedStaffUserId: z.string().optional() })), async (c) => {
+adminRoutes.patch("/quotes/:id", zValidator("json", z.object({ lines: z.array(z.object({ productId: z.string().nullable(), description: z.string().min(1).max(500), qty: z.number().int().min(1).max(10_000), unitCents: z.number().int().min(-100_000_000).max(100_000_000), kind: z.string(), xeroAccount: z.string().optional() })).max(200).optional(), notes: z.string().max(4000).optional(), assignedStaffUserId: z.string().optional() })), async (c) => {
   const a = c.get("actor");
+  requireStaff(a, "quotes");
   const b = c.req.valid("json");
+  const [before] = await db.select().from(t.quotes).where(eq(t.quotes.id, c.req.param("id")));
+  if (!before) notFound();
+  // Accepted / invoiced / paid / closed quotes are locked: the customer agreed to those figures.
+  if (b.lines && !isQuoteEditableStatus(before.status)) bad("This quote is locked. Re-quote instead of editing an accepted or closed quote.");
   const set: Partial<typeof t.quotes.$inferInsert> = { notes: b.notes, assignedStaffUserId: b.assignedStaffUserId, updatedAt: new Date() };
   if (b.lines) {
     const lines = b.lines.map((l) => ({ ...l, amountCents: l.unitCents * l.qty })) as never;
     const subtotal = b.lines.reduce((s, l) => s + l.unitCents * l.qty, 0);
+    if (subtotal < 0) bad("The quote total can't be negative.");
     Object.assign(set, { lines, subtotalCents: subtotal, gstCents: Math.round(subtotal * 0.1), totalCents: subtotal + Math.round(subtotal * 0.1) });
   }
-  await db.update(t.quotes).set(set).where(eq(t.quotes.id, c.req.param("id")));
-  await audit(a.userId, "quote_edit", "quote", c.req.param("id"), null, b);
+  await db.update(t.quotes).set(set).where(eq(t.quotes.id, before.id));
+  await audit(a.userId, "quote_edit", "quote", before.id, { status: before.status, totalCents: before.totalCents }, b);
   return c.json({ ok: true });
 });
 
@@ -279,12 +297,16 @@ adminRoutes.post("/quotes/:id/cancel", zValidator("json", z.object({ reason: z.s
   return c.json({ ok: true });
 });
 
-adminRoutes.get("/rfqs", async (c) => c.json(await db.select({ r: t.rfqs, biz: t.businesses.name }).from(t.rfqs).innerJoin(t.businesses, eq(t.businesses.id, t.rfqs.businessId)).orderBy(desc(t.rfqs.createdAt)).limit(300)));
+adminRoutes.get("/rfqs", async (c) => {
+  requireStaff(c.get("actor"), "quotes");
+  return c.json(await db.select({ r: t.rfqs, biz: t.businesses.name }).from(t.rfqs).innerJoin(t.businesses, eq(t.businesses.id, t.rfqs.businessId)).orderBy(desc(t.rfqs.createdAt)).limit(300));
+});
 adminRoutes.patch("/rfqs/:id", zValidator("json", z.object({ status: z.enum(["new", "in_progress", "quoted", "closed"]).optional(), assignedStaffUserId: z.string().optional() })), async (c) => {
   await db.update(t.rfqs).set(c.req.valid("json")).where(eq(t.rfqs.id, c.req.param("id")));
   return c.json({ ok: true });
 });
 adminRoutes.get("/rfqs/:id/files", async (c) => {
+  requireStaff(c.get("actor"), "quotes");
   const [r] = await db.select().from(t.rfqs).where(eq(t.rfqs.id, c.req.param("id")));
   if (!r) notFound();
   return c.json(await Promise.all(r.fileKeys.map(async (k) => ({ key: k, url: await signedGet(k) }))));
@@ -326,7 +348,12 @@ adminRoutes.patch("/customers/:id", zValidator("json", z.object({ priceGroupId: 
 
 // ---------------------------- Catalogue and pricing (admin-only price data) ----------------------------
 
-adminRoutes.get("/products", async (c) => c.json(await db.select({ p: t.products, rrpCents: t.priceList.rrpCents, buyCents: t.priceList.distributorBuyCents, category: t.categories.name }).from(t.products).innerJoin(t.categories, eq(t.categories.id, t.products.categoryId)).leftJoin(t.priceList, eq(t.priceList.productId, t.products.id)).orderBy(t.categories.sortOrder, t.products.sortOrder)));
+adminRoutes.get("/products", async (c) => {
+  const rows = await db.select({ p: t.products, rrpCents: t.priceList.rrpCents, buyCents: t.priceList.distributorBuyCents, category: t.categories.name }).from(t.products).innerJoin(t.categories, eq(t.categories.id, t.products.categoryId)).leftJoin(t.priceList, eq(t.priceList.productId, t.products.id)).orderBy(t.categories.sortOrder, t.products.sortOrder);
+  // Price tables (RRP and distributor buy price) are admin-only; other staff get the catalogue without numbers.
+  if (c.get("actor").isAdmin) return c.json(rows);
+  return c.json(rows.map((r) => ({ ...r, rrpCents: null, buyCents: null })));
+});
 
 const ProductPatch = z.object({
   name: z.string().optional(), shortDescription: z.string().optional(), keySpecs: z.string().optional(), compatibleWith: z.string().optional(),
@@ -352,6 +379,7 @@ adminRoutes.patch("/products/:id", zValidator("json", ProductPatch), async (c) =
 
 adminRoutes.post("/products", zValidator("json", ProductPatch.extend({ sku: z.string(), name: z.string(), categoryId: z.uuid(), kind: z.enum(["printer", "consumable", "accessory", "spare_part", "machine", "line_project", "service", "software"]) })), async (c) => {
   const { rrpCents, distributorBuyCents, ...p } = c.req.valid("json");
+  if (rrpCents != null || distributorBuyCents != null) requireAdmin(c.get("actor"));
   const [row] = await db.insert(t.products).values({ ...p, slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }).returning();
   if (rrpCents != null) await db.insert(t.priceList).values({ productId: row!.id, rrpCents, distributorBuyCents });
   return c.json(row, 201);
@@ -371,13 +399,25 @@ adminRoutes.get("/pricing", async (c) => {
 adminRoutes.put("/pricing/:table", async (c) => {
   const a = c.get("actor");
   requireAdmin(a);
-  const rows = (await c.req.json()) as Record<string, unknown>[];
+  const parsed = z.array(z.record(z.string(), z.unknown())).max(5000).safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) bad("Send the table as a JSON array of rows (5,000 rows at most).");
+  const rows = parsed.data;
   const table = { groups: t.priceGroups, contracts: t.contractPrices, breaks: t.quantityBreaks, freight: t.freightRules, block_list: t.blockList }[c.req.param("table") as "groups"];
   if (!table) notFound();
-  await withDbTransaction(async (tx) => {
-    await tx.delete(table);
-    if (rows.length) await tx.insert(table).values(rows as never);
-  });
+  // neon-http has no interactive transactions, so withDbTransaction runs these as separate statements there.
+  // Keep the previous rows so a failed insert (bad column, constraint) can't leave the price table empty.
+  const previous = (await db.select().from(table)) as Record<string, unknown>[];
+  try {
+    await withDbTransaction(async (tx) => {
+      await tx.delete(table);
+      if (rows.length) await tx.insert(table).values(rows as never);
+    });
+  } catch (e) {
+    console.error("pricing replace failed; restoring previous rows", { table: c.req.param("table"), error: e instanceof Error ? e.message : String(e) });
+    const [{ n } = { n: 0 }] = await db.select({ n: sql<number>`count(*)::int` }).from(table);
+    if (n === 0 && previous.length) await db.insert(table).values(previous as never);
+    bad("Those rows couldn't be saved, so the table was left as it was. Check the columns and try again.");
+  }
   await audit(a.userId, "pricing_replace", c.req.param("table"), null, null, { count: rows.length });
   return c.json({ ok: true, count: rows.length });
 });
@@ -512,7 +552,8 @@ adminRoutes.post("/equipment/qr-sheet", zValidator("json", z.object({ equipmentI
 /** v3: fleet view for support — ONLY businesses that turned on "Share printer status with INKJETPRINT". */
 adminRoutes.get("/fleet", async (c) => {
   const printers = await db.select({ p: t.consolePrinters, biz: t.businesses.name }).from(t.consolePrinters).innerJoin(t.businesses, eq(t.businesses.id, t.consolePrinters.businessId)).where(eq(t.businesses.sharesPrinterStatus, true)).orderBy(t.businesses.name);
-  const gws = await db.select({ g: t.gateways, biz: t.businesses.name }).from(t.gateways).innerJoin(t.businesses, eq(t.businesses.id, t.gateways.businessId));
+  // Gateways follow the same opt-in as printers: only businesses sharing printer status are visible to staff.
+  const gws = await db.select({ g: t.gateways, biz: t.businesses.name }).from(t.gateways).innerJoin(t.businesses, eq(t.businesses.id, t.gateways.businessId)).where(eq(t.businesses.sharesPrinterStatus, true));
   return c.json({
     printers: printers.map((x) => ({ business: x.biz, name: x.p.name, mac: x.p.mac, model: x.p.model, status: x.p.lastStatus, lastCheckedAt: x.p.lastCheckedAt, firmware: x.p.firmware })),
     gateways: gws.map((x) => ({ business: x.biz, name: x.g.name, pcName: x.g.pcName, appVersion: x.g.appVersion, lastSeenAt: x.g.lastSeenAt, online: Boolean(x.g.lastSeenAt && Date.now() - x.g.lastSeenAt.getTime() < env.GATEWAY_OFFLINE_AFTER_SECONDS * 1000) })),
@@ -550,6 +591,11 @@ adminRoutes.put("/settings/:key", async (c) => {
   const value = await c.req.json();
   if (key === "rewards") {
     const errs = validateRewardSettings({ ...DEFAULT_REWARD_SETTINGS, ...(value as Partial<RewardSettings>) });
+    if (errs.length) bad(errs.join(" "));
+  }
+  if (key === "v33") {
+    // Same validation as PUT /admin/v33/settings — the generic route must not bypass the H1/H8 checks.
+    const errs = validateV33Settings(resolveV33Settings(value as Partial<V33Settings>));
     if (errs.length) bad(errs.join(" "));
   }
   const before = await getSetting(key, null);

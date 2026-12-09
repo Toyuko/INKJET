@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
-import { DEFAULT_SETTINGS, isValidAbn, type Me } from "@ijp/shared";
+import { DEFAULT_SETTINGS, emailDomain, isValidAbn, type Me } from "@ijp/shared";
 import { db, t } from "../db";
 import { requireBusiness, requireCan, requireUser, requireVerifiedEmail, type AppEnv } from "../lib/context";
 import { notify, staffUserIds } from "../lib/notify";
@@ -60,6 +60,16 @@ accountRoutes.post(
     await db.insert(t.teamGroups).values({ businessId: biz!.id, name: "All team", isAllTeam: true, createdByUserId: a.userId });
     await db.insert(t.referralLinks).values({ code: shortCode(), ownerBusinessId: biz!.id, ownerUserId: a.userId, kind: b.type === "agent" ? "agent" : "customer" });
     if (link) await db.update(t.referralLinks).set({ signups: sql`${t.referralLinks.signups} + 1` }).where(eq(t.referralLinks.id, link.id));
+    // v3.3 (4.2.1): a sign-up through a customer's tracked link attaches to the referrer as a type A referral.
+    // Signed up through the link = may be contacted (H6). Staff still qualify it before any reward (4.3).
+    if (link && link.kind === "customer" && b.type === "customer" && link.ownerBusinessId !== biz!.id) {
+      const now = new Date();
+      await db.insert(t.referrals).values({
+        code: `R-${shortCode(5)}`, referrerAccountId: link.ownerBusinessId, referrerUserId: link.ownerUserId, type: "A", businessName: biz!.name,
+        contactName: a.name, email: a.email.toLowerCase(), emailDomain: emailDomain(a.email), phone: b.mobile, abn, abnValid: abr ? abr.active : null,
+        contactConsent: false, signedUpViaLink: true, referredBusinessId: biz!.id, source: "link", stageDates: { submitted: now.toISOString() },
+      });
+    }
     await notify(await staffUserIds("approvals"), "N-NEW-ACCOUNT", { business: biz!.name }, { fallback: { title: "New sign-up: {business}", text: "Waiting in the approvals inbox.", channels: "Push" } });
     return c.json({ businessId: biz!.id, status: "awaiting_approval" }, 201);
   },

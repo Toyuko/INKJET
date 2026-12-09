@@ -4,6 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { db, t } from "../db";
 import { requireAdmin, type AppEnv } from "../lib/context";
 import { enqueue } from "../lib/queue";
+import { audit } from "../lib/util";
 import { notify, businessManagers } from "../lib/notify";
 import { getSetting, safeEqual } from "../lib/util";
 import { getInvoice, verifyXeroWebhook, xeroExchangeCode } from "../services/xero";
@@ -43,10 +44,18 @@ webhookRoutes.post("/webhooks/xero", async (c) => {
         await enqueue("rewards", { kind: "commission_from_order", orderId: order.id });
         await enqueue("rewards", { kind: "referral_check", businessId: order.businessId });
       }
+      // v3.3 engine: points on every paid invoice (app, Xero or phone order), pending → available, referral and agent-sale ladder (H10: paid first).
+      await enqueue("rewards", { kind: "v33_invoice_paid", xeroInvoiceId: inv.InvoiceID, businessId: biz.id, subTotalExGstCents: Math.round((inv.SubTotal ?? 0) * 100), orderId: order?.id ?? null }, { jobId: `v33-paid-${inv.InvoiceID}` });
       // Loyalty counts every paid cartridge invoice — app, Xero or phone order (plan 12.2). Idempotent per invoice.
       const prods = await db.select({ id: t.products.id, code: t.products.xeroItemCode }).from(t.products);
       const lines = inv.LineItems.map((l) => ({ productId: prods.find((p) => p.code && p.code === l.ItemCode)?.id ?? "", qty: l.Quantity })).filter((l) => l.productId);
       if (lines.length && biz.type === "customer") await enqueue("rewards", { kind: "loyalty_from_invoice", xeroInvoiceId: inv.InvoiceID, businessId: biz.id, lines, credit: false }, { jobId: `loyalty-${inv.InvoiceID}` });
+    }
+    // H9 clawback: a voided invoice reverses the rewards behind it. Credit notes against a paid invoice are applied by
+    // staff from Admin › Rewards › Clawback until the Xero credit-note feed is connected (open question Q10).
+    if (inv.Status === "VOIDED") {
+      await enqueue("rewards", { kind: "v33_invoice_credited", xeroInvoiceId: inv.InvoiceID, reason: "Invoice voided in Xero" }, { jobId: `v33-void-${inv.InvoiceID}` });
+      await audit(null, "xero_invoice_voided", "xero_invoice", inv.InvoiceID);
     }
     await db.insert(t.settings).values({ key: evtKey, value: { at: Date.now() } }).onConflictDoNothing();
   }
@@ -65,7 +74,8 @@ webhookRoutes.post("/webhooks/stripe", async (c) => {
   const evtKey = `stripe_evt:${ev.id}`;
   const seen = await getSetting<{ at: number } | null>(evtKey, null);
   if (seen) return c.json({ received: true, duplicate: true });
-  await db.insert(t.settings).values({ key: evtKey, value: { at: Date.now(), type: ev.type } }).onConflictDoNothing();
+  // The event is marked processed only AFTER the handlers succeed: if one throws, Stripe's retry
+  // is processed again instead of being dropped as a duplicate. Handlers below are idempotent.
 
   if (ev.type === "setup_intent.succeeded") {
     const si = ev.data.object as { payment_method: string | null; metadata: { businessId?: string } };
@@ -92,6 +102,7 @@ webhookRoutes.post("/webhooks/stripe", async (c) => {
       await db.update(t.orders).set({ status: "refunded" }).where(eq(t.orders.stripePaymentIntentId, ch.payment_intent));
     }
   }
+  await db.insert(t.settings).values({ key: evtKey, value: { at: Date.now(), type: ev.type } }).onConflictDoNothing();
   return c.json({ received: true });
 });
 
